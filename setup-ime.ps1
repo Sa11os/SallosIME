@@ -1,7 +1,10 @@
 #Requires -Version 5.1
 # Elevate machine changes once. The calling user owns the keyboard selection.
 [CmdletBinding(SupportsShouldProcess)]
-param([ValidateSet('Install','Update','Rollback','Uninstall','Status')][string]$Action = 'Install')
+param(
+    [ValidateSet('Install','Update','Rollback','Uninstall','Status')][string]$Action = 'Install',
+    [switch]$Build
+)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $manage = Join-Path $PSScriptRoot 'packaging\Manage-Ime.ps1'
@@ -9,13 +12,22 @@ $ps = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powersh
 $expected = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'SallosIME-dev\sallos_ime_tsf.dll'
 $old = & $manage -Action Status
 if ($Action -eq 'Status') { $old; return }
-if ($old.Server -and $old.Server -ne $expected) {
-    throw 'Another installer owns this text service. Use its uninstaller first.'
+if ($old.InstallationKind -eq 'Installer') {
+    throw 'This copy is managed by Windows Setup. Run the latest SallosIME-Setup-<version>-x64.exe directly to update. For removal use Windows Settings > Installed apps.'
 }
+if ($old.InstallationKind -eq 'Other') { throw "Unrecognized SallosIME registration: $($old.Server)." }
+if ($old.InstallationKind -eq 'Development' -and $Action -eq 'Install') { $Action = 'Update' }
 if (-not $PSCmdlet.ShouldProcess($expected, $Action)) { return }
-if ($Action -eq 'Install' -and $old.Server) { throw 'Use -Action Update for an existing development copy.' }
 if ($Action -in @('Update','Rollback') -and (-not $old.DllPresent -or $old.Server -ne $expected)) {
     throw 'Install a development copy first.'
+}
+
+if ($Build -and $Action -in @('Install','Update')) {
+    Push-Location -LiteralPath $PSScriptRoot
+    try {
+        & cargo build --locked -p sallos-ime-tsf
+        if ($LASTEXITCODE) { throw 'SallosIME development build failed.' }
+    } finally { Pop-Location }
 }
 
 $arguments = '-NoProfile -NonInteractive -File "{0}" -Action {1}' -f $manage, $Action

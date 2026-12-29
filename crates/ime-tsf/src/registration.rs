@@ -70,15 +70,18 @@ fn class_key() -> String {
     format!(r"SOFTWARE\Classes\CLSID\{{{CLSID:?}}}")
 }
 
-fn check_owner(path: &str) -> Result<bool> {
-    let server = HSTRING::from(format!(r"{}\InprocServer32", class_key()));
+fn server_key() -> String {
+    format!(r"{}\InprocServer32", class_key())
+}
+
+fn machine_string(key: &str, name: PCWSTR) -> Result<Option<String>> {
     let mut buf = vec![0u16; 32768];
     let mut bytes = (buf.len() * 2) as u32;
     let status = unsafe {
         RegGetValueW(
             HKEY_LOCAL_MACHINE,
-            &server,
-            PCWSTR::null(),
+            &HSTRING::from(key),
+            name,
             RRF_RT_REG_SZ,
             None,
             Some(buf.as_mut_ptr().cast()),
@@ -86,15 +89,57 @@ fn check_owner(path: &str) -> Result<bool> {
         )
     };
     if matches!(status, ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND) {
-        return Ok(false);
+        return Ok(None);
     }
     status.ok()?;
-    let value = String::from_utf16_lossy(&buf[..bytes as usize / 2]);
-    if !value.trim_end_matches('\0').eq_ignore_ascii_case(path) {
-        // Never replace another installation, or unregister it from a stale DLL.
-        return Err(ERROR_ALREADY_EXISTS.into());
+    let value = String::from_utf16(&buf[..bytes as usize / 2]).map_err(|_| E_FAIL)?;
+    Ok(Some(value.trim_end_matches('\0').to_owned()))
+}
+
+fn registered_server() -> Result<Option<String>> {
+    machine_string(&server_key(), PCWSTR::null())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Owner {
+    Vacant,
+    Current,
+    Development,
+}
+
+// Only Setup's fixed Program Files location can adopt the development
+// registration. A stale DLL may never remove or reclaim a newer installation.
+fn owner(install: bool, registered: Option<&str>, path: &str, programs: &str) -> Result<Owner> {
+    let Some(old) = registered else {
+        return Ok(Owner::Vacant);
+    };
+    if old.eq_ignore_ascii_case(path) {
+        return Ok(Owner::Current);
     }
-    Ok(true)
+    if install
+        && !programs.is_empty()
+        && old.eq_ignore_ascii_case(&format!(r"{programs}\SallosIME-dev\sallos_ime_tsf.dll"))
+        && path.eq_ignore_ascii_case(&format!(r"{programs}\SallosIME\sallos_ime_tsf.dll"))
+    {
+        return Ok(Owner::Development);
+    }
+    Err(ERROR_ALREADY_EXISTS.into())
+}
+
+// Keep the old class usable until the new profile and keyboard category are
+// ready. Never unregister the language profile while upgrading, since that
+// would discard the user's keyboard choice.
+fn migrate(
+    previous: &str,
+    path: &str,
+    register: impl Fn(&str) -> Result<()>,
+    switch: impl FnOnce() -> Result<()>,
+) -> Result<()> {
+    if let Err(error) = register(path).and_then(|_| switch()) {
+        register(previous)?;
+        return Err(error);
+    }
+    Ok(())
 }
 
 fn remove_com_class() -> Result<()> {
@@ -157,8 +202,15 @@ fn create_com_class(path: &str) -> Result<()> {
 fn change_registration(install: bool) -> Result<()> {
     let _apartment = Apartment::enter()?;
     let path = module_path()?;
-    let exists = check_owner(&path)?;
-    if !install && !exists {
+    let old = registered_server()?;
+    // Use the native 64-bit machine setting, not a caller's environment.
+    let programs = machine_string(
+        r"SOFTWARE\Microsoft\Windows\CurrentVersion",
+        w!("ProgramFilesDir"),
+    )?
+    .unwrap_or_default();
+    let state = owner(install, old.as_deref(), &path, &programs)?;
+    if !install && state == Owner::Vacant {
         return Ok(());
     }
     let profiles: ITfInputProcessorProfileMgr =
@@ -181,16 +233,13 @@ fn change_registration(install: bool) -> Result<()> {
         return remove_com_class();
     }
 
-    if !exists {
-        create_com_class(&path)?;
-    }
-    let result = unsafe {
+    let register_profile = |icon_path: &str| unsafe {
         profiles.RegisterProfile(
             &CLSID,
             ZH_CN,
             &PROFILE,
             &HSTRING::from(NAME),
-            &HSTRING::from(path),
+            &HSTRING::from(icon_path),
             0,
             Default::default(),
             0,
@@ -198,16 +247,40 @@ fn change_registration(install: bool) -> Result<()> {
             0,
         )
     };
-    if let Err(err) = result {
-        if !exists {
+
+    if state == Owner::Development {
+        let previous = old.as_deref().ok_or(E_FAIL)?;
+        return migrate(
+            previous,
+            &path,
+            |icon| register_profile(icon).and_then(|()| add_keyboard()),
+            || {
+                if registered_server()?.as_deref() != Some(previous) {
+                    return Err(ERROR_ALREADY_EXISTS.into());
+                }
+                let key = HSTRING::from(server_key());
+                set_string(
+                    HKEY_LOCAL_MACHINE,
+                    PCWSTR(key.as_ptr()),
+                    PCWSTR::null(),
+                    &path,
+                )
+            },
+        );
+    }
+
+    let fresh = state == Owner::Vacant;
+    if fresh {
+        create_com_class(&path)?;
+    }
+    if let Err(err) = register_profile(&path) {
+        if fresh {
             remove_com_class()?;
         }
         return Err(err);
     }
     if let Err(err) = add_keyboard() {
-        // An in-place upgrade may already have a working profile. Roll back
-        // only entries created for a fresh installation.
-        if !exists {
+        if fresh {
             remove_profile()?;
             remove_com_class()?;
         }
@@ -243,4 +316,90 @@ fn installer_and_profile_switches_target_this_server() {
     assert!(manager.contains(&format!("{{{PROFILE:?}}}")));
     assert!(manager.contains(&format!("0x{ZH_CN:04X}:")));
     assert!(manager.contains(&format!("0x{ZH_CN:08X}")));
+}
+
+#[cfg(test)]
+mod upgrade_tests {
+    use super::*;
+    use std::cell::{Cell, RefCell};
+    const ROOT: &str = r"C:\Program Files";
+    const DEV: &str = r"C:\Program Files\SallosIME-dev\sallos_ime_tsf.dll";
+    const SETUP: &str = r"C:\Program Files\SallosIME\sallos_ime_tsf.dll";
+
+    #[test]
+    fn setup_can_install_adopt_repair_and_remove_only_its_own_registration() {
+        assert_eq!(owner(true, None, SETUP, ROOT).unwrap(), Owner::Vacant);
+        assert_eq!(
+            owner(true, Some(DEV), SETUP, ROOT).unwrap(),
+            Owner::Development
+        );
+        assert_eq!(
+            owner(true, Some(&DEV.to_uppercase()), SETUP, ROOT).unwrap(),
+            Owner::Development
+        );
+        for path in [DEV, SETUP] {
+            for install in [true, false] {
+                assert_eq!(
+                    owner(install, Some(path), path, ROOT).unwrap(),
+                    Owner::Current
+                );
+            }
+        }
+        assert!(owner(false, Some(DEV), SETUP, ROOT).is_err());
+        assert!(owner(false, Some(SETUP), DEV, ROOT).is_err());
+        assert!(owner(true, Some(SETUP), DEV, ROOT).is_err());
+        assert!(owner(true, Some(DEV), r"D:\SallosIME\sallos_ime_tsf.dll", ROOT).is_err());
+        assert!(
+            owner(
+                true,
+                Some(r"C:\Temp\SallosIME-dev\sallos_ime_tsf.dll"),
+                SETUP,
+                ROOT
+            )
+            .is_err()
+        );
+        assert!(
+            owner(
+                true,
+                Some(r"C:\Program Files\SallosIME-dev\other.dll"),
+                SETUP,
+                ROOT
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn migration_switches_last_and_restores_the_profile_on_failure() {
+        for fail in [None, Some("profile"), Some("switch")] {
+            let icons = RefCell::new(Vec::new());
+            let called = Cell::new(false);
+            let result = migrate(
+                DEV,
+                SETUP,
+                |icon| {
+                    icons.borrow_mut().push(icon.to_owned());
+                    if icon == SETUP && fail == Some("profile") {
+                        return Err(E_FAIL.into());
+                    }
+                    Ok(())
+                },
+                || {
+                    assert_eq!(*icons.borrow(), [SETUP]);
+                    called.set(true);
+                    if fail == Some("switch") {
+                        return Err(E_FAIL.into());
+                    }
+                    Ok(())
+                },
+            );
+            assert_eq!(called.get(), fail != Some("profile"));
+            assert_eq!(result.is_ok(), fail.is_none());
+            if fail.is_some() {
+                assert_eq!(icons.into_inner(), [SETUP, DEV]);
+            } else {
+                assert_eq!(icons.into_inner(), [SETUP]);
+            }
+        }
+    }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "sallos-ime"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 publish = false
 description = "Sallos的输入法 · GPUI 桌面端"

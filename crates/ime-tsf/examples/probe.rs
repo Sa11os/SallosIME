@@ -537,6 +537,18 @@ enum Input {
 
 impl Input {
     fn test(&self, context: &ITfContext, key: WPARAM) -> Result<bool> {
+        self.test_with_caps(context, key, false)
+    }
+
+    fn test_with_caps(&self, context: &ITfContext, key: WPARAM, caps: bool) -> Result<bool> {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{SetKeyboardState, VK_CAPITAL};
+        // Synthetic keys must have deterministic modifiers. This only sets the
+        // probe thread's queue, and sends no system key or toggle events.
+        let mut modifiers = [0u8; 256];
+        modifiers[VK_CAPITAL.0 as usize] = caps.into();
+        unsafe {
+            SetKeyboardState(&modifiers)?;
+        }
         unsafe {
             Ok(match self {
                 Self::Synthetic(sink) => sink.OnTestKeyDown(context, key, LPARAM(1))?,
@@ -889,6 +901,9 @@ fn exercise(
             sink.OnSetFocus(true)?;
         }
     }
+    if keys.test_with_caps(context, WPARAM(b'N'.into()), true)? {
+        return Err("Caps Lock must leave letters to the host".into());
+    }
     for (case, events, expected) in [
         ("spelling stays pending", &b"NIHAO"[..], ""),
         ("space", &b" "[..], "你好"),
@@ -1186,7 +1201,7 @@ fn main() -> ProbeResult<()> {
         result?;
     }
     println!(
-        "SallosIME TSF probe passed: real TSF context, EDIT text store, space / Esc / number / sentence / selection / popup / document + EDIT focus / PageDown / mouse"
+        "SallosIME TSF probe passed: real TSF context, EDIT text store, Caps Lock / space / Esc / number / sentence / selection / popup / document + EDIT focus / PageDown / mouse"
     );
     Ok(())
 }

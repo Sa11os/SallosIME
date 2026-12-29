@@ -41,4 +41,4 @@
 - GitHub Actions 从 `github.repository` 注入更新源。本地打包优先使用 `SALLOS_IME_REPOSITORY`，再从 GitHub `origin` 推导。缺少合法来源时采用离线模式或拒绝无效参数。禁止借用其他项目的更新地址、安装标识和数据目录。
 - 默认在启动时及每 24 小时检查正式版，失败后 1 小时重试。保留检查开关、手动查询、版本说明与取消下载。下载与执行安装须分别由用户触发。
 - 更新请求限 HTTPS 和已配置的 GitHub 发布仓库，逐次检查下载跳转目标。核对 `SallosIME-Setup-<版本>-x64.exe` 与同版本 `SHA256SUMS.txt`，通过校验后保存，执行前再次校验。缺失清单、校验失败、预发布版或降级均应停止升级。
-- 调整安装、升级或卸载行为时同步 [README.md](README.md) 与 [Usage.md](packaging/Usage.md)。正式交付前在隔离的 Windows 环境验证首次安装、覆盖升级、卸载与便携启动。
+- 调整安装、升级或卸载行为时同步 [README.md](README.md) 与 [Usage.md](packaging/Usage.md)。保留 AppId、CLSID 和语言配置标识。安装包直接接管规范开发目录并支持同版本修复、原地升级和占用时延迟替换。禁止执行旧注册路径中的程序或在升级前注销用户键盘。正式交付前在隔离的 Windows 环境验证首次安装、开发版迁移、覆盖升级、卸载与便携启动。

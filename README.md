@@ -39,7 +39,9 @@ SallosIME 是面向 Windows x64 的中文拼音输入法。Windows 文本服务�
 | `.\Install-Ime.bat rollback` | 从 `.previous` 恢复上一版，重新打开应用后生效 |
 | `.\Install-Ime.bat uninstall` | 先切换到其他键盘、关闭使用中的应用，再执行移除 |
 
-安装向导版与开发版共用同一个输入服务标识，切换安装方式前请先卸载原版本。切换列表未更新时先重开应用，必要时注销 Windows 账户后再登录。
+从开发版、ZIP 注册版或安装版升级时，直接运行 0.1.1 或更高版本的安装包。向导会识别已有输入服务，保留键盘选择、外观和更新设置，自动迁移至 `%ProgramFiles%\SallosIME` 或原地更新。同版本可重复运行以修复安装。升级后重新打开使用旧组件的应用，若向导提示需要重启，保存工作后再重启。
+
+开发版重复执行 `Install-Ime.bat install` 会自动更新。安装向导接管后，开发目录仅作离线备份。请用新版安装包继续更新，移除安装版请从 Windows“已安装的应用”操作。
 
 ## 软件更新
 
@@ -66,7 +68,7 @@ cargo run --locked -- --smoke
 .\packaging\Build.ps1 -ValidateOnly
 ```
 
-`cargo test --locked` 覆盖桌面端、拼音核心与 TSF 组件。仅改拼音逻辑可先运行 `cargo test --locked -p sallos-ime-core`。`--smoke` 在隐藏的 GPUI 窗口中派发按键，验证选词、上屏、退格、取消、三个页面以及日夜布局，跳过真实联网与安装。`-ValidateOnly` 检查版本和更新源配置，可加 `-Tag v0.1.0` 核对指定标签。
+`cargo test --locked` 覆盖桌面端、拼音核心与 TSF 组件。仅改拼音逻辑可先运行 `cargo test --locked -p sallos-ime-core`。`--smoke` 在隐藏的 GPUI 窗口中派发按键，验证选词、上屏、退格、取消、三个页面以及日夜布局，跳过真实联网与安装。`-ValidateOnly` 检查版本和更新源配置，可加 `-Tag v0.1.1` 核对指定标签。
 
 ### 系统输入验证
 

@@ -2,7 +2,14 @@
 
 安装版提供 Windows 简体中文文本服务和 GPUI 试打窗口。当前系统输入组件支持 x64 桌面应用。32 位应用、ARM64 宿主、登录界面和受保护的输入区域均在本版验证范围之外。
 
-## 安装并启用
+## 已有版本直接更新
+
+1. 直接运行 0.1.1 或更高版本的安装包，确认 Windows 管理员授权，选择“立即更新”。同一版本可重新运行以修复安装。
+2. 向导识别开发版和 ZIP 注册的系统组件，将现有键盘迁移至 `%ProgramFiles%\SallosIME`。原开发目录留作备份。已通过向导安装的版本原地更新。键盘启用选择、外观和更新设置沿用原值。
+3. 重新打开使用旧组件的应用。若系统需要在重启时替换占用中的文件，保存工作后按向导提示重启。下次升级继续运行新版安装包。
+4. 卸载安装版时，使用 Windows 设置中的“已安装的应用”。升级和修复均由安装向导直接完成。
+
+## 首次安装并启用
 
 1. 从同一版本的发布页取得 `SallosIME-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 核对文件。正式交付还应核对 Authenticode 发布者签名。Windows 可能阻止未签名的开发版输入组件。
 2. 切换到其他键盘，关闭正在使用旧版的应用。运行安装向导并确认管理员授权。安装目录为 `%ProgramFiles%\SallosIME`。安装程序注册文本服务，保留现有默认键盘。
@@ -19,7 +26,7 @@
 
 核对 `SallosIME-<版本>-win-x64.zip` 后完整解压。直接启动 `sallos-ime.exe` 可在窗口内试打，无需管理员权限。内置更新获取安装向导，继续使用便携版时请手动解压新版 ZIP。
 
-若要通过 ZIP 或源码安装系统输入服务，请先卸载其他版本。在解压目录或源码的 `packaging` 目录中执行以下命令。源码版先在项目根目录运行 `cargo build --locked -p sallos-ime-tsf`。
+通过 ZIP 或源码安装系统输入服务时，在解压目录或源码的 `packaging` 目录中执行以下命令。重复执行 `Install` 会自动更新开发版。已有安装版时，请继续用安装向导更新。源码版先在项目根目录运行 `cargo build --locked -p sallos-ime-tsf`。
 
 | 操作 | x64 PowerShell 命令 | 身份 |
 | --- | --- | --- |
@@ -31,6 +38,6 @@
 | 移除当前用户键盘 | `.\Manage-Ime.ps1 -Action Disable` | 普通用户 |
 | 注销并清理 ZIP 或开发版安装 | `.\Manage-Ime.ps1 -Action Uninstall` | 管理员 |
 
-脚本安装到 `%ProgramFiles%\SallosIME-dev`。更新使用同目录重命名保留 `.previous` 备份，完成后请重新打开使用旧版的应用。若 DLL 被占用，请注销 Windows 账户并重新登录后重试卸载。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
+脚本安装到 `%ProgramFiles%\SallosIME-dev`。`Status` 中的 `Installer` 指安装版，`Development` 指开发版或 ZIP 注册版。更新使用同目录重命名保留 `.previous` 备份，完成后请重新打开使用旧版的应用。若 DLL 被占用，请注销 Windows 账户并重新登录后重试卸载。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
 
 源码版也可在项目根目录运行 `Install-Ime.bat update` 自动编译并请求一次 UAC 授权。已编译的开发版直接运行 `.\setup-ime.ps1 -Action Update`。升级后使用 `.\setup-ime.ps1 -Action Status` 检查 DLL、注册状态和当前用户的启用选择。如需恢复上一份 DLL 和许可，运行 `.\setup-ime.ps1 -Action Rollback`。
