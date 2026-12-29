@@ -1,338 +1,256 @@
+mod appearance;
+mod components;
+mod smoke;
 mod software;
+mod theme;
+mod typing;
 
+use components::{app_icon, column, icon, row, title};
 use gpui::{
-    Context, Div, ElementId, FocusHandle, FontWeight, KeyDownEvent, Keystroke, ScrollHandle,
-    Stateful, Window, div, prelude::*, px, rgb,
+    Context, Div, FocusHandle, FontWeight, KeyDownEvent, ScrollHandle, Window, div, prelude::*, px,
+    rgb,
 };
-use sallos_ime_core::Composition;
+use sallos_ime_core::session::Session;
 use software::Updates;
-use std::{cell::RefCell, rc::Rc};
+use theme::{Appearance, Palette, local_dir};
 
-const INK: u32 = 0x203531;
-const SUBTLE: u32 = 0x637671;
-const TEAL: u32 = 0x116c58;
-const MINT: u32 = 0xe3f2ec;
-const LINE: u32 = 0xdbe5e0;
-const PAPER: u32 = 0xffffff;
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Page {
+    Typing,
+    Appearance,
+    Updates,
+}
 
 pub(crate) struct Desktop {
     focus: FocusHandle,
-    composition: Composition,
+    session: Session,
     text: String,
     scroll: ScrollHandle,
-    show_updates: bool,
+    page: Page,
+    appearance: Appearance,
+    appearance_error: Option<String>,
+    layout_probe: Option<smoke::Layout>,
     updates: Updates,
 }
 
-fn row() -> Div {
-    div().flex().items_center().gap_2()
-}
-
-fn panel() -> Div {
-    div()
-        .flex()
-        .flex_col()
-        .flex_1()
-        .min_h_0()
-        .bg(rgb(PAPER))
-        .border_1()
-        .border_color(rgb(LINE))
-        .rounded_xl()
-        .overflow_hidden()
-}
-
-fn button(id: impl Into<ElementId>, label: impl Into<gpui::SharedString>) -> Stateful<Div> {
-    div()
-        .id(id)
-        .cursor_pointer()
-        .px_3()
-        .py_1()
-        .rounded_md()
-        .text_size(px(14.))
-        .text_color(rgb(TEAL))
-        .bg(rgb(MINT))
-        .hover(|el| el.bg(rgb(0xcbe9dc)).text_color(rgb(0x0d5847)))
-        .child(label.into())
-}
-
 impl Desktop {
-    pub(crate) fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn new(window: &mut Window, cx: &mut Context<Self>, smoke_mode: bool) -> Self {
         let focus = cx.focus_handle();
         window.focus(&focus);
+        cx.observe_window_activation(window, |app, window, cx| {
+            if !window.is_window_active() && app.session.pending() {
+                app.session = Session::default();
+                cx.notify();
+            }
+        })
+        .detach();
+        cx.observe_window_appearance(window, |app, _, cx| {
+            if app.appearance == Appearance::System {
+                cx.notify();
+            }
+        })
+        .detach();
+        let appearance = if smoke_mode {
+            Appearance::System
+        } else {
+            local_dir()
+                .map(|dir| Appearance::load(&dir))
+                .unwrap_or_default()
+        };
         Self {
             focus,
-            composition: Composition::default(),
+            session: Session::default(),
             text: String::new(),
             scroll: ScrollHandle::new(),
-            show_updates: false,
+            page: Page::Typing,
+            appearance,
+            appearance_error: None,
+            layout_probe: smoke_mode.then(smoke::Layout::default),
             updates: Updates::default(),
         }
     }
 
-    fn choose(&mut self, index: usize) {
-        if let Some(word) = self.composition.select(index) {
-            self.text.push_str(word);
-            self.scroll.scroll_to_bottom();
+    fn navigate(&mut self, page: Page, cx: &mut Context<Self>) {
+        if self.page == Page::Typing && page != Page::Typing {
+            self.session = Session::default();
         }
+        self.page = page;
+        cx.notify();
     }
 
     fn on_key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         let key = &event.keystroke;
         let modifiers = key.modifiers;
-        if modifiers.control || modifiers.alt || modifiers.platform || modifiers.function {
+        if modifiers.alt || modifiers.platform || modifiers.function {
             return;
         }
-        if self.show_updates {
-            if key.key != "escape" {
-                return;
-            }
-            self.show_updates = false;
-        } else {
+        if modifiers.control {
             match key.key.as_str() {
-                "escape" => self.composition.clear(),
-                "backspace" => {
-                    if !self.composition.backspace() {
-                        self.text.pop();
-                        self.scroll.scroll_to_bottom();
-                    }
-                }
-                "enter" => {
-                    self.text.push_str(&self.composition.take_raw());
-                    self.scroll.scroll_to_bottom();
-                }
-                "space" if self.composition.spelling().is_empty() => {
-                    self.text.push(' ');
-                    self.scroll.scroll_to_bottom();
-                }
-                "space" => self.choose(0),
-                letter if letter.len() == 1 && letter.as_bytes()[0].is_ascii_alphabetic() => {
-                    self.composition.push(letter.as_bytes()[0] as char);
-                }
-                digit if !modifiers.shift && matches!(digit.as_bytes(), [b'1'..=b'9']) => {
-                    self.choose((digit.as_bytes()[0] - b'1') as usize);
+                "1" => self.navigate(Page::Typing, cx),
+                "2" => self.navigate(Page::Appearance, cx),
+                "3" => self.navigate(Page::Updates, cx),
+                _ => return,
+            }
+        } else if self.page != Page::Typing {
+            match key.key.as_str() {
+                "escape" => self.navigate(Page::Typing, cx),
+                "left" | "right" if self.page == Page::Appearance => {
+                    let modes = Appearance::OPTIONS;
+                    let pos = modes.iter().position(|m| *m == self.appearance).unwrap();
+                    let delta = if key.key == "left" {
+                        modes.len() - 1
+                    } else {
+                        1
+                    };
+                    self.set_appearance(modes[(pos + delta) % modes.len()], cx);
                 }
                 _ => return,
             }
+        } else if !self.typing_key(key) {
+            return;
         }
         cx.stop_propagation();
         cx.notify();
     }
 
-    fn candidate_bar(&self, cx: &Context<Self>) -> Div {
-        let bar = row()
-            .px_5()
-            .h(px(62.))
+    fn sidebar(&self, p: Palette, compact: bool, cx: &Context<Self>) -> Div {
+        let entries = [
+            (Page::Typing, "拼音试打", "\u{e765}", 0x147af3),
+            (Page::Appearance, "外观", "\u{e790}", 0x8458e4),
+            (Page::Updates, "软件更新", "\u{e895}", 0x697788),
+        ];
+        column()
+            .w(px(if compact { 170. } else { 198. }))
             .flex_shrink_0()
-            .bg(rgb(0xf7faf8))
-            .border_t_1()
-            .border_color(rgb(LINE));
-        if self.composition.spelling().is_empty() {
-            return bar.child("试试").children(
-                ["nihao", "shijie", "zhongwen", "sallos"]
-                    .into_iter()
-                    .map(|sample| {
-                        button(sample, sample).on_click(cx.listener(move |this, _, _, cx| {
-                            this.composition.clear();
-                            for letter in sample.chars() {
-                                this.composition.push(letter);
-                            }
-                            cx.notify();
-                        }))
-                    }),
-            );
-        }
-        let words = self.composition.candidates();
-        if words.is_empty() {
-            return bar.child("示例词表暂无匹配，按 Enter 输入原文");
-        }
-        bar.children(words.iter().enumerate().map(|(index, word)| {
-            button(("word", index), format!("{}  {word}", index + 1))
-                .text_size(px(17.))
-                .when(index == 0, |el| el.bg(rgb(TEAL)).text_color(rgb(PAPER)))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.choose(index);
-                    cx.notify();
-                }))
-        }))
-    }
-
-    fn typing_panel(&self, cx: &Context<Self>) -> Div {
-        let placeholder = self.text.is_empty();
-        let preview = if !placeholder {
-            self.text.clone()
-        } else if self.composition.spelling().is_empty() {
-            "输入 nihao，再按空格".into()
-        } else {
-            "选词后，文字将显示在这里".into()
-        };
-        let spelling = self.composition.spelling();
-        panel()
+            .h_full()
+            .bg(rgb(p.sidebar))
+            .border_r_1()
+            .border_color(rgb(p.line))
+            .px_3()
+            .pt_6()
+            .pb_4()
+            .gap_1()
             .child(
                 row()
-                    .px_5()
-                    .pt_4()
-                    .justify_between()
-                    .child("拼音试打")
-                    .child(button("clear", "清空").bg(rgb(PAPER)).on_click(cx.listener(
-                        |this, _, _, cx| {
-                            this.composition.clear();
-                            this.text.clear();
-                            cx.notify();
-                        },
-                    ))),
-            )
-            .child(
-                div()
-                    .id("text")
-                    .flex_1()
-                    .min_h_0()
-                    .mx_5()
-                    .my_2()
-                    .track_scroll(&self.scroll)
-                    .overflow_y_scroll()
-                    .text_color(rgb(if placeholder { 0x889991 } else { INK }))
-                    .text_size(px(24.))
-                    .line_height(px(36.))
-                    .child(preview),
-            )
-            .child(
-                row()
-                    .px_5()
-                    .pb_3()
-                    .child(div().w(px(2.)).h(px(18.)).bg(rgb(TEAL)))
+                    .gap_2()
+                    .px_1()
+                    .mb_5()
+                    .child(app_icon(if compact { 31. } else { 38. }))
                     .child(
-                        div()
-                            .text_size(px(17.))
-                            .text_color(rgb(if spelling.is_empty() { SUBTLE } else { TEAL }))
-                            .child(if spelling.is_empty() {
-                                "等待输入".to_string()
-                            } else {
-                                spelling.to_string()
-                            }),
+                        column()
+                            .child(
+                                div()
+                                    .text_size(px(if compact { 13. } else { 15. }))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child("Sallos的输入法"),
+                            )
+                            .child(
+                                p.detail("SallosIME")
+                                    .font_family("Segoe UI")
+                                    .text_size(px(12.)),
+                            ),
                     ),
             )
-            .child(self.candidate_bar(cx))
-    }
-
-    pub(crate) fn smoke(
-        &self,
-        window: &mut Window,
-        cx: &Context<Self>,
-        report: Rc<RefCell<anyhow::Result<()>>>,
-    ) {
-        cx.spawn_in(window, async move |view, cx| {
-            let result = (|| -> anyhow::Result<()> {
-                for (keys, text, pending) in [
-                    ("n i h a o", "", "nihao"),
-                    ("space s h i j i e 3", "你好视界", ""),
-                    ("backspace x escape", "你好视", ""),
-                    ("r s enter", "你好视rs", ""),
-                ] {
-                    cx.update(|window, cx| -> anyhow::Result<()> {
-                        window.draw(cx).clear();
-                        for key in keys.split_whitespace() {
-                            anyhow::ensure!(
-                                window.dispatch_keystroke(Keystroke::parse(key)?, cx),
-                                "按键未处理 {key}"
-                            );
-                        }
-                        Ok(())
-                    })??;
-                    view.update(cx, |app, _| {
-                        anyhow::ensure!(
-                            app.text == text && app.composition.spelling() == pending,
-                            "试打状态异常"
-                        );
-                        Ok::<_, anyhow::Error>(())
-                    })??;
-                }
-                view.update(cx, |app, cx| {
-                    app.show_updates = true;
-                    cx.notify();
-                })?;
-                cx.update(|window, cx| {
-                    window.draw(cx).clear();
-                    window.dispatch_keystroke(Keystroke::parse("escape").unwrap(), cx);
-                    window.draw(cx).clear();
-                })?;
-                anyhow::ensure!(
-                    !view.update(cx, |app, _| app.show_updates)?,
-                    "更新页返回失败"
-                );
-                Ok(())
-            })();
-            *report.borrow_mut() = result;
-            let _ = cx.update(|_, cx| cx.quit());
-        })
-        .detach();
+            .children(entries.into_iter().enumerate().map(
+                |(index, (page, label, glyph, color))| {
+                    let current = self.page == page;
+                    row()
+                        .id(("nav", index))
+                        .h(px(40.))
+                        .px_2()
+                        .rounded(px(9.))
+                        .cursor_pointer()
+                        .active(|el| el.opacity(0.72))
+                        .when(current, |el| {
+                            el.bg(rgb(p.tint))
+                                .text_color(rgb(p.accent))
+                                .font_weight(FontWeight::SEMIBOLD)
+                        })
+                        .when(!current, |el| el.hover(|style| style.bg(rgb(p.hover))))
+                        .child(
+                            row()
+                                .justify_center()
+                                .size(px(24.))
+                                .rounded(px(6.))
+                                .bg(rgb(color))
+                                .text_color(rgb(0xffffff))
+                                .child(icon(glyph, 15.)),
+                        )
+                        .child(label)
+                        .when(
+                            page == Page::Updates && self.updates.release.is_some(),
+                            |el| {
+                                el.child(
+                                    div()
+                                        .ml_auto()
+                                        .size(px(8.))
+                                        .rounded_full()
+                                        .bg(rgb(0xff453a)),
+                                )
+                            },
+                        )
+                        .on_click(cx.listener(move |app, _, _, cx| app.navigate(page, cx)))
+                },
+            ))
+            .child(div().flex_1())
+            .child(
+                column()
+                    .px_2()
+                    .gap_1()
+                    .text_color(rgb(p.secondary))
+                    .child(
+                        row()
+                            .text_size(px(12.))
+                            .child(icon("\u{e72e}", 12.))
+                            .child("本地拼音词库"),
+                    )
+                    .child(
+                        div()
+                            .id("version")
+                            .text_size(px(12.))
+                            .cursor_pointer()
+                            .hover(|el| el.text_color(rgb(p.accent)))
+                            .child(format!("SallosIME  v{}", env!("CARGO_PKG_VERSION")))
+                            .on_click(cx.listener(|app, _, _, cx| app.navigate(Page::Updates, cx))),
+                    ),
+            )
     }
 }
 
 impl Render for Desktop {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let toggle = if self.show_updates {
-            "返回试打".to_string()
-        } else if let Some(release) = &self.updates.release {
-            format!("发现新版  v{}", release.version)
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = self.appearance.palette(window.appearance());
+        let size = window.viewport_size();
+        let compact = size.width < px(800.) || size.height < px(535.);
+        let body = match self.page {
+            Page::Typing => self.typing_panel(p, compact, cx),
+            Page::Appearance => self.appearance_panel(p, compact, window.appearance(), cx),
+            Page::Updates => self.update_panel(p, cx),
+        };
+        let body = if let Some(probe) = &self.layout_probe {
+            probe.observe(body)
         } else {
-            format!("软件更新   v{}", env!("CARGO_PKG_VERSION"))
+            body
         };
         div()
             .size_full()
             .flex()
-            .flex_col()
-            .p_6()
-            .gap_4()
+            .overflow_hidden()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
             .font_family("Microsoft YaHei UI")
             .text_size(px(14.))
-            .text_color(rgb(SUBTLE))
-            .bg(rgb(0xf2f6f3))
+            .text_color(rgb(p.ink))
+            .bg(rgb(p.canvas))
+            .child(self.sidebar(p, compact, cx))
             .child(
-                row()
-                    .justify_between()
-                    .child(
-                        row()
-                            .gap_3()
-                            .child(
-                                row()
-                                    .size(px(36.))
-                                    .justify_center()
-                                    .rounded_lg()
-                                    .bg(rgb(TEAL))
-                                    .text_color(rgb(PAPER))
-                                    .text_size(px(20.))
-                                    .child("拼"),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(21.))
-                                    .text_color(rgb(INK))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(if self.show_updates {
-                                        "软件更新"
-                                    } else {
-                                        "Sallos的输入法"
-                                    }),
-                            ),
-                    )
-                    .child(
-                        button("toggle", toggle).on_click(cx.listener(|this, _, _, cx| {
-                            this.show_updates = !this.show_updates;
-                            cx.notify();
-                        })),
-                    ),
+                column()
+                    .flex_1()
+                    .min_h_0()
+                    .h_full()
+                    .items_center()
+                    .p(px(if compact { 20. } else { 30. }))
+                    .child(body.w_full().max_w(px(900.))),
             )
-            .child(if self.show_updates {
-                self.update_panel(cx)
-            } else {
-                self.typing_panel(cx)
-            })
-            .child(div().text_size(px(13.)).child(if self.show_updates {
-                "检查更新仅访问 GitHub，试打内容保留在本机内存中。"
-            } else {
-                "空格  首选      数字  选词      Enter  原文      Esc  取消      Backspace  退格"
-            }))
     }
 }

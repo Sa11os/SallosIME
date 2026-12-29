@@ -1,0 +1,120 @@
+# SallosIME local phrases, preferred readings and ranking weights
+# text | syllables | weight
+Sallos	sallos	500000
+Sallos的输入法	sallos	250000
+你好	ni hao	300000
+您好	nin hao	230000
+你好啊	ni hao a	160000
+你好吗	ni hao ma	130000
+大家好	da jia hao	130000
+早上好	zao shang hao	120000
+晚上好	wan shang hao	120000
+再见	zai jian	180000
+谢谢	xie xie	200000
+对不起	dui bu qi	100000
+没关系	mei guan xi	90000
+欢迎	huan ying	120000
+很高兴	hen gao xing	120000
+可以	ke yi	220000
+喜欢	xi huan	200000
+知道	zhi dao	130000
+很好	hen hao	100000
+现在	xian zai	200000
+今天	jin tian	180000
+昨天	zuo tian	170000
+明天	ming tian	170000
+天气	tian qi	180000
+怎么样	zen me yang	120000
+漂亮	piao liang	70000
+中文	zhong wen	120000
+拼音	pin yin	130000
+全拼	quan pin	90000
+简拼	jian pin	90000
+输入	shu ru	130000
+输入法	shu ru fa	180000
+候选	hou xuan	75000
+候选词	hou xuan ci	80000
+上屏	shang ping	80000
+词库	ci ku	90000
+词频	ci pin	70000
+汉字	han zi	110000
+软件	ruan jian	120000
+电脑	dian nao	120000
+手机	shou ji	120000
+键盘	jian pan	90000
+打字	da zi	110000
+聊天	liao tian	100000
+程序员	cheng xu yuan	95000
+人工智能	ren gong zhi neng	130000
+计算机	ji suan ji	110000
+互联网	hu lian wang	90000
+编程	bian cheng	120000
+开发	kai fa	130000
+开源	kai yuan	110000
+测试	ce shi	140000
+系统	xi tong	140000
+更新	geng xin	150000
+安装	an zhuang	110000
+卸载	xie zai	80000
+学习	xue xi	180000
+工作	gong zuo	180000
+学校	xue xiao	120000
+朋友	peng you	120000
+中国	zhong guo	290000
+中国人	zhong guo ren	180000
+北京	bei jing	180000
+北京大学	bei jing da xue	120000
+清华大学	qing hua da xue	120000
+上海	shang hai	150000
+广州	guang zhou	130000
+深圳	shen zhen	130000
+西安	xi an	16000
+重庆	chong qing	125000
+银行	yin hang	130000
+音乐	yin yue	130000
+快乐	kuai le	110000
+长江	chang jiang	100000
+长安	chang an	80000
+行	hang	13000
+还	huan	14000
+长	chang	38000
+重	chong	14000
+女	nv	125000
+绿	lv	110000
+略	lve	15000
+虐	nve	10000
+旅行	lv xing	85000
+世界	shi jie	180000
+时节	shi jie	11000
+视界	shi jie	10000
+师姐	shi jie	9000
+是	shi	950000
+你	ni	620000
+我	wo	730000
+他	ta	590000
+爱	ai	180000
+好	hao	680000
+的	de	1250000
+了	le	950000
+在	zai	870000
+有	you	710000
+吗	ma	330000
+和	he	600000
+想	xiang	370000
+去	qu	490000
+很	hen	500000
+新年快乐	xin nian kuai le	140000
+生日快乐	sheng ri kuai le	130000
+拟好	ni hao	60000
+呢	ne	85000
+嗯	en	90000
+哦	o	85000
+按	an	70000
+时间	shi jian	145000
+怎么	zen me	130000
+什么	shen me	180000
+地方	di fang	110000
+一	yi	520000
+要	yao	370000
+也	ye	350000
+就	jiu	390000

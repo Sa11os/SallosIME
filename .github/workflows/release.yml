@@ -13,6 +13,7 @@ jobs:
     runs-on: windows-latest
     env:
       SALLOS_IME_REPOSITORY: ${{ github.repository }}
+      SALLOS_IME_SIGNING_THUMBPRINT: ${{ vars.SALLOS_IME_SIGNING_THUMBPRINT }}
     defaults:
       run:
         shell: pwsh

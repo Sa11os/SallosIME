@@ -6,8 +6,8 @@ publish = false
 description = "Sallos的输入法 · GPUI 桌面端"
 
 [workspace]
-members = ["crates/ime-core"]
-default-members = [".", "crates/ime-core"]
+members = ["crates/ime-core", "crates/ime-tsf"]
+default-members = [".", "crates/ime-core", "crates/ime-tsf"]
 resolver = "3"
 
 [dependencies]
@@ -19,6 +19,12 @@ semver = "1"
 serde_json = "1"
 sha2 = "0.10"
 tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation", "Win32_System_Com", "Win32_System_Registry",
+    "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
 
 [profile.dev]
 debug = 0

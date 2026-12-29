@@ -1,24 +1,15 @@
-use super::{Desktop, INK, TEAL, button, panel, row};
+use super::{Desktop, Page, Palette, app_icon, column, local_dir, row, title};
 use crate::update::{self, DownloadProgress, Installer, Release};
-use anyhow::{Context as _, Result};
+use anyhow::Result;
 use gpui::{Context, Div, Task, Timer, div, prelude::*, px, rgb};
 use std::{
     fs,
-    path::PathBuf,
     sync::{Arc, atomic::Ordering},
     time::Duration,
 };
 
 const DAILY: Duration = Duration::from_secs(24 * 3600);
 const RETRY: Duration = Duration::from_secs(3600);
-
-fn local_dir() -> Result<PathBuf> {
-    let path = std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .context("请检查 LOCALAPPDATA 路径")?;
-    Ok(path.join("SallosIME"))
-}
 
 fn save_preference(enabled: bool) -> Result<()> {
     let root = local_dir()?;
@@ -137,7 +128,7 @@ impl Desktop {
                 Timer::after(Duration::from_millis(250)).await;
                 if view
                     .update(cx, |app, cx| {
-                        if app.show_updates {
+                        if app.page == Page::Updates {
                             cx.notify();
                         }
                     })
@@ -195,42 +186,80 @@ impl Desktop {
         .detach();
     }
 
-    pub(super) fn update_panel(&self, cx: &Context<Self>) -> Div {
+    pub(super) fn update_panel(&self, p: Palette, cx: &Context<Self>) -> Div {
         let state = &self.updates;
-        let heading = format!("SallosIME   v{}", env!("CARGO_PKG_VERSION"));
-        let card = panel()
-            .p_5()
-            .gap_3()
-            .child(div().text_color(rgb(INK)).text_size(px(18.)).child(heading));
-        let Some(repo) = update::repository() else {
-            return card
-                .child("当前为本地构建，尚未配置更新仓库。")
-                .child("正式构建会从对应的 GitHub Releases 检查新版本。");
-        };
-        let automatic = if state.automatic {
-            "自动检查 · 开"
-        } else {
-            "自动检查 · 关"
-        };
-        let mut actions = row().child(
-            button("automatic", automatic)
-                .on_click(cx.listener(|this, _, _, cx| this.toggle_automatic(cx))),
+        let header = row().gap_4().child(app_icon(56.)).child(
+            column()
+                .gap_1()
+                .child(
+                    div()
+                        .text_size(px(18.))
+                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                        .child("Sallos的输入法"),
+                )
+                .child(p.detail(format!("SallosIME  ·  v{}", env!("CARGO_PKG_VERSION")))),
         );
+        let content = column()
+            .h_full()
+            .gap_5()
+            .child(title("软件更新"))
+            .child(header);
+        let Some(repo) = update::repository() else {
+            return content.child(
+                p.group().p_4().gap_1().child("本地构建").child(
+                    p.detail("当前版本未配置更新仓库。正式版会从 GitHub Releases 获取更新。"),
+                ),
+            );
+        };
+        let switch = row()
+            .id("automatic")
+            .w(px(40.))
+            .h(px(24.))
+            .p(px(2.))
+            .rounded_full()
+            .cursor_pointer()
+            .active(|el| el.opacity(0.7))
+            .bg(rgb(if state.automatic {
+                p.selected
+            } else {
+                p.secondary
+            }))
+            .when(state.automatic, |el| el.justify_end())
+            .child(
+                div()
+                    .size(px(20.))
+                    .rounded_full()
+                    .bg(rgb(0xffffff))
+                    .shadow_sm(),
+            )
+            .on_click(cx.listener(|app, _, _, cx| app.toggle_automatic(cx)));
+        let preference = p.group().p_4().flex_shrink_0().child(
+            row()
+                .justify_between()
+                .child(
+                    column()
+                        .gap_1()
+                        .child("自动检查更新")
+                        .child(p.detail("启动时和每隔 24 小时检查正式版，下载和安装由你确认。")),
+                )
+                .child(switch),
+        );
+        let mut actions = row().flex_wrap().justify_end().flex_shrink_0();
         let mut status = state.status.clone();
         match &state.busy {
             None => {
                 actions = actions.child(
-                    button("check", "检查更新")
+                    p.button("check", "检查更新")
                         .on_click(cx.listener(|this, _, _, cx| this.check(cx))),
                 );
                 if state.installer.is_some() {
                     actions = actions.child(
-                        button("launch", "安装并退出")
+                        p.primary("launch", "安装并退出")
                             .on_click(cx.listener(|this, _, _, cx| this.install(cx))),
                     );
                 } else if state.release.is_some() {
                     actions = actions.child(
-                        button("download", "下载安装包")
+                        p.primary("download", "下载安装包")
                             .on_click(cx.listener(|this, _, _, cx| this.download(cx))),
                     );
                 }
@@ -247,7 +276,7 @@ impl Desktop {
                         status.push_str(&format!("  {:.1} MiB", received as f64 / 1048576.));
                     }
                     let progress = Arc::clone(progress);
-                    actions = actions.child(button("cancel", "取消下载").on_click(cx.listener(
+                    actions = actions.child(p.button("cancel", "取消下载").on_click(cx.listener(
                         move |_, _, _, cx| {
                             progress.cancel.store(true, Ordering::Relaxed);
                             cx.notify();
@@ -257,38 +286,46 @@ impl Desktop {
             }
             _ => {}
         }
-        let mut details = div()
+
+        let mut details = column()
             .id("notes")
-            .overflow_y_scroll()
             .flex_1()
             .min_h_0()
-            .flex()
-            .flex_col()
-            .gap_2()
+            .overflow_y_scroll()
             .child(
-                div()
-                    .id("releases")
-                    .cursor_pointer()
-                    .child(format!("GitHub 发布页  /  {repo}"))
-                    .hover(|item| item.text_color(rgb(TEAL)))
-                    .on_click(move |_, _, cx| {
-                        cx.open_url(&format!("https://github.com/{repo}/releases"))
-                    }),
-            )
-            .child(div().text_color(rgb(TEAL)).child(status));
+                column()
+                    .gap_2()
+                    .flex_shrink_0()
+                    .child(
+                        div()
+                            .id("releases")
+                            .cursor_pointer()
+                            .child(format!("GitHub 发布页  ·  {repo}"))
+                            .text_color(rgb(p.accent))
+                            .hover(|item| item.underline())
+                            .on_click(move |_, _, cx| {
+                                cx.open_url(&format!("https://github.com/{repo}/releases"))
+                            }),
+                    )
+                    .child(p.detail(status)),
+            );
         if let Some(release) = &state.release {
             let url = release.page_url();
-            details = details
-                .child(
-                    div()
-                        .id("release")
-                        .cursor_pointer()
-                        .text_color(rgb(TEAL))
-                        .child(format!("查看 v{} 发布页", release.version))
-                        .on_click(move |_, _, cx| cx.open_url(&url)),
-                )
-                .child(release.notes.clone());
+            details = details.child(
+                column()
+                    .gap_2()
+                    .flex_shrink_0()
+                    .child(
+                        div()
+                            .id("release")
+                            .cursor_pointer()
+                            .text_color(rgb(p.accent))
+                            .child(format!("查看 v{} 发布说明", release.version))
+                            .on_click(move |_, _, cx| cx.open_url(&url)),
+                    )
+                    .child(release.notes.clone()),
+            );
         }
-        card.child(details).child(actions)
+        content.child(preference).child(details).child(actions)
     }
 }

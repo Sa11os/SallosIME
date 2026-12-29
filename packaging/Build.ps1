@@ -33,6 +33,15 @@ function Get-InnoCompiler {
     return $compiler
 }
 
+function Set-VerifiedSignature([string]$Path, $Certificate) {
+    $signature = Set-AuthenticodeSignature -LiteralPath $Path -Certificate $Certificate -HashAlgorithm SHA256
+    if ($signature.Status -ne 'Valid') { throw "Signing failed for $Path. $($signature.StatusMessage)" }
+    $verified = Get-AuthenticodeSignature -LiteralPath $Path
+    if ($verified.Status -ne 'Valid' -or $verified.SignerCertificate.Thumbprint -ne $Certificate.Thumbprint) {
+        throw "Signature verification failed for $Path."
+    }
+}
+
 function Test-PortableZip([string]$Path, [string[]]$Members) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::OpenRead($Path)
@@ -66,13 +75,32 @@ try {
 
     $iss = Join-Path $PSScriptRoot 'SallosIME.iss'
     $usage = Join-Path $PSScriptRoot 'Usage.md'
+    $notice = Join-Path $root 'crates\ime-core\data\NOTICE.txt'
+    $manager = Join-Path $PSScriptRoot 'Manage-Ime.ps1'
+    foreach ($required in @($usage, $notice, $manager)) {
+        if (-not (Test-Path -LiteralPath $required -PathType Leaf) -or (Get-Item -LiteralPath $required).Length -eq 0) {
+            throw "Required release file missing or empty: $required"
+        }
+    }
     $fallback = Select-String -LiteralPath $iss -Pattern '^\s*#define AppVersion "([^"]+)"'
     if (-not $fallback -or $fallback.Matches[0].Groups[1].Value -ne $version) {
         throw "Synchronize AppVersion in SallosIME.iss with Cargo version $version."
     }
     $repository = Get-UpdateRepository
+    $thumbprint = $env:SALLOS_IME_SIGNING_THUMBPRINT
+    if ($thumbprint -and $thumbprint -notmatch '\A[a-f0-9]{40}\z') {
+        throw 'SALLOS_IME_SIGNING_THUMBPRINT must be a 40-character certificate thumbprint.'
+    }
     if ($ValidateOnly) { return $version }
 
+    if ($thumbprint) {
+        $certificate = Get-ChildItem -Path 'Cert:\CurrentUser\My' -CodeSigningCert |
+            Where-Object { $_.Thumbprint -eq $thumbprint -and $_.HasPrivateKey } |
+            Select-Object -First 1
+        if (-not $certificate) { throw 'Requested code signing certificate with private key is unavailable.' }
+    } else {
+        Write-Warning 'Unsigned developer build. Windows can block unsigned input methods.'
+    }
     $iscc = Get-InnoCompiler
     if (-not $env:GPUI_FXC_PATH) {
         $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
@@ -83,22 +111,38 @@ try {
     if (-not $repository) { Write-Warning 'Building offline. Set SALLOS_IME_REPOSITORY to enable updates.' }
 
     $triple = 'x86_64-pc-windows-msvc'
-    & cargo build --release --locked --target $triple --package sallos-ime
+    & cargo build --release --locked --target $triple --package sallos-ime --package sallos-ime-tsf
     if ($LASTEXITCODE) { throw 'Release build failed.' }
     $exe = Join-Path $meta.target_directory "$triple\release\sallos-ime.exe"
+    $dll = Join-Path $meta.target_directory "$triple\release\sallos_ime_tsf.dll"
     $releaseDir = Join-Path $root "dist\releases\v$version"
     $setupName = "SallosIME-Setup-$version-x64.exe"
     $setup = Join-Path $releaseDir $setupName
     $zip = Join-Path $releaseDir "SallosIME-$version-win-x64.zip"
     [void][IO.Directory]::CreateDirectory($releaseDir)
-    & $iscc "/DAppVersion=$version" "/DAppSource=$exe" "/O$releaseDir" $iss
-    if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $setup -PathType Leaf)) {
-        throw 'Inno Setup installer build failed.'
+    # Sign private copies only. Cargo artifacts and tracked scripts stay unchanged.
+    $stage = Join-Path ([IO.Path]::GetTempPath()) ("SallosIME-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $stage | Out-Null
+    $staged = @()
+    try {
+        foreach ($source in @($exe, $dll, $manager)) {
+            $dest = Join-Path $stage ([IO.Path]::GetFileName($source))
+            [IO.File]::Copy($source, $dest)
+            $staged += $dest
+            if ($thumbprint) { Set-VerifiedSignature -Path $dest -Certificate $certificate }
+        }
+        & $iscc "/DAppVersion=$version" "/DAppSource=$($staged[0])" "/DTsfSource=$($staged[1])" "/DManagerSource=$($staged[2])" "/DNoticeSource=$notice" "/O$releaseDir" $iss
+        if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $setup -PathType Leaf)) {
+            throw 'Inno Setup installer build failed.'
+        }
+        if ($thumbprint) { Set-VerifiedSignature -Path $setup -Certificate $certificate }
+        $members = $staged + @($notice, $usage)
+        Compress-Archive -LiteralPath $members -DestinationPath $zip -CompressionLevel Optimal -Force
+        Test-PortableZip -Path $zip -Members $members
+    } finally {
+        foreach ($file in $staged) { [IO.File]::Delete($file) }
+        [IO.Directory]::Delete($stage)
     }
-
-    $members = @($exe, $usage)
-    Compress-Archive -LiteralPath $members -DestinationPath $zip -CompressionLevel Optimal -Force
-    Test-PortableZip -Path $zip -Members $members
     $sums = foreach ($file in @($setup, $zip)) {
         "$((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash)  $([IO.Path]::GetFileName($file))"
     }

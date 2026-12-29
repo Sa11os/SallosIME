@@ -1,13 +1,36 @@
 # Sallos的输入法 · Windows x64
 
-当前版本在独立窗口内试打拼音。请切换到英文键盘，输入 `nihao`，按空格选择首个候选词。试打内容仅保存在当前窗口，关闭前请留意需要保留的文字。Windows 输入法列表和默认键盘保持原样。
+安装版提供 Windows 简体中文文本服务和 GPUI 试打窗口。当前系统输入组件支持 x64 桌面应用。32 位应用、ARM64 宿主、登录界面和受保护的输入区域均在本版验证范围之外。
 
-## 安装版
+## 安装并启用
 
-从项目的 GitHub Releases 获取 `SallosIME-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 核对安装包与清单，再运行安装向导。程序安装至当前用户的 `%LOCALAPPDATA%\Programs\SallosIME`，可从开始菜单打开。
+1. 从同一版本的发布页取得 `SallosIME-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 核对文件。正式交付还应核对 Authenticode 发布者签名。Windows 可能阻止未签名的开发版输入组件。
+2. 切换到其他键盘，关闭正在使用旧版的应用。运行安装向导并确认管理员授权。安装目录为 `%ProgramFiles%\SallosIME`。安装程序注册文本服务，保留现有默认键盘。
+3. 在 Windows 设置中进入“时间和语言 → 语言和区域 → 中文（简体，中国）→ 语言选项 → 添加键盘”，选择“Sallos的输入法”。也可在安装目录打开当前用户的 x64 PowerShell，运行 `.\Manage-Ime.ps1 -Action Enable`。两种方式任选其一。
+4. 按 `Win + 空格` 选择“Sallos的输入法”，在 x64 文本编辑器中输入 `nihao` 并按空格。若切换列表未刷新，可重新打开应用或注销 Windows 账户后再登录。
 
-使用内置更新时，先查看版本与发布说明，再分别确认下载和启动安装程序。安装包通过 SHA-256 校验后才可启动。离线构建可手动下载新版本，退出旧窗口后运行新版安装向导。卸载请进入 Windows 设置中的“已安装的应用”，选择“Sallos的输入法”。
+## 输入与升级
 
-## 便携版
+- 字母组合拼音，数字键选词。方向键移动候选，`PageUp` / `PageDown` 翻页，空格提交当前候选，回车提交拼音原文，退格删除，`Esc` 取消组合。开启 Caps Lock 时按键交给应用，切窗自动清除待选拼音。
+- 开始菜单中的“Sallos的输入法”打开试打、外观和更新窗口。侧栏“外观”可以选择日间、夜间或跟随系统，下一次开始拼音输入时系统候选窗同步配色。使用内置更新时，查看发布说明，再分别确认下载和启动安装程序。下载的安装包经 SHA-256 校验后启动。离线构建可手动运行新版安装包。
+- 卸载前切换到其他键盘，从语言选项移除本键盘，或在当前用户的 PowerShell 中执行 `.\Manage-Ime.ps1 -Action Disable`。关闭使用它的应用，进入 Windows 设置的“已安装的应用”卸载“Sallos的输入法”。若系统提示重启，请重启以释放 DLL。
 
-核对 `SallosIME-<版本>-win-x64.zip` 的 SHA-256 后，完整解压到独立目录并运行 `sallos-ime.exe`。若要保持便携运行，升级时请关闭旧窗口并解压新版 ZIP。内置更新下载的是安装向导。移除便携版时，关闭窗口并移除该解压目录。
+## ZIP 与开发版
+
+核对 `SallosIME-<版本>-win-x64.zip` 后完整解压。直接启动 `sallos-ime.exe` 可在窗口内试打，无需管理员权限。内置更新获取安装向导，继续使用便携版时请手动解压新版 ZIP。
+
+若要通过 ZIP 或源码安装系统输入服务，请先卸载其他版本。在解压目录或源码的 `packaging` 目录中执行以下命令。源码版先在项目根目录运行 `cargo build --locked -p sallos-ime-tsf`。
+
+| 操作 | x64 PowerShell 命令 | 身份 |
+| --- | --- | --- |
+| 查看系统注册状态 | `.\Manage-Ime.ps1 -Action Status` | 普通用户 |
+| 复制 DLL 与许可并注册 | `.\Manage-Ime.ps1 -Action Install` | 管理员 |
+| 就地更新并保留上一版 | `.\Manage-Ime.ps1 -Action Update` | 管理员 |
+| 切回上一版 | `.\Manage-Ime.ps1 -Action Rollback` | 管理员 |
+| 启用当前用户键盘 | `.\Manage-Ime.ps1 -Action Enable` | 普通用户 |
+| 移除当前用户键盘 | `.\Manage-Ime.ps1 -Action Disable` | 普通用户 |
+| 注销并清理 ZIP 或开发版安装 | `.\Manage-Ime.ps1 -Action Uninstall` | 管理员 |
+
+脚本安装到 `%ProgramFiles%\SallosIME-dev`。更新使用同目录重命名保留 `.previous` 备份，完成后请重新打开使用旧版的应用。若 DLL 被占用，请注销 Windows 账户并重新登录后重试卸载。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
+
+源码版也可在项目根目录运行 `Install-Ime.bat update` 自动编译并请求一次 UAC 授权。已编译的开发版直接运行 `.\setup-ime.ps1 -Action Update`。升级后使用 `.\setup-ime.ps1 -Action Status` 检查 DLL、注册状态和当前用户的启用选择。如需恢复上一份 DLL 和许可，运行 `.\setup-ime.ps1 -Action Rollback`。

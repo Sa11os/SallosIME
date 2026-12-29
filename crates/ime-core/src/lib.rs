@@ -1,11 +1,20 @@
-//! A small offline full-pinyin table for exercising the composition lifecycle.
-//! The host owns committed text. This crate only retains pending input.
+//! Offline Mandarin composition. The host owns committed text and cursor state.
 
-const MAX_LETTERS: usize = 24;
+mod lexicon;
+pub mod session;
 
-#[derive(Default)]
+use lexicon::Choice;
+use std::sync::Arc;
+
+const MAX_LENGTH: usize = 96;
+pub const PAGE_SIZE: usize = 5;
+
+#[derive(Default, Clone)]
 pub struct Composition {
     spelling: String,
+    choices: Arc<[Choice]>,
+    visible: Vec<String>,
+    page: usize,
 }
 
 impl Composition {
@@ -13,55 +22,100 @@ impl Composition {
         &self.spelling
     }
 
+    /// The normalized buffer is ASCII. Apostrophes mark explicit syllable boundaries.
     pub fn push(&mut self, letter: char) -> bool {
-        if !letter.is_ascii_alphabetic() || self.spelling.len() == MAX_LETTERS {
+        let letter = match letter {
+            'a'..='z' | 'A'..='Z' => letter.to_ascii_lowercase(),
+            'ü' | 'Ü' => 'v',
+            '\'' | '’' if !self.spelling.is_empty() && !self.spelling.ends_with('\'') => '\'',
+            _ => return false,
+        };
+        if self.spelling.len() >= MAX_LENGTH {
             return false;
         }
-        self.spelling.push(letter.to_ascii_lowercase());
+        self.spelling.push(letter);
+        self.refresh();
         true
     }
 
     pub fn backspace(&mut self) -> bool {
-        self.spelling.pop().is_some()
+        if self.spelling.pop().is_none() {
+            return false;
+        }
+        self.refresh();
+        true
     }
 
     pub fn clear(&mut self) {
         self.spelling.clear();
+        self.refresh();
     }
 
     pub fn take_raw(&mut self) -> String {
-        std::mem::take(&mut self.spelling)
+        let spelling = std::mem::take(&mut self.spelling);
+        self.refresh();
+        spelling
     }
 
-    pub fn candidates(&self) -> &'static [&'static str] {
-        match self.spelling() {
-            "ni" => &["你", "呢", "泥", "拟", "逆"],
-            "hao" => &["好", "号", "浩", "毫", "豪"],
-            "nihao" => &["你好", "拟好"],
-            "shi" => &["是", "时", "事", "诗", "市"],
-            "jie" => &["界", "接", "节", "解", "街"],
-            "shijie" => &["世界", "时节", "视界", "师姐"],
-            "zhong" => &["中", "种", "重", "钟"],
-            "wen" => &["文", "问", "闻", "温"],
-            "zhongwen" => &["中文", "重温"],
-            "pinyin" => &["拼音"],
-            "shurufa" => &["输入法"],
-            "sallos" => &["Sallos", "Sallos的输入法"],
-            _ => &[],
+    pub fn candidates(&self) -> &[String] {
+        &self.visible
+    }
+
+    pub fn page(&self) -> usize {
+        self.page
+    }
+
+    /// An empty candidate list has zero pages.
+    pub fn page_count(&self) -> usize {
+        self.choices.len().div_ceil(PAGE_SIZE)
+    }
+
+    pub fn next_page(&mut self) -> bool {
+        if self.page + 1 >= self.page_count() {
+            return false;
         }
+        self.show(self.page + 1);
+        true
     }
 
-    /// Select by zero-based index. An out-of-range key leaves the input intact.
-    pub fn select(&mut self, index: usize) -> Option<&'static str> {
-        let word = *self.candidates().get(index)?;
-        self.clear();
-        Some(word)
+    pub fn prev_page(&mut self) -> bool {
+        if self.page == 0 {
+            return false;
+        }
+        self.show(self.page - 1);
+        true
+    }
+
+    /// The index is local to the visible page. A prefix commits just the selected word.
+    pub fn select(&mut self, index: usize) -> Option<String> {
+        let text = self.visible.get(index)?.clone();
+        let consumed = self.choices[self.page * PAGE_SIZE + index].consumed;
+        self.spelling.drain(..consumed);
+        self.refresh();
+        Some(text)
+    }
+
+    fn refresh(&mut self) {
+        self.choices = lexicon::lookup(&self.spelling);
+        self.show(0);
+    }
+
+    fn show(&mut self, page: usize) {
+        self.page = page;
+        self.visible.clear();
+        self.visible.extend(
+            self.choices[page * PAGE_SIZE..]
+                .iter()
+                .take(PAGE_SIZE)
+                .map(|choice| choice.text.to_string()),
+        );
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
 
     fn type_letters(text: &str) -> Composition {
         let mut input = Composition::default();
@@ -72,45 +126,111 @@ mod tests {
     }
 
     #[test]
-    fn selection_commits_once_and_resets() {
-        let mut input = type_letters("NiHao");
-        assert_eq!(input.spelling(), "nihao");
-        assert_eq!(input.select(0), Some("你好"));
-        assert_eq!(input.select(0), None);
-        assert!(input.spelling().is_empty());
+    fn full_spellings_initials_and_contextual_readings() {
+        for (code, word) in [
+            ("NiHao", "你好"),
+            ("n", "你"),
+            ("m", "吗"),
+            ("nh", "你好"),
+            ("nih", "你好"),
+            ("shijie", "世界"),
+            ("zhongwen", "中文"),
+            ("shurufa", "输入法"),
+            ("srf", "输入法"),
+            ("zwsrf", "中文输入法"),
+            ("zhrmghg", "中华人民共和国"),
+            ("zhongguo", "中国"),
+            ("zg", "中国"),
+            ("chongqing", "重庆"),
+            ("yinhang", "银行"),
+            ("yinyue", "音乐"),
+            ("lüxing", "旅行"),
+            ("nv", "女"),
+            ("sallos", "Sallos"),
+        ] {
+            let mut input = type_letters(code);
+            assert_eq!(input.select(0).as_deref(), Some(word), "{code}");
+            assert!(input.spelling().is_empty());
+            assert_eq!(input.select(0), None);
+        }
     }
 
     #[test]
-    fn invalid_selection_and_backspace_preserve_the_remaining_spelling() {
-        let mut input = type_letters("shijiex");
-        assert!(input.candidates().is_empty());
+    fn explicit_boundaries_disambiguate_syllables() {
+        assert_eq!(type_letters("xian").candidates()[0], "先");
+        let mut input = type_letters("xi’an");
+        assert_eq!(input.spelling(), "xi'an");
+        assert_eq!(input.candidates()[0], "西安");
+        assert!(!input.candidates().iter().any(|word| word == "先"));
+        assert!(input.push('\''));
+        assert!(!input.push('\''));
+        assert_eq!(input.select(0).as_deref(), Some("西安"));
+        assert!(input.spelling().is_empty());
+        assert!(!input.push('\''));
+    }
+
+    #[test]
+    fn combines_words_and_preserves_an_unselected_suffix() {
+        for (code, sentence) in [
+            ("nihaoshijie", "你好世界"),
+            ("woaini", "我爱你"),
+            ("jintiantianqihenhao", "今天天气很好"),
+            ("woxihuanxuexizhongwen", "我喜欢学习中文"),
+            ("zhongwenpinyinshurufa", "中文拼音输入法"),
+        ] {
+            let input = type_letters(code);
+            assert_eq!(input.candidates()[0], sentence, "{code}");
+        }
+        let mut input = type_letters("ni'hao'shi'jie");
+        let prefix = input.candidates().iter().position(|s| s == "你好").unwrap();
+        let mut other = input.clone();
+        assert_eq!(input.select(prefix).as_deref(), Some("你好"));
+        assert_eq!(input.spelling(), "shi'jie");
+        assert_eq!(input.select(0).as_deref(), Some("世界"));
+        assert_eq!(other.select(0).as_deref(), Some("你好世界"));
+    }
+
+    #[test]
+    fn paging_is_bounded_unique_and_resets_on_edit() {
+        let mut input = type_letters("shi");
+        assert!(input.page_count() >= 5);
+        assert!(!input.prev_page());
+        assert_eq!(input.candidates()[0], "是");
+        let mut seen = HashSet::new();
+        loop {
+            assert!((1..=5).contains(&input.candidates().len()));
+            assert_eq!(input.select(5), None);
+            for word in input.candidates() {
+                assert!(seen.insert(word.clone()));
+            }
+            if !input.next_page() {
+                break;
+            }
+        }
+        assert_eq!(input.page() + 1, input.page_count());
+        assert!(input.prev_page());
+        let mut other = input.clone();
+        let expected = other.candidates()[2].clone();
+        assert_eq!(other.select(2), Some(expected));
+        assert_eq!(other.page_count(), 0);
         assert!(input.backspace());
-        assert_eq!(input.select(8), None);
-        assert_eq!(input.select(2), Some("视界"));
-        assert!(!input.backspace());
+        assert_eq!(input.page(), 0);
     }
 
     #[test]
-    fn unknown_input_can_be_committed_or_cancelled() {
-        let mut input = type_letters("rust");
-        assert_eq!(input.select(0), None);
+    fn raw_and_invalid_keys_preserve_state() {
+        let mut input = type_letters("RUST");
         assert_eq!(input.take_raw(), "rust");
-        assert!(input.spelling().is_empty());
-        input.push('x');
-        input.clear();
-        assert!(input.spelling().is_empty());
-    }
-
-    #[test]
-    fn spelling_is_bounded_and_ascii_only() {
-        let mut input = Composition::default();
+        assert!(!input.backspace());
         assert!(!input.push('中'));
         assert!(!input.push('1'));
-        for _ in 0..MAX_LETTERS {
-            assert!(input.push('a'));
+        for _ in 0..MAX_LENGTH {
+            assert!(input.push('v'));
         }
         assert!(!input.push('a'));
-        assert!(input.backspace());
-        assert!(input.push('b'));
+        assert_eq!(input.select(0), None);
+        input.clear();
+        assert!(input.spelling().is_empty());
+        assert!(input.candidates().is_empty());
     }
 }

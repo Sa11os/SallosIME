@@ -31,14 +31,14 @@ fn main() -> Result<()> {
         })
         .detach();
 
-        let initial = size(px(660.), px(410.));
+        let initial = size(px(886.), px(586.));
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions {
                 title: Some("Sallos的输入法".into()),
                 ..Default::default()
             }),
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, initial, cx))),
-            window_min_size: Some(size(px(560.), px(360.))),
+            window_min_size: Some(size(px(692.), px(470.))),
             show: !smoke,
             focus: !smoke,
             ..Default::default()
@@ -46,7 +46,7 @@ fn main() -> Result<()> {
         let window_report = Rc::clone(&report);
         if let Err(error) = cx.open_window(options, move |window, cx| {
             cx.new(|cx| {
-                let mut app = Desktop::new(window, cx);
+                let mut app = Desktop::new(window, cx, smoke);
                 if smoke {
                     window.resize(initial);
                     app.smoke(window, cx, window_report);

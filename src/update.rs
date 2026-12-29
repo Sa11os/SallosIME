@@ -13,7 +13,6 @@ use std::{
     fs::{self, File},
     io::{Read, Write},
     path::{Path, PathBuf},
-    process::Command,
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
     time::{Duration, Instant},
 };
@@ -348,11 +347,58 @@ impl Installer {
 
     pub fn launch(&self) -> Result<()> {
         let _verified = self.verified_file()?;
-        Command::new(&self.path)
-            .spawn()
-            .context("启动安装程序失败")?;
-        Ok(())
+        launch_installer(&self.path).context("启动安装程序失败")
     }
+}
+
+// Inno Setup requires elevation for the system-wide TSF registration.
+// Keep the verified file open through the shell's UAC confirmation.
+#[cfg(windows)]
+fn launch_installer(path: &Path) -> Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::{
+        Foundation::RPC_E_CHANGED_MODE,
+        System::Com::{
+            COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize,
+        },
+        UI::{
+            Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW},
+            WindowsAndMessaging::SW_SHOWNORMAL,
+        },
+    };
+    use windows_sys::core::w;
+    let file: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let mut request = SHELLEXECUTEINFOW {
+        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOASYNC,
+        lpVerb: w!("open"),
+        lpFile: file.as_ptr(),
+        nShow: SW_SHOWNORMAL,
+        ..Default::default()
+    };
+    unsafe {
+        let status = CoInitializeEx(
+            std::ptr::null(),
+            (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32,
+        );
+        ensure!(
+            status >= 0 || status == RPC_E_CHANGED_MODE,
+            "Windows COM 初始化失败 ({status:#x})"
+        );
+        let failed = (ShellExecuteExW(&mut request) == 0).then(std::io::Error::last_os_error);
+        if status >= 0 {
+            CoUninitialize();
+        }
+        if let Some(error) = failed {
+            return Err(error.into());
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn launch_installer(_: &Path) -> Result<()> {
+    anyhow::bail!("请在 Windows 中运行安装程序")
 }
 
 #[cfg(test)]
