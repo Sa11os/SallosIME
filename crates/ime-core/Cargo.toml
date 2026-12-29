@@ -1,0 +1,6 @@
+[package]
+name = "sallos-ime-core"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Sallos的输入法 · 组合串与候选逻辑"
