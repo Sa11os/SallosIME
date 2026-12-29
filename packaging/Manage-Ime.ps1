@@ -2,7 +2,7 @@
 # Development / ZIP installation. The Inno installer owns its own directory.
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [ValidateSet('Install', 'Update', 'Rollback', 'Uninstall', 'Enable', 'Disable', 'Status')]
+    [ValidateSet('Install', 'Update', 'Uninstall', 'Enable', 'Disable', 'Status')]
     [string]$Action = 'Status',
     [string]$DllPath,
     [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ExpectedHash
@@ -61,7 +61,6 @@ function Get-SallosStatus {
         KeyboardRegistered = Test-Path -LiteralPath $categoryKey
         CurrentUserEnabled = (Get-ItemProperty -LiteralPath ($profileKey -replace '^HKLM:', 'HKCU:') -Name Enable -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Enable) -eq 1
         Sha256 = $currentHash
-        BackupAvailable = $kind -eq 'Development' -and [IO.File]::Exists("$installed.previous") -and [IO.File]::Exists("$notice.previous")
         InputProfile = "0x0804:$clsid$profileId"
     }
 }
@@ -100,23 +99,18 @@ function Assert-SallosRegistration([string]$Hash) {
 }
 
 function Get-SallosPayload {
-    if ($Action -eq 'Rollback') {
-        $source = "$installed.previous"
-        $sourceNotice = "$notice.previous"
-    } else {
-        $source = $DllPath
-        $sourceNotice = Join-Path $PSScriptRoot 'NOTICE.txt'
-        if (-not (Test-Path -LiteralPath $sourceNotice -PathType Leaf)) {
-            $sourceNotice = Join-Path $PSScriptRoot '..\crates\ime-core\data\NOTICE.txt'
-        }
-        if (-not $source) {
-            $source = Join-Path $PSScriptRoot $dllName
-            if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-                $source = Join-Path $PSScriptRoot "..\target\debug\$dllName"
-            }
-        }
-        if ([IO.Path]::GetFileName($source) -ne $dllName) { throw "Expected $dllName." }
+    $source = $DllPath
+    $sourceNotice = Join-Path $PSScriptRoot 'NOTICE.txt'
+    if (-not (Test-Path -LiteralPath $sourceNotice -PathType Leaf)) {
+        $sourceNotice = Join-Path $PSScriptRoot '..\crates\ime-core\data\NOTICE.txt'
     }
+    if (-not $source) {
+        $source = Join-Path $PSScriptRoot $dllName
+        if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+            $source = Join-Path $PSScriptRoot "..\target\debug\$dllName"
+        }
+    }
+    if ([IO.Path]::GetFileName($source) -ne $dllName) { throw "Expected $dllName." }
     foreach ($pair in @(@($source, $installed), @($sourceNotice, $notice))) {
         $file = Get-Item -LiteralPath $pair[0]
         if ($file.PSIsContainer -or $file.Length -eq 0 -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
@@ -130,104 +124,131 @@ function Get-SallosPayload {
             Source = $file.FullName
             Path = $pair[1]
             Hash = $hash
-            Backup = "$($pair[1]).previous"
+            Original = $null
+            Incoming = $null
+        }
+    }
+}
+
+function Get-SallosObsoleteFiles {
+    # Legacy updates used both .previous and GUID-named staging/retired files.
+    if (-not [IO.Directory]::Exists($folder)) { return }
+    foreach ($file in (Get-ChildItem -LiteralPath $folder -Force)) {
+        if ($file.Name -match '^(sallos_ime_tsf\.dll|NOTICE\.txt)\.(previous|(retired|stage)-[a-f0-9]{32})$') {
+            Assert-SallosPath $file.FullName
+            $file.FullName
         }
     }
 }
 
 function Assert-SallosRetainedPayload {
-    # An installer migration can leave the development files unregistered.
-    # Accept a complete pair, with at most one complete rollback pair.
     Assert-SallosPath $folder -Directory
-    $files = @(Get-ChildItem -LiteralPath $folder -Force)
-    $allowed = @($installed, $notice, "$installed.previous", "$notice.previous")
-    if ($files.Count -notin @(2, 4) -or -not [IO.File]::Exists($installed) -or -not [IO.File]::Exists($notice)) {
-        throw "Incomplete or unexpected development backup in $folder. All files were retained."
+    $allowed = @($installed, $notice) + @(Get-SallosObsoleteFiles)
+    if (-not [IO.File]::Exists($installed) -or -not [IO.File]::Exists($notice)) {
+        throw "Incomplete development installation in $folder. All files were retained."
     }
-    foreach ($file in $files) {
-        if ($file.FullName -notin $allowed -or $file.PSIsContainer -or $file.LinkType -or $file.Length -eq 0) {
-            throw "Unexpected item in development backup: $($file.FullName). All files were retained."
+    foreach ($file in (Get-ChildItem -LiteralPath $folder -Force)) {
+        if ($file.FullName -notin $allowed -or $file.PSIsContainer -or $file.LinkType) {
+            throw "Unexpected item in development installation: $($file.FullName). All files were retained."
         }
         Assert-SallosPath $file.FullName
     }
 }
 
-function Update-SallosFiles($Payload, [switch]$Restore) {
-    $id = [Guid]::NewGuid().ToString('N')
-    $oldHash = (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash
-    # Reinstalling the same payload should keep the last distinct rollback pair.
-    if ($oldHash -eq $Payload[0].Hash -and (Get-FileHash -LiteralPath $notice -Algorithm SHA256).Hash -eq $Payload[1].Hash) {
-        $status = Get-SallosStatus
+function Open-SallosExclusive([string]$Path) {
+    # Windows may keep the image mapped briefly after the host closes.
+    for ($attempt = 0; $attempt -le 3; $attempt++) {
         try {
-            if ($Restore -or -not $status.ProfileRegistered -or -not $status.KeyboardRegistered) { Invoke-SallosRegistration }
-            Assert-SallosRegistration $oldHash
+            return [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
         } catch {
-            if ($Restore -and (Get-SallosServer) -eq $installed) { Invoke-SallosRegistration -Remove }
-            throw
-        }
-        Write-Host 'The current payload is already installed. Retained the previous backup.'
-        return
-    }
-    $refresh = $false
-    $committed = $false
-    $moved = @()
-    try {
-        # Stage and verify both files before moving the live names.
-        foreach ($item in $Payload) {
-            $stage = "$($item.Path).stage-$id"
-            [IO.File]::Copy($item.Source, $stage)
-            Assert-SallosPath $stage
-            if ((Get-FileHash -LiteralPath $stage -Algorithm SHA256).Hash -ne $item.Hash) {
-                throw "Staging verification failed for $stage."
+            if ($attempt -eq 3) {
+                throw "Exclusive access failed for $Path. Switch to another keyboard, close applications using SallosIME and retry. $($_.Exception.Message)"
             }
-        }
-        # Renaming lets processes with a mapped DLL continue using their old image.
-        foreach ($item in $Payload) {
-            if ([IO.File]::Exists($item.Backup)) { [IO.File]::Move($item.Backup, "$($item.Path).retired-$id") }
-            [IO.File]::Move($item.Path, $item.Backup)
-            $moved += $item.Path
-            [IO.File]::Move("$($item.Path).stage-$id", $item.Path)
-        }
-        $refresh = $true
-        Invoke-SallosRegistration
-        Assert-SallosRegistration $Payload[0].Hash
-        $committed = $true
-    } catch {
-        $failure = $_
-        if ($Restore -and $refresh -and (Get-SallosServer) -eq $installed) { Invoke-SallosRegistration -Remove }
-        foreach ($item in $Payload) {
-            $stage = "$($item.Path).stage-$id"
-            $retired = "$($item.Path).retired-$id"
-            if ($item.Path -in $moved) {
-                if ([IO.File]::Exists($item.Path)) { [IO.File]::Move($item.Path, $stage) }
-                [IO.File]::Move($item.Backup, $item.Path)
-            }
-            if ([IO.File]::Exists($retired)) { [IO.File]::Move($retired, $item.Backup) }
-        }
-        if ($refresh -and -not $Restore) {
-            Invoke-SallosRegistration
-            Assert-SallosRegistration $oldHash
-        }
-        throw $failure
-    } finally {
-        foreach ($item in $Payload) {
-            $suffix = if ($committed) { 'retired' } else { 'stage' }
-            $file = "$($item.Path).$suffix-$id"
-            try { [IO.File]::Delete($file) }
-            catch { Write-Warning "A running host still holds $file. Close that application and rerun cleanup." }
+            Start-Sleep -Milliseconds 100
         }
     }
 }
 
-function Remove-SallosFiles {
-    foreach ($path in @($installed, $notice, "$installed.previous", "$notice.previous")) {
-        if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path }
-    }
-    foreach ($file in (Get-ChildItem -LiteralPath $folder -File -Force)) {
-        if ($file.Name -match '^(sallos_ime_tsf\.dll|NOTICE\.txt)\.(retired|stage)-[a-f0-9]{32}$') {
-            Assert-SallosPath $file.FullName
-            Remove-Item -LiteralPath $file.FullName
+function Write-SallosPayload($Payload, [switch]$Restore) {
+    # Keep both files exclusive through writes and verification. The previous
+    # bytes live only in memory. No live DLL is renamed out from under a host.
+    $streams = @{}
+    $changed = @()
+    try {
+        foreach ($item in $Payload) {
+            $streams[$item.Path] = Open-SallosExclusive $item.Path
         }
+        foreach ($item in $Payload) {
+            $stream = $streams[$item.Path]
+            if (-not $Restore) {
+                $copy = [IO.MemoryStream]::new()
+                try {
+                    $stream.CopyTo($copy)
+                    $item.Original = $copy.ToArray()
+                } finally { $copy.Dispose() }
+            }
+            $bytes = if ($Restore) { ,$item.Original } else { ,$item.Incoming }
+            $stream.Position = 0
+            $changed += $item
+            $stream.Write($bytes, 0, $bytes.Length)
+            $stream.SetLength($bytes.Length)
+            $stream.Flush($true)
+            if (-not $Restore) {
+                $stream.Position = 0
+                if ((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $item.Hash) {
+                    throw "Copied file failed SHA-256 verification: $($item.Path)"
+                }
+            }
+        }
+    } catch {
+        if (-not $Restore) {
+            foreach ($item in $changed) {
+                $stream = $streams[$item.Path]
+                $stream.Position = 0
+                $stream.Write($item.Original, 0, $item.Original.Length)
+                $stream.SetLength($item.Original.Length)
+                $stream.Flush($true)
+            }
+        }
+        throw
+    } finally {
+        foreach ($stream in $streams.Values) { $stream.Dispose() }
+    }
+}
+
+function Update-SallosFiles($Payload, [switch]$Restore) {
+    foreach ($item in $Payload) {
+        $item.Incoming = [IO.File]::ReadAllBytes($item.Source)
+        $check = [IO.MemoryStream]::new($item.Incoming)
+        try {
+            if ((Get-FileHash -InputStream $check -Algorithm SHA256).Hash -ne $item.Hash) {
+                throw 'The payload changed during the update. Retry setup.'
+            }
+        } finally { $check.Dispose() }
+    }
+    $oldHash = (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash
+    Write-SallosPayload $Payload
+    try {
+        Invoke-SallosRegistration
+        Assert-SallosRegistration $Payload[0].Hash
+    } catch {
+        $failure = $_
+        if ($Restore -and (Get-SallosServer) -eq $installed) { Invoke-SallosRegistration -Remove }
+        Write-SallosPayload $Payload -Restore
+        if (-not $Restore) {
+            Invoke-SallosRegistration
+            Assert-SallosRegistration $oldHash
+        }
+        throw $failure
+    }
+    foreach ($old in (Get-SallosObsoleteFiles)) {
+        [IO.File]::Delete($old)
+    }
+}
+
+function Remove-SallosFiles {
+    foreach ($path in (@($installed, $notice) + @(Get-SallosObsoleteFiles))) {
+        if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path }
     }
     if (-not (Get-ChildItem -LiteralPath $folder -Force)) { [IO.Directory]::Delete($folder) }
 }
@@ -264,8 +285,8 @@ if ($kind -eq 'Installer') {
 }
 if ($kind -eq 'Other') { throw "Unrecognized SallosIME registration: $existing. Check its source before proceeding." }
 if ($Action -eq 'Install' -and $kind -eq 'Development') { $Action = 'Update' }
-$restoreBackup = $Action -eq 'Install' -and $kind -eq 'Unregistered' -and (Test-Path -LiteralPath $folder)
-$operation = if ($restoreBackup) { 'Restore development registration' } else { $Action }
+$restoreRegistration = $Action -eq 'Install' -and $kind -eq 'Unregistered' -and (Test-Path -LiteralPath $folder)
+$operation = if ($restoreRegistration) { 'Restore development registration' } else { $Action }
 if (-not $PSCmdlet.ShouldProcess($installed, $operation)) { return }
 
 $user = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -273,16 +294,22 @@ if (-not $user.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
     throw 'Machine changes require an elevated x64 PowerShell session.'
 }
 
-if ($restoreBackup) {
+if ($restoreRegistration) {
     Assert-SallosRetainedPayload
 } elseif (Test-Path -LiteralPath $folder) {
     Assert-SallosPath $folder -Directory
-    foreach ($file in @($installed, $notice, "$installed.previous", "$notice.previous")) {
+    foreach ($file in @($installed, $notice)) {
         if (Test-Path -LiteralPath $file) { Assert-SallosPath $file }
     }
 }
-if ($restoreBackup -or $Action -in @('Update', 'Rollback')) {
-    if (-not $restoreBackup -and ($existing -ne $installed -or -not [IO.File]::Exists($installed) -or -not [IO.File]::Exists($notice))) {
+if ([IO.File]::Exists($setupDll)) {
+    throw 'An installer-managed DLL remains in Program Files. Finish removing it before changing the development copy.'
+}
+foreach ($path in (@($installed, $notice) + @(Get-SallosObsoleteFiles))) {
+    if ([IO.File]::Exists($path)) { (Open-SallosExclusive $path).Dispose() }
+}
+if ($restoreRegistration -or $Action -eq 'Update') {
+    if (-not $restoreRegistration -and ($existing -ne $installed -or -not [IO.File]::Exists($installed) -or -not [IO.File]::Exists($notice))) {
         throw 'A complete SallosIME development installation is required.'
     }
     $payload = @(Get-SallosPayload)
@@ -290,7 +317,7 @@ if ($restoreBackup -or $Action -in @('Update', 'Rollback')) {
     try {
         if ((Get-SallosServer) -ne $existing) { throw 'The registered server changed. Retry setup.' }
         $wasEnabled = (Get-SallosStatus).CurrentUserEnabled
-        try { Update-SallosFiles $payload -Restore:$restoreBackup }
+        try { Update-SallosFiles $payload -Restore:$restoreRegistration }
         finally {
             $current = Get-SallosStatus
             if ($current.Server -eq $installed -and $current.ProfileRegistered -and $current.CurrentUserEnabled -ne $wasEnabled) {

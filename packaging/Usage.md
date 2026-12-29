@@ -4,10 +4,10 @@
 
 ## 已有版本直接更新
 
-1. 直接运行 0.1.1 或更高版本的安装包，确认 Windows 管理员授权，选择“立即更新”。同一版本可重新运行以修复安装。
-2. 向导识别开发版和 ZIP 注册的系统组件，将现有键盘迁移至 `%ProgramFiles%\SallosIME`。原开发目录留作备份。已通过向导安装的版本原地更新。键盘启用选择、外观和更新设置沿用原值。
-3. 若个别应用仍显示早期白绿候选框，请完全退出这些应用（包括托盘进程），然后重新打开。若多个常驻应用都还在使用旧版，可保存工作后注销 Windows 并重新登录。若系统需要在重启时替换占用中的文件，保存工作后按向导提示重启。下次升级继续运行新版安装包。
-4. 卸载安装版时，使用 Windows 设置中的“已安装的应用”。升级和修复均由安装向导直接完成。
+1. 下载 0.2.0 或更高版本的安装包。切换到其他键盘，保存工作并退出使用 Sallos 的应用（包括托盘进程）。在桌面程序按 `Ctrl + 3` 选择“查看占用”，可以查询 Windows 报告的占用者。旧版本缺少该入口时，可以用新版本的便携包查询。
+2. 运行安装包，确认 Windows 管理员授权，选择“立即更新”。出现占用提示时，退出对应应用并点“重试”。静默安装遇到占用会以失败状态退出，请释放文件后重新运行。
+3. 安装程序在 `%ProgramFiles%\SallosIME` 覆盖更新，并核验 DLL 和注册路径。迁移成功后会清理旧开发版组件和旧安装器为此 DLL 暂存的替换文件。键盘启用状态、外观和更新设置沿用原值。完成后无需重启 Windows。
+4. 同版本可再次运行以修复安装。卸载使用 Windows 设置中的“已安装的应用”。
 
 ## 首次安装并启用
 
@@ -32,12 +32,11 @@
 | --- | --- | --- |
 | 查看系统注册状态 | `.\Manage-Ime.ps1 -Action Status` | 普通用户 |
 | 复制 DLL 与许可并注册 | `.\Manage-Ime.ps1 -Action Install` | 管理员 |
-| 就地更新并保留上一版 | `.\Manage-Ime.ps1 -Action Update` | 管理员 |
-| 切回上一版 | `.\Manage-Ime.ps1 -Action Rollback` | 管理员 |
+| 检查占用后原地更新 | `.\Manage-Ime.ps1 -Action Update` | 管理员 |
 | 启用当前用户键盘 | `.\Manage-Ime.ps1 -Action Enable` | 普通用户 |
 | 移除当前用户键盘 | `.\Manage-Ime.ps1 -Action Disable` | 普通用户 |
 | 注销并清理 ZIP 或开发版安装 | `.\Manage-Ime.ps1 -Action Uninstall` | 管理员 |
 
-脚本安装到 `%ProgramFiles%\SallosIME-dev`。`Status` 中的 `Installer` 指安装版，`Development` 指开发版或 ZIP 注册版。更新使用同目录重命名保留 `.previous` 备份，完成后请重新打开使用旧版的应用。若 DLL 被占用，请注销 Windows 账户并重新登录后重试卸载。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
+脚本安装到 `%ProgramFiles%\SallosIME-dev`。`Status` 中的 `Installer` 指安装版，`Development` 指开发版或 ZIP 注册版。更新前独占检查安装文件，写入或注册失败时尝试恢复原文件。若有应用占用，请退出相关应用后重试。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
 
-源码版也可在项目根目录运行 `Install-Ime.bat update` 自动编译并请求一次 UAC 授权。已编译的开发版直接运行 `.\setup-ime.ps1 -Action Update`。升级后使用 `.\setup-ime.ps1 -Action Status` 检查 DLL、注册状态和当前用户的启用选择。如需恢复上一份 DLL 和许可，运行 `.\setup-ime.ps1 -Action Rollback`。
+源码版也可在项目根目录运行 `Install-Ime.bat update` 自动编译并请求一次 UAC 授权。已编译的开发版直接运行 `.\setup-ime.ps1 -Action Update`。升级后使用 `.\setup-ime.ps1 -Action Status` 检查 DLL、注册状态和当前用户的启用选择。

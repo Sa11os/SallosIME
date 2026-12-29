@@ -35,6 +35,8 @@ pub(super) struct Updates {
     pub(super) release: Option<Release>,
     installer: Option<Installer>,
     status: String,
+    inspecting: bool,
+    hosts: Option<String>,
 }
 
 impl Desktop {
@@ -186,6 +188,29 @@ impl Desktop {
         .detach();
     }
 
+    fn inspect_hosts(&mut self, cx: &mut Context<Self>) {
+        if self.updates.inspecting {
+            return;
+        }
+        self.updates.inspecting = true;
+        self.updates.hosts = Some("正在检查输入组件占用…".into());
+        cx.notify();
+        let task = cx
+            .background_executor()
+            .spawn(async { crate::hosts::report() });
+        cx.spawn(async move |view, cx| {
+            let report = task
+                .await
+                .unwrap_or_else(|err| format!("占用检查失败 · {err}"));
+            let _ = view.update(cx, |app, cx| {
+                app.updates.hosts = Some(report);
+                app.updates.inspecting = false;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     pub(super) fn update_panel(&self, p: Palette, cx: &Context<Self>) -> Div {
         let state = &self.updates;
         let header = row()
@@ -206,6 +231,10 @@ impl Desktop {
                     )
                     .child(p.detail(format!("SallosIME  ·  v{}", env!("CARGO_PKG_VERSION")))),
             );
+        let header = header.child(
+            p.button("holders", "查看占用")
+                .on_click(cx.listener(|app, _, _, cx| app.inspect_hosts(cx))),
+        );
         let content = column()
             .h_full()
             .gap_5()
@@ -213,9 +242,17 @@ impl Desktop {
             .child(header);
         let Some(repo) = update::repository() else {
             return content.child(
-                p.group().p_4().gap_1().child("本地构建").child(
-                    p.detail("当前版本未配置更新仓库。正式版会从 GitHub Releases 获取更新。"),
-                ),
+                column()
+                    .id("offline-details")
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .gap_3()
+                    .when_some(state.hosts.as_ref(), |el, msg| {
+                        el.child(p.detail(msg.clone()))
+                    })
+                    .child(p.group().p_4().gap_1().child("本地构建").child(
+                        p.detail("当前版本未配置更新仓库。正式版会从 GitHub Releases 获取更新。"),
+                    )),
             );
         };
         let switch = row()
@@ -306,6 +343,9 @@ impl Desktop {
 
         let mut details = column()
             .id("notes")
+            .when_some(state.hosts.as_ref(), |el, msg| {
+                el.child(div().flex_shrink_0().mb_2().child(p.detail(msg.clone())))
+            })
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()

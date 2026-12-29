@@ -4,7 +4,6 @@ cd /d "%~dp0" || exit /b 1
 title SallosIME - System setup
 set "action=Install"
 if /i "%~1"=="uninstall" (set "action=Uninstall" & goto run)
-if /i "%~1"=="rollback" (set "action=Rollback" & goto run)
 if /i "%~1"=="status" (set "action=Status" & goto run)
 if /i "%~1"=="update" set "action=Update"
 if not "%~1"=="" if /i not "%~1"=="install" if /i not "%~1"=="update" exit /b 2

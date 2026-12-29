@@ -2,7 +2,7 @@
 # Elevate machine changes once. The calling user owns the keyboard selection.
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [ValidateSet('Install','Update','Rollback','Uninstall','Status')][string]$Action = 'Install',
+    [ValidateSet('Install','Update','Uninstall','Status')][string]$Action = 'Install',
     [switch]$Build
 )
 $ErrorActionPreference = 'Stop'
@@ -18,7 +18,7 @@ if ($old.InstallationKind -eq 'Installer') {
 if ($old.InstallationKind -eq 'Other') { throw "Unrecognized SallosIME registration: $($old.Server)." }
 if ($old.InstallationKind -eq 'Development' -and $Action -eq 'Install') { $Action = 'Update' }
 if (-not $PSCmdlet.ShouldProcess($expected, $Action)) { return }
-if ($Action -in @('Update','Rollback') -and (-not $old.DllPresent -or $old.Server -ne $expected)) {
+if ($Action -eq 'Update' -and (-not $old.DllPresent -or $old.Server -ne $expected)) {
     throw 'Install a development copy first.'
 }
 
@@ -32,7 +32,7 @@ if ($Build -and $Action -in @('Install','Update')) {
 
 $arguments = '-NoProfile -NonInteractive -File "{0}" -Action {1}' -f $manage, $Action
 if ($Action -ne 'Uninstall') {
-    $source = if ($Action -eq 'Rollback') { "$expected.previous" } else { Join-Path $PSScriptRoot 'target\debug\sallos_ime_tsf.dll' }
+    $source = Join-Path $PSScriptRoot 'target\debug\sallos_ime_tsf.dll'
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing DLL: $source" }
     $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
     $arguments += " -ExpectedHash $hash"
@@ -56,7 +56,7 @@ try {
         throw 'The expected DLL, keyboard category and profile could not be verified.'
     }
     if ($Action -eq 'Install') { & $manage -Action Enable | Out-Null }
-    Write-Host "SallosIME $Action complete. Reopen applications to load the new DLL."
+    Write-Host "SallosIME $Action complete."
 } finally {
     # Restore a changed preference after registration, failure or UAC cancellation.
     if ($old.Server -eq $expected) {

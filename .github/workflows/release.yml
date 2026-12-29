@@ -31,6 +31,11 @@ jobs:
       - name: Validate package version, tag and release notes
         id: meta
         run: |
+          foreach ($file in 'packaging/Manage-Ime.ps1', 'setup-ime.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path, [ref]$null, [ref]$errors)
+            if ($errors) { throw ($errors -join [Environment]::NewLine) }
+          }
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME }
           $version = .\packaging\Build.ps1 -ValidateOnly -Tag $tag
           "version=$version" >> $env:GITHUB_OUTPUT
