@@ -2,9 +2,15 @@
 
 SallosIME 是面向 Windows x64 的中文拼音输入法。Windows 文本服务（TSF）把选中的汉字写入当前输入框，GPUI 桌面端负责拼音试打、外观和软件更新。安装并启用键盘后，关掉桌面窗口仍可输入中文。
 
+**[下载 Windows x64 最新版](https://github.com/Sa11os/SallosIME/releases/latest)** · [安装与升级](packaging/Usage.md) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/Sa11os/SallosIME/issues)
+
+- **安装版**　下载 `SallosIME-Setup-<版本>-x64.exe`。支持直接升级和同版本修复，安装后可从 Windows 的“已安装的应用”卸载。
+- **便携版**　下载并解压 `SallosIME-<版本>-win-x64.zip` 即可试打。在其他应用输入中文需要注册系统输入组件。
+- **校验**　发布页附有 `SHA256SUMS.txt`。当前构建未签名，运行前请核对文件来源和校验值。
+
 ## 在其他软件里输入中文
 
-1. 已安装用户先重新打开用过旧版输入法的应用。首次安装请参阅[安装与升级说明](packaging/Usage.md)，源码开发环境见下文。
+1. 安装后，打开 Windows 设置 → 时间和语言 → 语言和区域 → 中文（简体，中国）→ 语言选项 → 添加键盘，选择「Sallos的输入法」。已启用的用户升级后重新打开用过旧版的应用即可。
 2. 在 x64 桌面应用中点进可编辑文本框，按 `Win + 空格` 选择 **Sallos的输入法**，关闭大写锁定。
 3. 输入 `nihaoshijie`，按空格得到「你好世界」。继续输入 `srf`，按 `1` 得到「输入法」。输入 `shi` 可翻页挑选同音字。
 4. 测试切窗时，输入 `nihao`，保留候选，切到另一窗口。候选应消失，两边正文保持原样，切回后可开始新的拼音。
@@ -21,9 +27,11 @@ SallosIME 是面向 Windows x64 的中文拼音输入法。Windows 文本服务�
 
 ## 试打与外观
 
-打开 **Sallos的输入法**，在侧栏选择「拼音试打」「外观」或「软件更新」，也可按 `Ctrl + 1 / 2 / 3` 切页。试打区自带拼音引擎，建议配合英文键盘或点击示例使用。离开试打页或窗口失焦时清空待选拼音，已确认的试打文字保留到关窗。
+双击桌面的 **Sallos的输入法**，或在开始菜单搜索同名程序。也可以运行 `%ProgramFiles%\SallosIME\sallos-ime.exe`。在侧栏选择「拼音试打」「外观」或「软件更新」，也可按 `Ctrl + 1 / 2 / 3` 切页。试打区自带拼音引擎，建议配合英文键盘或点击示例使用。离开试打页或窗口失焦时清空待选拼音，已确认的试打文字保留到关窗。
 
 「外观」提供日间、夜间和跟随系统。点击预览卡片或用左右方向键切换，按 Esc 返回。桌面立即应用配色，系统候选窗从下一次拼音组合开始读取同一项偏好。偏好保存在 `%LOCALAPPDATA%\SallosIME\appearance`。
+
+**升级后仍显示白绿候选框？** 每个应用会在自己的进程中加载输入组件。请从系统托盘完全退出仍显示旧配色的应用，再打开它。若多个常驻应用都在用旧版，保存工作后注销 Windows 并重新登录。若安装向导提示需要重启，请按提示重启。
 
 拼音、候选与上屏均在本地处理。内置[词库快照](crates/ime-core/data/README.md)含 20,925 个单字与 138,954 个多字符词条，支持连续组句、多音字与前缀选词。词库使用 jieba 与 pypinyin 等数据，随包提供[第三方声明](crates/ime-core/data/NOTICE.txt)。
 
@@ -68,7 +76,7 @@ cargo run --locked -- --smoke
 .\packaging\Build.ps1 -ValidateOnly
 ```
 
-`cargo test --locked` 覆盖桌面端、拼音核心与 TSF 组件。仅改拼音逻辑可先运行 `cargo test --locked -p sallos-ime-core`。`--smoke` 在隐藏的 GPUI 窗口中派发按键，验证选词、上屏、退格、取消、三个页面以及日夜布局，跳过真实联网与安装。`-ValidateOnly` 检查版本和更新源配置，可加 `-Tag v0.1.1` 核对指定标签。
+`cargo test --locked` 覆盖桌面端、拼音核心与 TSF 组件。仅改拼音逻辑可先运行 `cargo test --locked -p sallos-ime-core`。`--smoke` 在隐藏的 GPUI 窗口中派发按键，验证选词、上屏、退格、取消、三个页面以及日夜布局，跳过真实联网与安装。`-ValidateOnly` 检查版本和更新源配置，可加 `-Tag v0.1.2` 核对指定标签。
 
 ### 系统输入验证
 

@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.1.2"
 #endif
 #ifndef AppSource
   #define AppSource "..\target\release\sallos-ime.exe"
@@ -84,6 +84,7 @@ Source: "Usage.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{commonprograms}\Sallos的输入法"; Filename: "{app}\sallos-ime.exe"
+Name: "{commondesktop}\Sallos的输入法"; Filename: "{app}\sallos-ime.exe"; WorkingDir: "{app}"; Check: NeedsDesktopShortcut
 
 [Run]
 Filename: "ms-settings:regionlanguage"; Description: "{cm:AddKeyboard}"; Flags: shellexec nowait postinstall unchecked skipifsilent runasoriginaluser
@@ -106,6 +107,27 @@ var
 begin
   Attr := WinFileAttributes(FileName);
   Result := (Attr <> $FFFFFFFF) and ((Attr and $400) <> 0);
+end;
+
+function NeedsDesktopShortcut: Boolean;
+var
+  PersonalLink: String;
+  Shell, Shortcut: Variant;
+begin
+  Result := True;
+  { Only inspect a user-created link. Inno owns the common shortcut. }
+  try
+    PersonalLink := ExpandConstant('{userdesktop}\Sallos的输入法.lnk');
+    if FileExists(PersonalLink) and not IsReparsePoint(PersonalLink) then begin
+      Shell := CreateOleObject('WScript.Shell');
+      Shortcut := Shell.CreateShortcut(PersonalLink);
+      if (CompareText(Shortcut.TargetPath, ExpandConstant('{app}\sallos-ime.exe')) = 0)
+        and (Shortcut.Arguments = '') then
+        Result := False;
+    end;
+  except
+    Log('SallosIME: unable to inspect personal shortcut, creating the common shortcut.');
+  end;
 end;
 
 function InstallDir: String;

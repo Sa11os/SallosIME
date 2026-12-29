@@ -188,17 +188,24 @@ impl Desktop {
 
     pub(super) fn update_panel(&self, p: Palette, cx: &Context<Self>) -> Div {
         let state = &self.updates;
-        let header = row().gap_4().child(app_icon(56.)).child(
-            column()
-                .gap_1()
-                .child(
-                    div()
-                        .text_size(px(18.))
-                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                        .child("Sallos的输入法"),
-                )
-                .child(p.detail(format!("SallosIME  ·  v{}", env!("CARGO_PKG_VERSION")))),
-        );
+        let header = row()
+            .h(px(60.))
+            .flex_shrink_0()
+            .gap_4()
+            .child(app_icon(56.))
+            .child(
+                column()
+                    .flex_1()
+                    .whitespace_nowrap()
+                    .gap_1()
+                    .child(
+                        div()
+                            .text_size(px(18.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .child("Sallos的输入法"),
+                    )
+                    .child(p.detail(format!("SallosIME  ·  v{}", env!("CARGO_PKG_VERSION")))),
+            );
         let content = column()
             .h_full()
             .gap_5()
@@ -213,6 +220,7 @@ impl Desktop {
         };
         let switch = row()
             .id("automatic")
+            .flex_shrink_0()
             .w(px(40.))
             .h(px(24.))
             .p(px(2.))
@@ -233,18 +241,27 @@ impl Desktop {
                     .shadow_sm(),
             )
             .on_click(cx.listener(|app, _, _, cx| app.toggle_automatic(cx)));
-        let preference = p.group().p_4().flex_shrink_0().child(
-            row()
-                .justify_between()
-                .child(
-                    column()
-                        .gap_1()
-                        .child("自动检查更新")
-                        .child(p.detail("启动时和每隔 24 小时检查正式版，下载和安装由你确认。")),
-                )
-                .child(switch),
-        );
-        let mut actions = row().flex_wrap().justify_end().flex_shrink_0();
+        let preference = p
+            .group()
+            .h(px(86.))
+            .px_4()
+            .justify_center()
+            .flex_shrink_0()
+            .child(
+                row()
+                    .w_full()
+                    .justify_between()
+                    .child(
+                        column()
+                            .flex_1()
+                            .whitespace_nowrap()
+                            .gap_1()
+                            .child("自动检查更新")
+                            .child(p.detail("启动时和每隔 24 小时检查，下载和安装由你确认。")),
+                    )
+                    .child(switch),
+            );
+        let mut actions = row().h(px(32.)).justify_end().flex_shrink_0();
         let mut status = state.status.clone();
         match &state.busy {
             None => {

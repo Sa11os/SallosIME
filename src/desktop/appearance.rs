@@ -225,7 +225,10 @@ impl Desktop {
                                         })),
                                 ),
                         )
-                        .child(preview),
+                        .child(preview)
+                        .child(p.detail(
+                            "升级后若仍显示旧配色，请完全退出使用输入法的应用，再重新打开。",
+                        )),
                 ),
         )
     }

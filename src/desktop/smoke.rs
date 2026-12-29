@@ -25,9 +25,17 @@ impl Layout {
                     && corner.y <= px(height + 2.)
                     && child.size.width >= px(300.)
                     && child.size.height > px(0.),
-                "窗口布局越界 {page:?} · {child:?}"
+                "窗口布局越界 {page:?} · {child:?} · {children:?}"
             );
             bottom = corner.y;
+        }
+        if page == Page::Updates && crate::update::repository().is_some() {
+            anyhow::ensure!(
+                children.len() == 5
+                    && children[3].size.height >= px(64.)
+                    && children[4].size.height >= px(30.),
+                "更新说明或操作栏空间不足 {children:?}"
+            );
         }
         if page == Page::Typing {
             anyhow::ensure!(children[1].size.height >= px(190.), "试打区域过小");
