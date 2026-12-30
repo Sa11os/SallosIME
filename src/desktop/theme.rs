@@ -8,6 +8,9 @@ use std::{
 };
 
 pub(super) fn local_dir() -> Result<PathBuf> {
+    if let Some(dir) = sallos_ime_ipc::isolated_dir() {
+        return Ok(dir);
+    }
     let path = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())

@@ -7,3 +7,11 @@
 *.log
 Thumbs.db
 .DS_Store
+SallosIME-personal*.json
+SallosIME-library*.json
+personal.dat
+before-restore.dat
+unreadable-*.dat
+library-*.dat
+server.lock
+__pycache__/

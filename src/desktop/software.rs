@@ -11,10 +11,20 @@ use std::{
 const DAILY: Duration = Duration::from_secs(24 * 3600);
 const RETRY: Duration = Duration::from_secs(3600);
 
-fn save_preference(enabled: bool) -> Result<()> {
+pub(super) fn load_preference() -> bool {
+    local_dir().is_ok_and(|dir| match fs::read_to_string(dir.join("auto-update")) {
+        Ok(value) => value.trim() == "on",
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+    })
+}
+
+pub(super) fn save_preference(enabled: bool) -> Result<()> {
     let root = local_dir()?;
     fs::create_dir_all(&root)?;
-    fs::write(root.join("auto-update"), if enabled { "on" } else { "off" })?;
+    sallos_ime_server::storage::atomic(
+        &root.join("auto-update"),
+        if enabled { b"on" } else { b"off" },
+    )?;
     Ok(())
 }
 
@@ -44,13 +54,17 @@ impl Desktop {
         if update::repository().is_none() {
             return;
         }
-        self.updates.automatic =
-            local_dir().is_ok_and(|dir| match fs::read_to_string(dir.join("auto-update")) {
-                Ok(value) => value.trim() == "on",
-                Err(e) => e.kind() == std::io::ErrorKind::NotFound,
-            });
+        self.updates.automatic = load_preference();
         if self.updates.automatic {
             self.check(cx);
+        }
+    }
+
+    pub(super) fn imported_updates(&mut self, enabled: bool, cx: &Context<Self>) {
+        self.updates.automatic = enabled;
+        self.updates.timer = None;
+        if update::repository().is_some() {
+            self.schedule(DAILY, cx);
         }
     }
 
@@ -81,6 +95,9 @@ impl Desktop {
     }
 
     fn check(&mut self, cx: &mut Context<Self>) {
+        if sallos_ime_ipc::isolated_dir().is_some() {
+            return;
+        }
         if self.updates.busy.is_some() {
             self.schedule(RETRY, cx);
             return;
@@ -173,7 +190,17 @@ impl Desktop {
         self.updates.busy = Some(Operation::Launch);
         self.updates.status = "正在复核安装包…".into();
         cx.notify();
-        let task = cx.background_executor().spawn(async move { file.launch() });
+        let task = cx.background_executor().spawn(async move {
+            file.launch()?;
+            // "Install and exit" includes this application's own tray process.
+            // Never force-close any host or launch a server merely to stop it.
+            if let Ok(ep) = sallos_ime_ipc::Endpoint::local()
+                && ep.connect(Duration::ZERO).is_ok()
+            {
+                sallos_ime_server::request(&ep, sallos_ime_server::Request::Exit)?;
+            }
+            Ok::<_, anyhow::Error>(())
+        });
         cx.spawn(async move |view, cx| {
             let result = task.await;
             let _ = view.update(cx, |app, cx| match result {
@@ -308,7 +335,7 @@ impl Desktop {
                 );
                 if state.installer.is_some() {
                     actions = actions.child(
-                        p.primary("launch", "安装并退出")
+                        p.primary("launch", "安装并退出服务")
                             .on_click(cx.listener(|this, _, _, cx| this.install(cx))),
                     );
                 } else if state.release.is_some() {

@@ -1,4 +1,4 @@
-use sallos_ime_core::session::Action;
+use sallos_ime_ipc::Action;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
 #[derive(Default)]
@@ -45,12 +45,13 @@ fn map(key: VIRTUAL_KEY, pending: bool, mods: Modifiers) -> Option<Action> {
         }));
     }
     if pending {
-        if (VK_1.0..=VK_9.0).contains(&key.0) {
+        if (VK_1.0..=VK_5.0).contains(&key.0) {
             return Some(Choose((key.0 - VK_1.0) as usize));
         }
         match key {
             VK_OEM_7 => return Some(Type('\'')),
             VK_SPACE => return Some(Accept),
+            VK_TAB => return Some(Singles),
             VK_ESCAPE => return Some(Cancel),
             VK_RETURN => return Some(Raw),
             VK_BACK => return Some(Erase),
@@ -108,6 +109,10 @@ mod tests {
         assert_eq!(
             map(VK_3, true, Modifiers::default()),
             Some(Action::Choose(2))
+        );
+        assert_eq!(
+            map(VK_TAB, true, Modifiers::default()),
+            Some(Action::Singles)
         );
         assert_eq!(map(VK_NEXT, true, Modifiers::default()), Some(Action::Next));
         assert_eq!(

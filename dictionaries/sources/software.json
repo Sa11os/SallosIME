@@ -1,0 +1,15 @@
+{
+  "id": "software",
+  "title": "软件工程与编程",
+  "version": "1.0.0",
+  "author": "SallosIME",
+  "license": "CC0-1.0",
+  "source": "original",
+  "description": "覆盖开发、编译、版本管理、测试与发布。",
+  "tags": [
+    "程序设计",
+    "开发",
+    "Rust",
+    "软件"
+  ]
+}

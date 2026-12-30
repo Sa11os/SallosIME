@@ -1,0 +1,36 @@
+版本控制	ban ben kong zhi	780
+代码审查	dai ma shen cha	790
+合并请求	he bing qing qiu	830
+拉取请求	la qu qing qiu	770
+提交记录	ti jiao ji lu	750
+远程仓库	yuan cheng cang ku	790
+工作区	gong zuo qu	730
+编译器	bian yi qi	730
+链接器	lian jie qi	720
+构建脚本	gou jian jiao ben	800
+依赖管理	yi lai guan li	790
+持续集成	chi xu ji cheng	810
+持续交付	chi xu jiao fu	780
+单元测试	dan yuan ce shi	830
+集成测试	ji cheng ce shi	790
+回归测试	hui gui ce shi	810
+冒烟测试	mao yan ce shi	800
+内存安全	nei cun an quan	820
+所有权	suo you quan	630
+借用检查器	jie yong jian cha qi	840
+生命周期	sheng ming zhou qi	740
+可变引用	ke bian yin yong	780
+不可变引用	bu ke bian yin yong	780
+异步任务	yi bu ren wu	750
+线程安全	xian cheng an quan	810
+并发控制	bing fa kong zhi	790
+命名管道	ming ming guan dao	830
+进程间通信	jin cheng jian tong xin	810
+序列化	xu lie hua	750
+反序列化	fan xu lie hua	800
+数据结构	shu ju jie gou	730
+错误处理	cuo wu chu li	720
+接口文档	jie kou wen dang	760
+安装向导	an zhuang xiang dao	760
+语义化版本	yu yi hua ban ben	770
+性能分析	xing neng fen xi	730

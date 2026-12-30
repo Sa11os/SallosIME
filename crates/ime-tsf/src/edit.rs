@@ -1,7 +1,7 @@
 //! TSF locks, input-scope checks and committed text. Pending pinyin stays in
 //! the candidate window so cancellation never rewrites the application's text.
 use crate::{Lifetime, service::Runtime};
-use sallos_ime_core::session::Action;
+use sallos_ime_ipc::Action;
 use std::{
     mem::ManuallyDrop,
     rc::{Rc, Weak},
@@ -166,8 +166,10 @@ impl ITfEditSession_Impl for Edit_Impl {
             runtime.cancel();
             return Err(E_ACCESSDENIED.into());
         }
-        let mut next = runtime.session.borrow().clone();
-        let text = next.apply(self.action);
+        let mut next = runtime
+            .step(self.action)
+            .inspect_err(|_| runtime.cancel())?;
+        let text = next.commit.take();
         if self.generation != runtime.generation.get() {
             return Ok(());
         }
@@ -180,7 +182,16 @@ impl ITfEditSession_Impl for Edit_Impl {
             return Err(E_FAIL.into());
         }
         if let Some(text) = committed {
-            insert(&self.context, cookie, text)?;
+            insert(&self.context, cookie, text).inspect_err(|_| runtime.cancel())?;
+            // A confirmed insert can never be replayed into the application,
+            // including when the server exits between preparing and confirming.
+            if self.generation != runtime.generation.get() {
+                return Ok(());
+            }
+            if !runtime.confirm() {
+                runtime.cancel();
+                return Ok(());
+            }
         }
         if self.generation != runtime.generation.get() {
             return Ok(());

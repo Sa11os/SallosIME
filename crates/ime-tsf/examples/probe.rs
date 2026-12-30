@@ -1022,6 +1022,41 @@ fn exercise(
     if popup_visible(edit) || keys.test(context, WPARAM(0x20))? {
         return Err("Click left a pending composition".into());
     }
+    if sallos_ime_ipc::isolated_dir().is_some() {
+        use sallos_ime_core::session::{Action::*, Session};
+        let mut reference = Session::default();
+        for c in "hejingxuan".chars() {
+            reference.apply(Type(c));
+        }
+        reference.apply(Singles);
+        input(b"HEJINGXUAN\x09", "single-character mode")?;
+        for part in ["赫", "竟", "萱"] {
+            while !reference.input.candidates().iter().any(|s| s == part) {
+                if reference.input.page() + 1 >= reference.input.page_count() {
+                    return Err("Synthetic prefix missing".into());
+                }
+                reference.apply(Next);
+                input(&[0x22], "prefix page")?;
+            }
+            let pos = reference
+                .input
+                .candidates()
+                .iter()
+                .position(|s| s == part)
+                .unwrap();
+            reference.apply(Choose(pos));
+            input(&[b'1' + pos as u8], "prefix selection")?;
+        }
+        input(b"HJX HEJINGXUAN ", "recalled name")?;
+        verify(
+            edit,
+            &format!("你好世界{word}你好赫竟萱赫竟萱赫竟萱我喜欢学习中文"),
+            "adaptive initials and full spelling",
+        )?;
+        println!(
+            "Isolated Server: segmented spelling, confirmation, initials and full recall passed"
+        );
+    }
     if let Input::Synthetic(sink) = keys {
         unsafe {
             sink.OnSetFocus(false)?;
@@ -1153,6 +1188,8 @@ fn run(dll: Option<HMODULE>) -> ProbeResult<()> {
     }
 }
 
+use sallos_ime_server::Isolated;
+
 fn main() -> ProbeResult<()> {
     let command = std::env::args_os()
         .nth(1)
@@ -1165,6 +1202,11 @@ fn main() -> ProbeResult<()> {
             return check;
         }
     }
+    let _isolation = if command == "--installed" {
+        None
+    } else {
+        Some(Isolated::local(&command)?)
+    };
     let library = if command == "--installed" {
         None
     } else {

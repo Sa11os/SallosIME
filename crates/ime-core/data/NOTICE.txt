@@ -3,6 +3,10 @@ SallosIME • 内嵌拼音数据第三方声明 / Third-party dictionary notices
 本词库将结巴词频与 pypinyin 字音、词音合并，去除声调，补充常用词和简拼并编制只读索引。
 The embedded lexicon combines and reindexes the following data with local phrases and ranking adjustments.
 
+syllables.txt 为 pypinyin 单字读音规范化并去重得到的音节表，核心和配套词库维护工具共用下列许可声明。
+另附的 robotics 和 software 示例词库由 SallosIME 独立选词、注音和设定权重，按 CC0-1.0 提供。
+https://creativecommons.org/publicdomain/zero/1.0/
+
 jieba 0.42.1 (jieba/dict.txt)
 https://github.com/fxsjy/jieba
 

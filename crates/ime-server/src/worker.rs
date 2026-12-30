@@ -1,0 +1,336 @@
+//! Composition workers share an in-memory index. Only the owner thread sees
+//! profile files. The UI cannot submit a path for the Server to read or write.
+use crate::{
+    Reply, Request, Snapshot,
+    profile::{Change, Commit, Data, today},
+    storage::{Store, directory},
+};
+use anyhow::{Result, ensure};
+use sallos_ime_core::{
+    personal::{Index, han},
+    session::{Selection, Session},
+};
+use sallos_ime_ipc::{self as ipc, Action, Channel, Endpoint, View};
+use std::{
+    io::{self, ErrorKind},
+    sync::{
+        Arc, RwLock,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+        mpsc::{self, Receiver, SyncSender},
+    },
+    thread,
+    time::{Duration, Instant},
+};
+
+#[derive(Default)]
+struct Live {
+    index: Index,
+    epoch: u64,
+}
+type Shared = Arc<RwLock<Live>>;
+enum Work {
+    Record(u64, Commit),
+    Manage(Request, SyncSender<Reply>),
+    Finish,
+}
+
+struct Owner {
+    live: Shared,
+    store: Store,
+    data: Data,
+    epoch: u64,
+    unreadable: bool,
+    dirty: bool,
+    failed: bool,
+}
+
+impl Owner {
+    fn publish(&mut self, index: Index) {
+        self.epoch = self.epoch.wrapping_add(1);
+        let old = std::mem::replace(
+            &mut *self.live.write().unwrap(),
+            Live {
+                index,
+                epoch: self.epoch,
+            },
+        );
+        drop(old);
+    }
+
+    fn record(&mut self, event: Commit, trial: bool) {
+        let preferences = &self.data.profile.preferences;
+        if self.unreadable || preferences.private {
+            return;
+        }
+        if !trial && preferences.statistics && event.characters > 0 {
+            self.dirty = true
+        }
+        if let Some(change) = self.data.profile.record(&event, trial) {
+            change.apply(&mut self.live.write().unwrap().index);
+            self.dirty = true;
+        }
+    }
+
+    fn flush(&mut self) {
+        if self.dirty {
+            self.failed = self.store.save(&self.data, false).is_err();
+            self.dirty = self.failed;
+        }
+    }
+
+    fn manage(&mut self, req: Request, stop: &AtomicBool) -> Result<Reply> {
+        match req {
+            Request::Read => self.flush(),
+            Request::Exit => {
+                self.flush();
+                ensure!(!self.failed, "保存失败，服务暂未退出");
+                stop.store(true, Ordering::Release);
+                return Ok(Reply::Done);
+            }
+            Request::Trial(phrase, assembled) => {
+                ensure!(phrase.valid() && !self.unreadable, "无法写入试打词语");
+                if !self.data.profile.preferences.trial_learning {
+                    return Ok(Reply::Done);
+                }
+                self.record(
+                    Commit {
+                        day: today(),
+                        characters: 0,
+                        letters: 0,
+                        active_ms: 0,
+                        selection: Some(Selection { phrase, assembled }),
+                    },
+                    true,
+                );
+                return Ok(Reply::Done);
+            }
+            Request::Change(change) => {
+                ensure!(
+                    !self.unreadable || matches!(*change, Change::Restore(_)),
+                    "请从完整个人备份恢复，原始文件已保留"
+                );
+                let next = self.data.changed(*change)?;
+                let index = next.index();
+                if self.unreadable {
+                    self.store.preserve_unreadable()?;
+                }
+                let packs_changed = !Arc::ptr_eq(&next.library, &self.data.library);
+                self.store.save(&next, packs_changed)?;
+                self.data = next;
+                self.unreadable = false;
+                self.dirty = false;
+                self.failed = false;
+                self.publish(index);
+            }
+        }
+        let warning = if self.unreadable {
+            "无法打开本机配置。已保留原文件，暂停学习和统计，请从备份恢复。"
+        } else if self.failed {
+            "配置写入失败，正在重试。请检查磁盘空间和权限。"
+        } else {
+            ""
+        };
+        Ok(Reply::State(Box::new(Snapshot {
+            data: self.data.clone(),
+            warning: warning.into(),
+        })))
+    }
+
+    fn run(mut self, rx: Receiver<Work>, stop: Arc<AtomicBool>) {
+        let mut previous = Instant::now();
+        loop {
+            let job = rx.recv_timeout(Duration::from_millis(800));
+            match job {
+                Ok(Work::Record(epoch, event)) => {
+                    if epoch == self.epoch {
+                        self.record(event, false)
+                    }
+                }
+                Ok(Work::Manage(req, reply)) => {
+                    let result = self
+                        .manage(req, &stop)
+                        .unwrap_or_else(|err| Reply::Error(err.to_string()));
+                    let _ = reply.send(result);
+                }
+                Ok(Work::Finish) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+            }
+            if previous.elapsed() >= Duration::from_millis(800) {
+                self.flush();
+                previous = Instant::now();
+            }
+        }
+        self.flush();
+    }
+}
+
+const IDLE: Duration = Duration::from_secs(180);
+const SHORT: Duration = Duration::from_secs(3);
+
+fn valid(action: Action) -> bool {
+    match action {
+        Action::Type(c) => c.is_ascii_lowercase() || c == '\'',
+        Action::Choose(n) => n < 5,
+        Action::Punctuation(c) => "！（）：？《》，。；、【】".contains(c),
+        _ => true,
+    }
+}
+
+fn client(channel: Channel, ep: &Endpoint, live: &Shared, tx: SyncSender<Work>) -> io::Result<()> {
+    let mut header = channel.header(SHORT)?;
+    if header.0 == ipc::ADMIN {
+        ep.authorize_admin(&channel)?;
+        let body = channel.body(header.1, ipc::ADMIN_LIMIT, ipc::ADMIN_TIMEOUT)?;
+        let req: Request = serde_json::from_slice(&body).map_err(|_| ipc::invalid())?;
+        let (send, recv) = mpsc::sync_channel(1);
+        tx.try_send(Work::Manage(req, send))
+            .map_err(|_| ipc::invalid())?;
+        let reply = recv
+            .recv_timeout(ipc::ADMIN_TIMEOUT)
+            .map_err(|_| ipc::invalid())?;
+        let bytes = serde_json::to_vec(&reply).map_err(|_| ipc::invalid())?;
+        return channel.send(ipc::ADMIN, &bytes, ipc::ADMIN_TIMEOUT);
+    }
+    let mut session = Session::default();
+    let mut previous = None;
+    let mut active_ms = 0u64;
+    let mut letters = 0;
+    let epoch = live.read().unwrap().epoch;
+    loop {
+        if header.0 != ipc::INPUT {
+            return Err(ipc::invalid());
+        }
+        let body = channel.body(header.1, 64, SHORT)?;
+        let action: Action = serde_json::from_slice(&body).map_err(|_| ipc::invalid())?;
+        if !valid(action) {
+            return Err(ipc::invalid());
+        }
+        let now = Instant::now();
+        if let Some(last) = previous.replace(now) {
+            let delta = now.duration_since(last);
+            if delta <= Duration::from_secs(5) {
+                active_ms += delta.as_millis() as u64
+            }
+        }
+        if matches!(action,Action::Type(c) if c.is_ascii_alphabetic()) {
+            letters += 1
+        }
+        let commit = {
+            let state = live.read().unwrap();
+            if epoch != state.epoch {
+                return Err(ipc::invalid());
+            }
+            session
+                .apply_with(action, &state.index)
+                .filter(|s| !s.is_empty())
+        };
+        let input = &session.input;
+        let view = View {
+            spelling: input.spelling().into(),
+            words: input.candidates().into(),
+            page: input.page(),
+            pages: input.page_count(),
+            selected: session.selected,
+            singles: input.singles(),
+            commit,
+        };
+        let bytes = serde_json::to_vec(&view).map_err(|_| ipc::invalid())?;
+        if bytes.len() > ipc::INPUT_LIMIT {
+            return Err(ipc::invalid());
+        }
+        channel.send(ipc::INPUT, &bytes, SHORT)?;
+        if let Some(text) = &view.commit {
+            if channel.receive(0, SHORT)?.0 != ipc::CONFIRM {
+                return Err(ipc::invalid());
+            }
+            let characters = text.chars().filter(|c| han(*c)).count() as u64;
+            if characters > 0 {
+                let record = Commit {
+                    day: today(),
+                    characters,
+                    active_ms,
+                    letters,
+                    selection: session.take_selection(),
+                };
+                // Never block the host on a slow disk or an administrative import.
+                let _ = tx.try_send(Work::Record(epoch, record));
+            }
+            active_ms = 0;
+            letters = 0;
+            channel.send(ipc::CONFIRMED, &[], SHORT)?;
+        }
+        if !view.pending() {
+            return Ok(());
+        }
+        header = channel.header(IDLE)?;
+    }
+}
+
+pub fn serve(stop: Arc<AtomicBool>, ready: impl FnOnce()) -> Result<()> {
+    let ep = Endpoint::local()?;
+    ensure!(
+        !ep.elevated() || ipc::isolated_dir().is_some(),
+        "请使用普通用户启动"
+    );
+    let mut store = Store::open(directory()?)?;
+    let mut pipe = ep.listen(true)?;
+    ready();
+    let live = Shared::default();
+    let (tx, rx) = mpsc::sync_channel(512);
+    let shared = live.clone();
+    let exit = stop.clone();
+    let owner = thread::spawn(move || {
+        let loaded = store.load();
+        let unreadable = loaded.is_err();
+        let data = loaded.unwrap_or_default();
+        let state = Owner {
+            live: shared,
+            data,
+            store,
+            unreadable,
+            dirty: false,
+            failed: false,
+            epoch: 0,
+        };
+        let index = state.data.index();
+        state.live.write().unwrap().index = index;
+        state.run(rx, exit)
+    });
+    let count = Arc::new(AtomicUsize::new(0));
+    let result = (|| -> Result<()> {
+        while !stop.load(Ordering::Acquire) {
+            match pipe.accept(&stop) {
+                Err(err) if err.kind() == ErrorKind::TimedOut && stop.load(Ordering::Acquire) => {
+                    break;
+                }
+                Err(e) if e.raw_os_error() == Some(232) => {
+                    pipe = ep.listen(false)?;
+                    continue;
+                }
+                Err(e) => return Err(e.into()),
+                Ok(()) => {}
+            }
+            let connected = std::mem::replace(&mut pipe, ep.listen(false)?);
+            if count.load(Ordering::Relaxed) >= 64 {
+                continue;
+            }
+            count.fetch_add(1, Ordering::Relaxed);
+            let (lease, live, tx, ep) = (count.clone(), live.clone(), tx.clone(), ep.clone());
+            if thread::Builder::new()
+                .name("composition".into())
+                .spawn(move || {
+                    let _ = client(connected, &ep, &live, tx);
+                    lease.fetch_sub(1, Ordering::Relaxed);
+                })
+                .is_err()
+            {
+                count.fetch_sub(1, Ordering::Relaxed);
+            }
+        }
+        Ok(())
+    })();
+    drop(pipe);
+    let _ = tx.send(Work::Finish);
+    let _ = owner.join();
+    result
+}

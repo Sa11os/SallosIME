@@ -1,4 +1,4 @@
-//! Native GPUI building blocks shared by the three desktop pages.
+//! Native GPUI building blocks shared by the desktop pages.
 use super::theme::Palette;
 use gpui::{
     Div, ElementId, FontWeight, Stateful, div, linear_color_stop, linear_gradient, prelude::*, px,
@@ -66,6 +66,11 @@ impl Palette {
     }
 
     pub fn button(self, id: impl Into<ElementId>, label: &'static str) -> Stateful<Div> {
+        self.button_base(id, label)
+            .hover(|el| el.bg(rgb(self.hover)))
+    }
+
+    fn button_base(self, id: impl Into<ElementId>, label: &'static str) -> Stateful<Div> {
         row()
             .id(id)
             .justify_center()
@@ -77,13 +82,12 @@ impl Palette {
             .text_size(px(13.))
             .text_color(rgb(self.ink))
             .cursor_pointer()
-            .hover(|el| el.bg(rgb(self.hover)))
             .active(|el| el.opacity(0.65))
             .child(label)
     }
 
     pub fn primary(self, id: &'static str, label: &'static str) -> Stateful<Div> {
-        self.button(id, label)
+        self.button_base(id, label)
             .bg(rgb(self.selected))
             .text_color(rgb(0xffffff))
             .hover(|el| el.bg(rgb(0x005ec5)))

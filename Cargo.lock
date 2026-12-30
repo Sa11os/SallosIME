@@ -3996,12 +3996,16 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sallos-ime"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
+ "embed-resource",
+ "futures-channel",
  "gpui",
  "reqwest",
  "sallos-ime-core",
+ "sallos-ime-ipc",
+ "sallos-ime-server",
  "semver",
  "serde_json",
  "sha2 0.10.9",
@@ -4012,15 +4016,54 @@ dependencies = [
 [[package]]
 name = "sallos-ime-core"
 version = "0.0.0"
+dependencies = [
+ "sallos-ime-wire",
+ "serde",
+]
+
+[[package]]
+name = "sallos-ime-ipc"
+version = "0.0.0"
+dependencies = [
+ "sallos-ime-wire",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "sallos-ime-server"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "embed-resource",
+ "sallos-ime-core",
+ "sallos-ime-ipc",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "sallos-ime-tsf"
 version = "0.0.0"
 dependencies = [
  "sallos-ime-core",
+ "sallos-ime-ipc",
+ "sallos-ime-server",
  "windows 0.62.2",
  "windows-core 0.62.2",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "sallos-ime-wire"
+version = "0.0.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

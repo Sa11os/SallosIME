@@ -80,6 +80,14 @@ def hash_key(code):
 
 def dictionary(source_dir):
     chars, phrases, freqs = load(source_dir)
+    syllables = sorted({part for readings in chars.values() for part in readings if part})
+    spelling = (" ".join(syllables) + "\n").encode("ascii")
+    (OUT / "syllables.txt").write_bytes(spelling)
+    # Keep the standalone authoring validator aligned with this snapshot.
+    assets = OUT.parents[2] / "skills/sallos-ime-dictionaries/assets"
+    if assets.is_dir():
+        (assets / "syllables.txt").write_bytes(spelling)
+        (assets / "NOTICE.txt").write_bytes((OUT / "NOTICE.txt").read_bytes())
     groups = defaultdict(dict)
 
     def emit(word, parts, cost, abbreviated=False):

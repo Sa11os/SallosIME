@@ -1,6 +1,8 @@
 //! Offline Mandarin composition. The host owns committed text and cursor state.
 
 mod lexicon;
+pub mod personal;
+use personal::{Index, Phrase};
 pub mod session;
 
 use lexicon::Choice;
@@ -15,6 +17,7 @@ pub struct Composition {
     choices: Arc<[Choice]>,
     visible: Vec<String>,
     page: usize,
+    singles: bool,
 }
 
 impl Composition {
@@ -24,6 +27,10 @@ impl Composition {
 
     /// The normalized buffer is ASCII. Apostrophes mark explicit syllable boundaries.
     pub fn push(&mut self, letter: char) -> bool {
+        self.push_with(letter, &Index::default())
+    }
+
+    fn push_with(&mut self, letter: char, index: &Index) -> bool {
         let letter = match letter {
             'a'..='z' | 'A'..='Z' => letter.to_ascii_lowercase(),
             'ü' | 'Ü' => 'v',
@@ -34,26 +41,30 @@ impl Composition {
             return false;
         }
         self.spelling.push(letter);
-        self.refresh();
+        self.refresh(index, false);
         true
     }
 
     pub fn backspace(&mut self) -> bool {
+        self.backspace_with(&Index::default())
+    }
+
+    fn backspace_with(&mut self, index: &Index) -> bool {
         if self.spelling.pop().is_none() {
             return false;
         }
-        self.refresh();
+        self.refresh(index, false);
         true
     }
 
     pub fn clear(&mut self) {
         self.spelling.clear();
-        self.refresh();
+        self.refresh(&Index::default(), false);
     }
 
     pub fn take_raw(&mut self) -> String {
         let spelling = std::mem::take(&mut self.spelling);
-        self.refresh();
+        self.refresh(&Index::default(), false);
         spelling
     }
 
@@ -88,15 +99,30 @@ impl Composition {
 
     /// The index is local to the visible page. A prefix commits just the selected word.
     pub fn select(&mut self, index: usize) -> Option<String> {
-        let text = self.visible.get(index)?.clone();
-        let consumed = self.choices[self.page * PAGE_SIZE + index].consumed;
-        self.spelling.drain(..consumed);
-        self.refresh();
-        Some(text)
+        self.select_with(index, &Index::default())
+            .map(|(text, _)| text)
     }
 
-    fn refresh(&mut self) {
-        self.choices = lexicon::lookup(&self.spelling);
+    fn select_with(&mut self, index: usize, extra: &Index) -> Option<(String, Option<Phrase>)> {
+        let text = self.visible.get(index)?.clone();
+        let phrase = self.choices[self.page * PAGE_SIZE + index].phrase(&self.spelling);
+        let consumed = self.choices[self.page * PAGE_SIZE + index].consumed;
+        self.spelling.drain(..consumed);
+        self.refresh(extra, self.singles && !self.spelling.is_empty());
+        Some((text, phrase))
+    }
+
+    pub fn singles(&self) -> bool {
+        self.singles
+    }
+
+    fn refresh(&mut self, extra: &Index, singles: bool) {
+        self.singles = singles;
+        self.choices = lexicon::lookup(&self.spelling, extra, singles);
+        if singles && self.choices.is_empty() {
+            self.singles = false;
+            self.choices = lexicon::lookup(&self.spelling, extra, false);
+        }
         self.show(0);
     }
 

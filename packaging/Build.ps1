@@ -91,6 +91,12 @@ try {
     if ($thumbprint -and $thumbprint -notmatch '\A[a-f0-9]{40}\z') {
         throw 'SALLOS_IME_SIGNING_THUMBPRINT must be a 40-character certificate thumbprint.'
     }
+    $sourceText = [IO.File]::ReadAllText($iss)
+    foreach ($component in @('sallos-ime-server.exe','sallos-ime.exe','sallos_ime_tsf.dll','SallosIME.ico')) {
+        if (-not $sourceText.Contains($component)) { throw "Missing installer component: $component" }
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'SallosIME.ico') -PathType Leaf)) { throw 'Missing icon.' }
+    if (-not ($meta.packages | Where-Object { $_.name -eq 'sallos-ime-server' })) { throw 'Missing input service package.' }
     if ($ValidateOnly) { return $version }
 
     if ($thumbprint) {
@@ -111,9 +117,10 @@ try {
     if (-not $repository) { Write-Warning 'Building offline. Set SALLOS_IME_REPOSITORY to enable updates.' }
 
     $triple = 'x86_64-pc-windows-msvc'
-    & cargo build --release --locked --target $triple --package sallos-ime --package sallos-ime-tsf
+    & cargo build --release --locked --target $triple --package sallos-ime --package sallos-ime-tsf --package sallos-ime-server
     if ($LASTEXITCODE) { throw 'Release build failed.' }
     $exe = Join-Path $meta.target_directory "$triple\release\sallos-ime.exe"
+    $engine = Join-Path $meta.target_directory "$triple\release\sallos-ime-server.exe"
     $dll = Join-Path $meta.target_directory "$triple\release\sallos_ime_tsf.dll"
     $releaseDir = Join-Path $root "dist\releases\v$version"
     $setupName = "SallosIME-Setup-$version-x64.exe"
@@ -125,13 +132,13 @@ try {
     New-Item -ItemType Directory -Path $stage | Out-Null
     $staged = @()
     try {
-        foreach ($source in @($exe, $dll, $manager)) {
+        foreach ($source in @($exe, $dll, $manager, $engine)) {
             $dest = Join-Path $stage ([IO.Path]::GetFileName($source))
             [IO.File]::Copy($source, $dest)
             $staged += $dest
             if ($thumbprint) { Set-VerifiedSignature -Path $dest -Certificate $certificate }
         }
-        & $iscc "/DAppVersion=$version" "/DAppSource=$($staged[0])" "/DTsfSource=$($staged[1])" "/DManagerSource=$($staged[2])" "/DNoticeSource=$notice" "/O$releaseDir" $iss
+        & $iscc "/DAppVersion=$version" "/DAppSource=$($staged[0])" "/DTsfSource=$($staged[1])" "/DManagerSource=$($staged[2])" "/DEngineSource=$($staged[3])" "/DNoticeSource=$notice" "/O$releaseDir" $iss
         if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $setup -PathType Leaf)) {
             throw 'Inno Setup installer build failed.'
         }

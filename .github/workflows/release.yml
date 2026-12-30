@@ -49,6 +49,14 @@ jobs:
 
       - name: Format and unit tests
         run: |
+          python -X utf8 skills/sallos-ime-dictionaries/scripts/catalog.py --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($name in 'syllables.txt', 'NOTICE.txt') {
+            $core = (Get-FileHash -LiteralPath "crates/ime-core/data/$name").Hash
+            if ((Get-FileHash -LiteralPath "skills/sallos-ime-dictionaries/assets/$name").Hash -ne $core) {
+              throw "Dictionary validator is out of sync with the core ($name)."
+            }
+          }
           $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
           $env:GPUI_FXC_PATH = Get-ChildItem -Path "$sdk\*\x64\fxc.exe" -File |
             Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName

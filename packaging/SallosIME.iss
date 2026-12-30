@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.3.0"
 #endif
 #ifndef AppSource
   #define AppSource "..\target\release\sallos-ime.exe"
@@ -8,6 +8,11 @@
 #ifndef TsfSource
   #define TsfSource "..\target\release\sallos_ime_tsf.dll"
 #endif
+#ifndef EngineSource
+  #define EngineSource "..\target\release\sallos-ime-server.exe"
+#endif
+#define EngineHash GetSHA256OfFile(EngineSource)
+#define DesktopHash GetSHA256OfFile(AppSource)
 #define TsfHash GetSHA256OfFile(TsfSource)
 #ifndef ManagerSource
   #define ManagerSource "Manage-Ime.ps1"
@@ -43,6 +48,7 @@ RestartApplications=no
 ShowLanguageDialog=auto
 LanguageDetectionMethod=uilanguage
 WizardStyle=modern
+SetupIconFile=SallosIME.ico
 UninstallDisplayIcon={app}\sallos-ime.exe
 Compression=lzma2
 SolidCompression=yes
@@ -74,8 +80,8 @@ en.UnexpectedOwner=Registration points outside the managed locations. Setup left
 zhcn.UnsafeTarget=安装路径包含重解析点。请检查 Program Files 中的 SallosIME 目录。
 en.UnsafeTarget=A reparse point was detected. Check the SallosIME folder under Program Files.
 
-zhcn.Busy=旧版文件正在使用或无法写入。%n%1%n%n请切换到其他键盘，保存工作并退出相关应用（包括托盘进程），然后点“重试”。可在新版桌面程序的“软件更新 → 查看占用”中查询。安装程序会保留正在运行的应用。
-en.Busy=This file is busy or unavailable for writing.%n%1%n%nSwitch keyboards, save your work, exit affected apps (including tray apps), then click Retry. See Software Update in the latest SallosIME desktop app to identify apps using the files.
+zhcn.Busy=旧版文件正在使用或无法写入。%n%1%n%n请切换到其他键盘，保存工作并退出相关应用（含 Sallos 托盘的“退出输入服务”），然后点“重试”。可在新版桌面程序的“软件更新 → 查看占用”中查询。安装程序会保留正在运行的应用。
+en.Busy=This file is busy or unavailable for writing.%n%1%n%nSwitch keyboards, save your work, exit affected apps (including the Sallos input service in the system tray), then click Retry. See Software Update in the latest SallosIME desktop app to identify apps using the files.
 zhcn.Pending=检测到来源未知的文件替换操作。请检查已排队的 SallosIME 更新。
 en.Pending=An unknown file operation is pending. Check pending SallosIME updates.
 zhcn.VerifyFailed=输入法文件或注册路径校验失败，请重新运行安装向导修复。
@@ -84,6 +90,7 @@ zhcn.CleanupFailed=新版已安装，以下旧文件仍需清理。请退出占�
 en.CleanupFailed=Setup finished, but this old file needs cleanup. Exit the app using it and run Setup again.%n%1
 
 [Files]
+Source: "{#EngineSource}"; DestDir: "{app}"; DestName: "sallos-ime-server.exe"; Flags: ignoreversion
 Source: "{#AppSource}"; DestDir: "{app}"; DestName: "sallos-ime.exe"; Flags: ignoreversion uninsrestartdelete
 ; Inno pairs DllRegisterServer with DllUnregisterServer during removal.
 Source: "{#TsfSource}"; DestDir: "{app}"; DestName: "sallos_ime_tsf.dll"; Flags: 64bit ignoreversion regserver uninsrestartdelete; Check: InstallServer; BeforeInstall: VerifyServerIsFree
@@ -97,17 +104,19 @@ Name: "{commondesktop}\Sallos的输入法"; Filename: "{app}\sallos-ime.exe"; Wo
 
 [Run]
 Filename: "ms-settings:regionlanguage"; Description: "{cm:AddKeyboard}"; Flags: shellexec nowait postinstall unchecked skipifsilent runasoriginaluser
-Filename: "{app}\sallos-ime.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\sallos-ime.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
 const
   SessionKey = 'SYSTEM\CurrentControlSet\Control\Session Manager';
   ServerKey = 'SOFTWARE\Classes\CLSID\{2D194CCF-8B69-409D-8E7F-086629E09F5A}\InprocServer32';
+  EngineFile = '\sallos-ime-server.exe';
+  DesktopFile = '\sallos-ime.exe';
   ServerFile = '\sallos_ime_tsf.dll';
 
 var
   Updating, Installing: Boolean;
-  DevHandle, BackupHandle: THandle;
+  DevHandle, BackupHandle, DevEngine, DevApp: THandle;
 
 function WinOpenFile(FileName: String; Access, Share, Security, Creation, Flags, Template: Cardinal): THandle;
   external 'CreateFileW@kernel32.dll stdcall';
@@ -263,6 +272,7 @@ begin
   if CompareText(ExpandConstant('{app}'), Target) <> 0 then
     Result := CustomMessage('BadPath')
   else if IsReparsePoint(ExpandConstant('{autopf64}')) or IsReparsePoint(Target)
+    or IsReparsePoint(Target + EngineFile) or IsReparsePoint(Dev + EngineFile) or IsReparsePoint(Dev + DesktopFile)
     or IsReparsePoint(Target + ServerFile) or IsReparsePoint(Target + '\sallos-ime.exe')
     or IsReparsePoint(Target + '\NOTICE.txt') or IsReparsePoint(Target + '\Manage-Ime.ps1')
     or IsReparsePoint(Target + '\Usage.md') or IsReparsePoint(Dev)
@@ -291,6 +301,8 @@ end;
 
 procedure ReleaseDevelopment;
 begin
+  ReleaseFile(DevEngine);
+  ReleaseFile(DevApp);
   ReleaseFile(DevHandle);
   ReleaseFile(BackupHandle);
 end;
@@ -313,6 +325,9 @@ var
 begin
   ReleaseDevelopment;
   Handle := 0;
+  Result := InstallDir + EngineFile;
+  if not TryExclusive(Result, Handle) then Exit;
+  ReleaseFile(Handle);
   Result := InstallDir + ServerFile;
   if not TryExclusive(Result, Handle) then Exit;
   ReleaseFile(Handle);
@@ -321,6 +336,10 @@ begin
   ReleaseFile(Handle);
   { Keep unmapped developer builds locked until the machine registration
     points to the new DLL, closing the reactivation window during migration. }
+  Result := ExtractFileDir(DevelopmentServer) + EngineFile;
+  if not TryExclusive(Result, DevEngine) then Exit;
+  Result := ExtractFileDir(DevelopmentServer) + DesktopFile;
+  if not TryExclusive(Result, DevApp) then Exit;
   Result := DevelopmentServer;
   if not TryExclusive(Result, DevHandle) then Exit;
   Result := DevelopmentServer + '.previous';
@@ -364,6 +383,12 @@ begin
   Dll := DevelopmentServer + Suffix;
   Notice := ExtractFileDir(DevelopmentServer) + '\NOTICE.txt' + Suffix;
   if not FileExists(Dll) then Exit;
+  if Suffix = '' then begin
+    if FileExists(ExtractFileDir(Dll) + EngineFile) and not DeleteFile(ExtractFileDir(Dll) + EngineFile) then
+      RaiseException(FmtMessage(CustomMessage('CleanupFailed'), [ExtractFileDir(Dll) + EngineFile]));
+    if FileExists(ExtractFileDir(Dll) + DesktopFile) and not DeleteFile(ExtractFileDir(Dll) + DesktopFile) then
+      RaiseException(FmtMessage(CustomMessage('CleanupFailed'), [ExtractFileDir(Dll) + DesktopFile]));
+  end;
   if not DeleteFile(Dll) then
     RaiseException(FmtMessage(CustomMessage('CleanupFailed'), [Dll]));
   if FileExists(Notice) and not DeleteFile(Notice) then
@@ -383,6 +408,8 @@ begin
   if Problem <> '' then RaiseException(Problem);
   if not RegQueryStringValue(HKLM64, ServerKey, '', Registered)
     or (CompareText(Registered, Target) <> 0)
+    or (CompareText(GetSHA256OfFile(InstallDir + DesktopFile), '{#DesktopHash}') <> 0)
+    or (CompareText(GetSHA256OfFile(InstallDir + EngineFile), '{#EngineHash}') <> 0)
     or (CompareText(GetSHA256OfFile(Target), '{#TsfHash}') <> 0) then
     RaiseException(CustomMessage('VerifyFailed'));
   Problem := CheckPending('PendingFileRenameOperations', True);

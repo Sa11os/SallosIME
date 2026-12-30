@@ -4,7 +4,10 @@ use sallos_ime_core::session::Action;
 
 impl Desktop {
     fn apply(&mut self, action: Action) {
-        if let Some(text) = self.session.apply(action) {
+        if let Some(text) = self.session.apply_with(action, &self.manage.index) {
+            if let Some(s) = self.session.take_selection() {
+                self.remember_trial(s);
+            }
             self.text.push_str(&text);
             self.scroll.scroll_to_bottom();
         }
@@ -13,6 +16,7 @@ impl Desktop {
     pub(super) fn typing_key(&mut self, key: &Keystroke) -> bool {
         let modifiers = key.modifiers;
         match key.key.as_str() {
+            "tab" if self.session.pending() => self.apply(Action::Singles),
             "escape" => self.apply(Action::Cancel),
             "backspace" if !self.session.pending() => {
                 self.text.pop();
@@ -56,7 +60,7 @@ impl Desktop {
             .px_5()
             .py_4()
             .flex_shrink_0()
-            .child(p.detail("点选示例，试试全拼、简拼和分隔符"))
+            .child(p.detail("点选示例试试全拼、简拼和分隔符，按 Tab 切换逐字选择"))
             .child(
                 row().flex_wrap().children(
                     ["nihaoshijie", "zhongwen", "srf", "xi'an"]
@@ -127,7 +131,11 @@ impl Desktop {
                             .text_size(px(19.))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(p.accent))
-                            .child(display),
+                            .child(if input.singles() {
+                                format!("{display} · 逐字")
+                            } else {
+                                display
+                            }),
                     )
                     .when(count > 1, |el| el.child(pages)),
             )
@@ -185,27 +193,58 @@ impl Desktop {
             .flex_shrink_0()
             .child(title("拼音试打"))
             .child(
-                row().gap_3().child(p.detail(format!("{count} 字"))).child(
-                    row()
-                        .id("clear")
-                        .gap_1()
-                        .px_2()
-                        .h(px(30.))
-                        .rounded_md()
-                        .text_size(px(13.))
-                        .text_color(rgb(p.accent))
-                        .cursor_pointer()
-                        .hover(|el| el.bg(rgb(p.hover)))
-                        .active(|el| el.opacity(0.6))
-                        .when(empty && !pending, |el| el.opacity(0.5))
-                        .child(icon("\u{e74d}", 14.))
-                        .child("清空")
-                        .on_click(cx.listener(|app, _, _, cx| {
-                            app.apply(Action::Cancel);
-                            app.text.clear();
-                            cx.notify();
-                        })),
-                ),
+                row()
+                    .gap_2()
+                    .when(
+                        self.manage.connected
+                            && self.manage.data.profile.preferences.learning
+                            && !self.manage.data.profile.preferences.private,
+                        |r| {
+                            r.child(
+                                p.button(
+                                    "trial-learning",
+                                    if self.manage.data.profile.preferences.trial_learning {
+                                        "试打学习已开"
+                                    } else {
+                                        "试打不学习"
+                                    },
+                                )
+                                .when(self.manage.data.profile.preferences.trial_learning, |b| {
+                                    b.text_color(rgb(p.accent)).bg(rgb(p.tint))
+                                })
+                                .on_click(cx.listener(
+                                    |app, _, _, cx| {
+                                        app.set_preference(
+                                            |p| p.trial_learning = !p.trial_learning,
+                                            cx,
+                                        );
+                                    },
+                                )),
+                            )
+                        },
+                    )
+                    .child(p.detail(format!("{count} 字")))
+                    .child(
+                        row()
+                            .id("clear")
+                            .gap_1()
+                            .px_2()
+                            .h(px(30.))
+                            .rounded_md()
+                            .text_size(px(13.))
+                            .text_color(rgb(p.accent))
+                            .cursor_pointer()
+                            .hover(|el| el.bg(rgb(p.hover)))
+                            .active(|el| el.opacity(0.6))
+                            .when(empty && !pending, |el| el.opacity(0.5))
+                            .child(icon("\u{e74d}", 14.))
+                            .child("清空")
+                            .on_click(cx.listener(|app, _, _, cx| {
+                                app.apply(Action::Cancel);
+                                app.text.clear();
+                                cx.notify();
+                            })),
+                    ),
             );
         let editor = p
             .group()

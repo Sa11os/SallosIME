@@ -3,7 +3,7 @@ use crate::{
     Lifetime, edit, keys,
     popup::{self, Popup},
 };
-use sallos_ime_core::session::{Action, Session};
+use sallos_ime_ipc::{Action, Client, Endpoint, View};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -104,7 +104,9 @@ impl Service_Impl {
         let runtime = Rc::new(Runtime {
             client,
             manager: manager.clone(),
-            session: RefCell::default(),
+            channel: RefCell::default(),
+            pending: Cell::new(false),
+            retry_after: Cell::new(None),
             popup: Popup::default(),
             target: RefCell::default(),
             generation: Cell::new(0),
@@ -134,11 +136,11 @@ impl Service_Impl {
         if runtime.writing.get() {
             return false;
         }
-        let pending = runtime.session.borrow().pending();
+        let pending = runtime.pending.get();
         if pending && !runtime.focused(context) {
             runtime.cancel();
         }
-        let pending = runtime.session.borrow().pending();
+        let pending = runtime.pending.get();
         let Some(action) = keys::action(key.0, pending) else {
             // Selection and application shortcuts belong to the host.
             if pending && !matches!(key.0, 0x10 | 0xa0 | 0xa1) {
@@ -245,7 +247,9 @@ struct Target {
 pub(crate) struct Runtime {
     pub client: u32,
     manager: ITfThreadMgr,
-    pub session: RefCell<Session>,
+    channel: RefCell<Option<Client>>,
+    pending: Cell<bool>,
+    retry_after: Cell<Option<std::time::Instant>>,
     popup: Popup,
     target: RefCell<Option<Target>>,
     pub generation: Cell<u64>,
@@ -253,6 +257,54 @@ pub(crate) struct Runtime {
 }
 
 impl Runtime {
+    pub fn step(&self, action: Action) -> Result<View> {
+        let mut slot = self.channel.borrow_mut();
+        if slot.is_none() {
+            if self
+                .retry_after
+                .get()
+                .is_some_and(|until| until > std::time::Instant::now())
+            {
+                return Err(E_FAIL.into());
+            }
+            let mut path = vec![0; 32768];
+            let len = unsafe {
+                windows::Win32::System::LibraryLoader::GetModuleFileNameW(
+                    Some(crate::module()),
+                    &mut path,
+                )
+            } as usize;
+            if len == 0 || len >= path.len() {
+                return Err(E_FAIL.into());
+            }
+            use std::os::windows::ffi::OsStringExt;
+            let dll = std::path::PathBuf::from(std::ffi::OsString::from_wide(&path[..len]));
+            let dir = dll.parent().ok_or(E_FAIL)?;
+            *slot = Some(
+                Endpoint::new(dir)
+                    .and_then(|ep| Client::connect(&ep))
+                    .map_err(|_| {
+                        self.retry_after.set(Some(
+                            std::time::Instant::now() + std::time::Duration::from_secs(2),
+                        ));
+                        E_FAIL
+                    })?,
+            );
+            self.retry_after.set(None);
+        }
+        slot.as_ref()
+            .ok_or(E_FAIL)?
+            .step(action)
+            .map_err(|_| E_FAIL.into())
+    }
+
+    pub fn confirm(&self) -> bool {
+        self.channel
+            .borrow()
+            .as_ref()
+            .is_some_and(|client| client.confirm().is_ok())
+    }
+
     fn same_target(&self, context: &ITfContext) -> bool {
         self.target
             .borrow()
@@ -291,7 +343,8 @@ impl Runtime {
 
     pub fn cancel(&self) {
         self.generation.set(self.generation.get().wrapping_add(1));
-        self.session.replace(Session::default());
+        self.pending.set(false);
+        self.channel.take();
         let old = self.target.take();
         self.popup.hide();
         drop(old);
@@ -301,7 +354,7 @@ impl Runtime {
         self: &Rc<Self>,
         context: &ITfContext,
         caret: Option<RECT>,
-        state: Session,
+        state: View,
     ) -> Result<()> {
         if !state.pending() {
             self.cancel();
@@ -360,12 +413,17 @@ impl Runtime {
                 runtime.cancel();
             }
         });
+        let label = if state.singles {
+            format!("{} · 逐字", state.spelling)
+        } else {
+            state.spelling
+        };
         self.popup.show(
             caret,
-            state.input.spelling(),
-            state.input.candidates(),
-            state.input.page(),
-            state.input.page_count(),
+            &label,
+            &state.words,
+            state.page,
+            state.pages,
             state.selected,
             click,
         )?;
@@ -373,7 +431,7 @@ impl Runtime {
             self.popup.hide();
             return Err(E_FAIL.into());
         }
-        self.session.replace(state);
+        self.pending.set(true);
         Ok(())
     }
 }

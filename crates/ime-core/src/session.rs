@@ -1,43 +1,55 @@
 //! A host-independent candidate cursor. A commit is returned to the caller only once.
-use crate::Composition;
+use crate::{
+    Composition,
+    personal::{Index, Phrase},
+};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Action {
-    Type(char),
-    Erase,
-    Cancel,
-    Raw,
-    Choose(usize),
-    Accept,
-    Next,
-    Prev,
-    Forward,
-    Back,
-    Punctuation(char),
-}
+pub use sallos_ime_wire::Action;
 
 #[derive(Default, Clone)]
 pub struct Session {
     pub input: Composition,
     pub selected: usize,
+    parts: Vec<Phrase>,
+    completed: Option<Selection>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Selection {
+    pub phrase: Phrase,
+    pub assembled: bool,
 }
 
 impl Session {
+    /// Only consume this after the host confirms insertion. Dropping a session
+    /// discards all unconfirmed selections, including partial name spellings.
+    pub fn take_selection(&mut self) -> Option<Selection> {
+        self.completed.take()
+    }
+
     pub fn pending(&self) -> bool {
         !self.input.spelling().is_empty()
     }
 
     pub fn apply(&mut self, action: Action) -> Option<String> {
+        self.apply_with(action, &Index::default())
+    }
+
+    pub fn apply_with(&mut self, action: Action, extra: &Index) -> Option<String> {
         use Action::*;
+        self.completed = None;
+        if matches!(action, Type(_) | Erase | Cancel | Raw) {
+            self.parts.clear();
+        }
         let count = self.input.candidates().len();
         match action {
             Type(c) => {
-                if self.input.push(c) {
+                if self.input.push_with(c, extra) {
                     self.selected = 0;
                 }
             }
             Erase => {
-                self.input.backspace();
+                self.input.backspace_with(extra);
                 self.selected = 0;
             }
             Cancel => {
@@ -47,6 +59,10 @@ impl Session {
             Raw => {
                 self.selected = 0;
                 return Some(self.input.take_raw());
+            }
+            Singles => {
+                self.input.refresh(extra, !self.input.singles());
+                self.selected = 0;
             }
             Next => {
                 if self.input.next_page() {
@@ -73,24 +89,47 @@ impl Session {
                 }
             }
             Choose(index) => {
-                let word = self.input.select(index)?;
+                let (word, phrase) = self.input.select_with(index, extra)?;
+                if let Some(phrase) = phrase {
+                    self.parts.push(phrase);
+                    if !self.pending() {
+                        let phrase = Phrase {
+                            text: self.parts.iter().map(|p| p.text.as_str()).collect(),
+                            pinyin: self
+                                .parts
+                                .iter()
+                                .map(|p| p.pinyin.as_str())
+                                .collect::<Vec<_>>()
+                                .join(" "),
+                        };
+                        if phrase.valid() {
+                            self.completed = Some(Selection {
+                                phrase,
+                                assembled: self.parts.len() > 1,
+                            });
+                        }
+                        self.parts.clear();
+                    }
+                } else {
+                    self.parts.clear();
+                }
                 self.selected = 0;
                 return Some(word);
             }
             Accept => {
                 if count == 0 {
-                    return self.apply(Raw);
+                    return self.apply_with(Raw, extra);
                 }
-                return self.apply(Choose(self.selected));
+                return self.apply_with(Choose(self.selected), extra);
             }
             Punctuation(ch) => {
                 let mut text = String::new();
                 if self.pending() {
-                    text = self.apply(Accept).unwrap_or_default();
+                    text = self.apply_with(Accept, extra).unwrap_or_default();
                     // A partial candidate may still leave letters to convert.
                     while self.pending() {
                         let before = self.input.spelling().len();
-                        text.push_str(&self.apply(Accept).unwrap_or_default());
+                        text.push_str(&self.apply_with(Accept, extra).unwrap_or_default());
                         if self.input.spelling().len() >= before {
                             text.push_str(&self.input.take_raw());
                             break;

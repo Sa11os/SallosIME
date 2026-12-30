@@ -1,16 +1,20 @@
 [package]
 name = "sallos-ime"
-version = "0.2.0"
+default-run = "sallos-ime"
+version = "0.3.0"
 edition = "2024"
 publish = false
 description = "Sallos的输入法 · GPUI 桌面端"
 
 [workspace]
-members = ["crates/ime-core", "crates/ime-tsf"]
-default-members = [".", "crates/ime-core", "crates/ime-tsf"]
+members = ["crates/ime-core", "crates/ime-tsf", "crates/ime-wire", "crates/ime-ipc", "crates/ime-server"]
+default-members = [".", "crates/ime-core", "crates/ime-tsf", "crates/ime-wire", "crates/ime-ipc", "crates/ime-server"]
 resolver = "3"
 
 [dependencies]
+sallos-ime-server = { path = "crates/ime-server" }
+sallos-ime-ipc = { path = "crates/ime-ipc" }
+futures-channel = "0.3"
 sallos-ime-core = { path = "crates/ime-core" }
 gpui = { version = "0.2.2", default-features = false, features = ["windows-manifest"] }
 anyhow = "1"
@@ -23,8 +27,12 @@ tempfile = "3"
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = [
     "Win32_Foundation", "Win32_System_RestartManager", "Win32_System_Com", "Win32_System_Registry",
+    "Win32_System_Console",
     "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
 ] }
 
 [profile.dev]
 debug = 0
+
+[build-dependencies]
+embed-resource = "3"

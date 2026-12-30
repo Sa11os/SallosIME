@@ -25,7 +25,7 @@ if ($Action -eq 'Update' -and (-not $old.DllPresent -or $old.Server -ne $expecte
 if ($Build -and $Action -in @('Install','Update')) {
     Push-Location -LiteralPath $PSScriptRoot
     try {
-        & cargo build --locked -p sallos-ime-tsf
+        & cargo build --locked -p sallos-ime-tsf -p sallos-ime-server -p sallos-ime
         if ($LASTEXITCODE) { throw 'SallosIME development build failed.' }
     } finally { Pop-Location }
 }
@@ -35,7 +35,9 @@ if ($Action -ne 'Uninstall') {
     $source = Join-Path $PSScriptRoot 'target\debug\sallos_ime_tsf.dll'
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing DLL: $source" }
     $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
-    $arguments += " -ExpectedHash $hash"
+    $engineHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'target\debug\sallos-ime-server.exe') -Algorithm SHA256).Hash
+    $desktopHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'target\debug\sallos-ime.exe') -Algorithm SHA256).Hash
+    $arguments += " -ExpectedHash $hash -EngineHash $engineHash -DesktopHash $desktopHash"
 }
 
 try {
@@ -52,7 +54,7 @@ try {
         Write-Host 'SallosIME development service removed.'
         return
     }
-    if ($status.Sha256 -ne $hash -or $status.Server -ne $expected -or -not $status.ProfileRegistered -or -not $status.KeyboardRegistered) {
+    if ($status.Sha256 -ne $hash -or $status.EngineSha256 -ne $engineHash -or $status.DesktopSha256 -ne $desktopHash -or $status.Server -ne $expected -or -not $status.ProfileRegistered -or -not $status.KeyboardRegistered) {
         throw 'The expected DLL, keyboard category and profile could not be verified.'
     }
     if ($Action -eq 'Install') { & $manage -Action Enable | Out-Null }

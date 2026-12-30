@@ -1,4 +1,4 @@
-//! Windows Restart Manager inventory. Only the three known SallosIME files
+//! Windows Restart Manager inventory. Only the known SallosIME files
 //! are registered. Never request shutdown or persist process information.
 use anyhow::{Result, bail};
 use std::{collections::BTreeSet, io, os::windows::ffi::OsStrExt, path::PathBuf, ptr::null};
@@ -11,6 +11,66 @@ use windows_sys::Win32::{
 };
 
 struct Session(u32);
+
+/// Only compare the COM path as text. Never open or launch a registry value.
+/// This reports registration, not whether a particular application loaded it.
+pub(crate) fn keyboard_status() -> &'static str {
+    use std::{ffi::OsString, os::windows::ffi::OsStringExt, ptr::null_mut};
+    use windows_sys::{Win32::System::Registry::*, core::w};
+    if sallos_ime_ipc::isolated_dir().is_some() {
+        return "临时验收配置，不改变正在使用的系统键盘。";
+    }
+    if sallos_ime_server::storage::separate_portable_profile() {
+        return "便携试打使用独立的个人词与统计。要管理系统输入，请打开安装目录的桌面程序。";
+    }
+    let mut buf = [0u16; 1024];
+    let mut size = size_of_val(&buf) as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            w!("SOFTWARE\\Classes\\CLSID\\{2D194CCF-8B69-409D-8E7F-086629E09F5A}\\InprocServer32"),
+            null(),
+            RRF_RT_REG_SZ,
+            null_mut(),
+            buf.as_mut_ptr().cast(),
+            &mut size,
+        )
+    };
+    if status == 2 || status == 3 {
+        return "尚未注册系统键盘。可先试打，安装后在 Windows 简体中文语言选项中添加键盘。";
+    }
+    if status != ERROR_SUCCESS || size < 2 || size as usize > size_of_val(&buf) {
+        return "暂时无法读取 Windows 键盘注册状态。";
+    }
+    let registered = OsString::from_wide(&buf[..size as usize / 2 - 1]);
+    let matches = std::env::current_exe().is_ok_and(|app| {
+        let dll = app.with_file_name("sallos_ime_tsf.dll");
+        sallos_ime_server::storage::same_local_path(dll.as_os_str(), &registered) && dll.is_file()
+    });
+    if !matches {
+        return "系统键盘来自另一目录。本版记忆可在试打区体验，升级系统组件后才会用于其他应用。";
+    }
+    let mut flag = 0u32;
+    size = size_of_val(&flag) as u32;
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!(
+                "SOFTWARE\\Microsoft\\CTF\\TIP\\{2D194CCF-8B69-409D-8E7F-086629E09F5A}\\LanguageProfile\\0x00000804\\{B80B03CF-5386-45F3-AFA4-9343E6751CCA}"
+            ),
+            w!("Enable"),
+            RRF_RT_REG_DWORD,
+            null_mut(),
+            (&raw mut flag).cast(),
+            &mut size,
+        )
+    };
+    if status == ERROR_SUCCESS && flag == 1 {
+        "本版键盘已注册，当前用户已启用。按 Win + 空格切换输入法。"
+    } else {
+        "本版键盘已注册。请在 Windows 简体中文语言选项中添加或启用此键盘。"
+    }
+}
 
 impl Drop for Session {
     fn drop(&mut self) {
@@ -80,6 +140,8 @@ pub(crate) fn report() -> Result<String> {
         bail!("请检查 Program Files 路径")
     };
     let apps = holders(&[
+        root.join(r"SallosIME\sallos-ime-server.exe"),
+        root.join(r"SallosIME-dev\sallos-ime-server.exe"),
         root.join(r"SallosIME\sallos_ime_tsf.dll"),
         root.join(r"SallosIME-dev\sallos_ime_tsf.dll"),
         root.join(r"SallosIME-dev\sallos_ime_tsf.dll.previous"),

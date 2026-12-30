@@ -1,0 +1,36 @@
+机械臂	ji xie bi	850
+具身智能	ju shen zhi neng	890
+人形机器人	ren xing ji qi ren	850
+关节电机	guan jie dian ji	820
+机械夹爪	ji xie jia zhua	780
+正运动学	zheng yun dong xue	800
+逆运动学	ni yun dong xue	840
+末端执行器	mo duan zhi xing qi	860
+末端位姿	mo duan wei zi	780
+位姿估计	wei zi gu ji	790
+关节角度	guan jie jiao du	760
+轨迹规划	gui ji gui hua	820
+路径规划	lu jing gui hua	810
+示教器	shi jiao qi	760
+手眼标定	shou yan biao ding	870
+相机内参	xiang ji nei can	750
+相机外参	xiang ji wai can	750
+双目相机	shuang mu xiang ji	810
+视觉里程计	shi jue li cheng ji	790
+惯性测量单元	guan xing ce liang dan yuan	850
+坐标变换	zuo biao bian huan	720
+四元数	si yuan shu	720
+惯性导航	guan xing dao hang	740
+主从控制	zhu cong kong zhi	800
+力矩控制	li ju kong zhi	790
+伺服驱动器	si fu qu dong qi	820
+伺服电机	si fu dian ji	810
+闭环控制	bi huan kong zhi	780
+编码器	bian ma qi	720
+减速器	jian su qi	720
+点云配准	dian yun pei zhun	780
+碰撞检测	peng zhuang jian ce	770
+运动捕捉	yun dong bu zhuo	760
+强化学习	qiang hua xue xi	820
+仿真环境	fang zhen huan jing	840
+零位校准	ling wei jiao zhun	810

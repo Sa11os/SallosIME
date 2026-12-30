@@ -4,3 +4,7 @@ version = "0.0.0"
 edition = "2024"
 publish = false
 description = "Sallos的输入法 · 组合串与候选逻辑"
+
+[dependencies]
+sallos-ime-wire = { path = "../ime-wire" }
+serde = { version = "1", features = ["derive"] }

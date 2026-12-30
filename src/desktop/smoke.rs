@@ -86,7 +86,7 @@ impl Desktop {
                     })??;
                 }
 
-                for (width, height) in [(886., 586.), (692., 470.)] {
+                for (width, height) in [(986., 674.), (886., 586.), (692., 470.)] {
                     cx.update(|window, cx| {
                         window.resize(size(px(width), px(height)));
                         window.draw(cx).clear();
@@ -112,6 +112,10 @@ impl Desktop {
                             ("ctrl-2", Page::Appearance),
                             ("right", Page::Appearance),
                             ("ctrl-3", Page::Updates),
+                            ("ctrl-4", Page::Memory),
+                            ("ctrl-5", Page::Dictionaries),
+                            ("ctrl-6", Page::Statistics),
+                            ("ctrl-7", Page::Settings),
                             ("escape", Page::Typing),
                         ] {
                             cx.update(|window, cx| -> anyhow::Result<()> {
@@ -135,7 +139,7 @@ impl Desktop {
                             "外观切换失败"
                         );
                         cx.update(|window, cx| -> anyhow::Result<()> {
-                            for key in "n i h a o s h i j i e right escape".split_whitespace() {
+                            for key in "n i h a o s h i j i e tab right escape".split_whitespace() {
                                 anyhow::ensure!(
                                     window.dispatch_keystroke(Keystroke::parse(key)?, cx),
                                     "候选交互异常"

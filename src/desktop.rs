@@ -1,5 +1,10 @@
 mod appearance;
+mod field;
+mod manage;
+#[cfg(debug_assertions)]
+pub(crate) use manage::check_backup;
 mod components;
+mod panels;
 mod smoke;
 mod software;
 mod theme;
@@ -17,6 +22,10 @@ use theme::{Appearance, Palette, local_dir};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Page {
     Typing,
+    Memory,
+    Dictionaries,
+    Statistics,
+    Settings,
     Appearance,
     Updates,
 }
@@ -24,6 +33,7 @@ enum Page {
 pub(crate) struct Desktop {
     focus: FocusHandle,
     session: Session,
+    manage: manage::Manage,
     text: String,
     scroll: ScrollHandle,
     page: Page,
@@ -41,6 +51,11 @@ impl Desktop {
             if !window.is_window_active() && app.session.pending() {
                 app.session = Session::default();
                 cx.notify();
+            } else if window.is_window_active()
+                && app.manage.connected
+                && matches!(app.page, Page::Statistics | Page::Typing)
+            {
+                app.refresh(cx);
             }
         })
         .detach();
@@ -60,6 +75,7 @@ impl Desktop {
         Self {
             focus,
             session: Session::default(),
+            manage: manage::Manage::new(cx, smoke_mode),
             text: String::new(),
             scroll: ScrollHandle::new(),
             page: Page::Typing,
@@ -74,11 +90,21 @@ impl Desktop {
         if self.page == Page::Typing && page != Page::Typing {
             self.session = Session::default();
         }
+        self.manage.page = 0;
+        self.manage.scroll.set_offset(gpui::Point::default());
+        self.manage.pending = None;
+        self.manage.notice.clear();
         self.page = page;
+        if matches!(
+            page,
+            Page::Memory | Page::Dictionaries | Page::Statistics | Page::Settings | Page::Typing
+        ) {
+            self.refresh(cx);
+        }
         cx.notify();
     }
 
-    fn on_key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+    fn on_key(&mut self, event: &KeyDownEvent, w: &mut Window, cx: &mut Context<Self>) {
         let key = &event.keystroke;
         let modifiers = key.modifiers;
         if modifiers.alt || modifiers.platform || modifiers.function {
@@ -89,11 +115,54 @@ impl Desktop {
                 "1" => self.navigate(Page::Typing, cx),
                 "2" => self.navigate(Page::Appearance, cx),
                 "3" => self.navigate(Page::Updates, cx),
+                "4" => self.navigate(Page::Memory, cx),
+                "5" => self.navigate(Page::Dictionaries, cx),
+                "6" => self.navigate(Page::Statistics, cx),
+                "7" => self.navigate(Page::Settings, cx),
                 _ => return,
             }
+            w.focus(&self.focus);
         } else if self.page != Page::Typing {
             match key.key.as_str() {
-                "escape" => self.navigate(Page::Typing, cx),
+                "escape" => {
+                    if self.manage.pending.take().is_none() && self.focus.is_focused(w) {
+                        self.navigate(Page::Typing, cx);
+                    }
+                    w.focus(&self.focus);
+                }
+                "home" | "end" | "pageup" | "pagedown"
+                    if self.focus.is_focused(w)
+                        && matches!(
+                            self.page,
+                            Page::Memory | Page::Dictionaries | Page::Statistics | Page::Settings
+                        ) =>
+                {
+                    let scroll = &self.manage.scroll;
+                    let mut offset = scroll.offset();
+                    match key.key.as_str() {
+                        "end" => scroll.scroll_to_bottom(),
+                        "home" => scroll.set_offset(gpui::Point::default()),
+                        k => {
+                            let delta = scroll.bounds().size.height * 0.8;
+                            offset.y = if k == "pageup" {
+                                (offset.y + delta).min(px(0.))
+                            } else {
+                                offset.y - delta
+                            };
+                            scroll.set_offset(offset);
+                        }
+                    }
+                }
+                "tab" if matches!(self.page, Page::Memory | Page::Dictionaries) => {
+                    self.tab_field(w, cx)
+                }
+                "enter"
+                    if self.page == Page::Memory
+                        && (self.manage.word.read(cx).focus.is_focused(w)
+                            || self.manage.spelling.read(cx).focus.is_focused(w)) =>
+                {
+                    self.add_word(cx)
+                }
                 "left" | "right" if self.page == Page::Appearance => {
                     let modes = Appearance::OPTIONS;
                     let pos = modes.iter().position(|m| *m == self.appearance).unwrap();
@@ -116,6 +185,10 @@ impl Desktop {
     fn sidebar(&self, p: Palette, compact: bool, cx: &Context<Self>) -> Div {
         let entries = [
             (Page::Typing, "拼音试打", "\u{e765}", 0x147af3),
+            (Page::Memory, "姓名与记忆", "\u{e77b}", 0x5969dc),
+            (Page::Dictionaries, "词库管理", "\u{e8f1}", 0x168a79),
+            (Page::Statistics, "输入统计", "\u{e9d9}", 0xc77721),
+            (Page::Settings, "输入设置", "\u{e713}", 0x62758e),
             (Page::Appearance, "外观", "\u{e790}", 0x8458e4),
             (Page::Updates, "软件更新", "\u{e895}", 0x697788),
         ];
@@ -134,7 +207,7 @@ impl Desktop {
                 row()
                     .gap_2()
                     .px_1()
-                    .mb_5()
+                    .mb(px(if compact { 10. } else { 20. }))
                     .child(app_icon(if compact { 31. } else { 38. }))
                     .child(
                         column()
@@ -156,7 +229,7 @@ impl Desktop {
                     let current = self.page == page;
                     row()
                         .id(("nav", index))
-                        .h(px(40.))
+                        .h(px(if compact { 34. } else { 40. }))
                         .px_2()
                         .rounded(px(9.))
                         .cursor_pointer()
@@ -189,7 +262,10 @@ impl Desktop {
                                 )
                             },
                         )
-                        .on_click(cx.listener(move |app, _, _, cx| app.navigate(page, cx)))
+                        .on_click(cx.listener(move |app, _, w, cx| {
+                            w.focus(&app.focus);
+                            app.navigate(page, cx)
+                        }))
                 },
             ))
             .child(div().flex_1())
@@ -198,12 +274,15 @@ impl Desktop {
                     .px_2()
                     .gap_1()
                     .text_color(rgb(p.secondary))
-                    .child(
-                        row()
-                            .text_size(px(12.))
-                            .child(icon("\u{e72e}", 12.))
-                            .child("本地拼音词库"),
-                    )
+                    .child(row().text_size(px(12.)).child(icon("\u{e72e}", 12.)).child(
+                        if self.manage.data.profile.preferences.private {
+                            "隐私模式"
+                        } else if self.manage.connected {
+                            "本地服务已连接"
+                        } else {
+                            "内置词库试打"
+                        },
+                    ))
                     .child(
                         div()
                             .id("version")
@@ -211,7 +290,10 @@ impl Desktop {
                             .cursor_pointer()
                             .hover(|el| el.text_color(rgb(p.accent)))
                             .child(format!("SallosIME  v{}", env!("CARGO_PKG_VERSION")))
-                            .on_click(cx.listener(|app, _, _, cx| app.navigate(Page::Updates, cx))),
+                            .on_click(cx.listener(|app, _, w, cx| {
+                                w.focus(&app.focus);
+                                app.navigate(Page::Updates, cx)
+                            })),
                     ),
             )
     }
@@ -224,6 +306,10 @@ impl Render for Desktop {
         let compact = size.width < px(800.) || size.height < px(535.);
         let body = match self.page {
             Page::Typing => self.typing_panel(p, compact, cx),
+            Page::Memory => self.memory_panel(p, cx),
+            Page::Settings => self.settings_panel(p, cx),
+            Page::Statistics => self.statistics_panel(p, cx),
+            Page::Dictionaries => self.dictionaries_panel(p, cx),
             Page::Appearance => self.appearance_panel(p, compact, window.appearance(), cx),
             Page::Updates => self.update_panel(p, cx),
         };

@@ -1,0 +1,15 @@
+{
+  "id": "robotics",
+  "title": "机器人与运动控制",
+  "version": "1.0.0",
+  "author": "SallosIME",
+  "license": "CC0-1.0",
+  "source": "original",
+  "description": "覆盖机械臂、关节控制、视觉定位和标定。",
+  "tags": [
+    "机械臂",
+    "机器人",
+    "控制",
+    "视觉"
+  ]
+}

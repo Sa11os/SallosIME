@@ -9,7 +9,7 @@ description = "Sallos的输入法 · Windows 文本服务"
 crate-type = ["cdylib"]
 
 [dependencies]
-sallos-ime-core = { path = "../ime-core" }
+sallos-ime-ipc = { path = "../ime-ipc" }
 windows-core = "0.62.2"
 windows = { version = "0.62.2", features = [
     "Win32_Foundation", "Win32_Security", "Win32_System_Com", "Win32_System_LibraryLoader",
@@ -21,4 +21,6 @@ windows-sys = { version = "0.61.2", features = [
 ] }
 
 [dev-dependencies]
+sallos-ime-server = { path = "../ime-server" }
+sallos-ime-core = { path = "../ime-core" }
 windows = { version = "0.62.2", features = ["Win32_UI_Controls"] }

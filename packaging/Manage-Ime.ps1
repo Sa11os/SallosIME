@@ -5,7 +5,9 @@ param(
     [ValidateSet('Install', 'Update', 'Uninstall', 'Enable', 'Disable', 'Status')]
     [string]$Action = 'Status',
     [string]$DllPath,
-    [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ExpectedHash
+    [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$ExpectedHash,
+    [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$EngineHash,
+    [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$DesktopHash
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -23,6 +25,16 @@ $folder = Join-Path $programs 'SallosIME-dev'
 $installed = Join-Path $folder $dllName
 $setupDll = Join-Path $programs 'SallosIME\sallos_ime_tsf.dll'
 $notice = Join-Path $folder 'NOTICE.txt'
+$engine = Join-Path $folder 'sallos-ime-server.exe'
+$desktop = Join-Path $folder 'sallos-ime.exe'
+$managedFiles = @($installed, $notice, $engine, $desktop)
+
+function Get-SallosImageHash([string]$Path) {
+    if (-not [IO.File]::Exists($Path)) { return }
+    $stream = [IO.File]::OpenRead($Path)
+    try { return (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+    finally { $stream.Dispose() }
+}
 
 function Get-SallosServer {
     $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($serverKey)
@@ -47,7 +59,12 @@ function Get-SallosStatus {
     $kind = Get-SallosInstallationKind $server
     $present = [bool]($server -and [IO.File]::Exists($server))
     $currentHash = $null
+    $currentEngineHash = $null
+    $currentDesktopHash = $null
     if ($present -and $kind -in @('Development', 'Installer')) {
+        $dir = Split-Path -Parent $server
+        $currentEngineHash = Get-SallosImageHash (Join-Path $dir 'sallos-ime-server.exe')
+        $currentDesktopHash = Get-SallosImageHash (Join-Path $dir 'sallos-ime.exe')
         # The stream form also works in Windows PowerShell 5.1 under -WhatIf.
         $stream = [IO.File]::OpenRead($server)
         try { $currentHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
@@ -61,6 +78,8 @@ function Get-SallosStatus {
         KeyboardRegistered = Test-Path -LiteralPath $categoryKey
         CurrentUserEnabled = (Get-ItemProperty -LiteralPath ($profileKey -replace '^HKLM:', 'HKCU:') -Name Enable -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Enable) -eq 1
         Sha256 = $currentHash
+        EngineSha256 = $currentEngineHash
+        DesktopSha256 = $currentDesktopHash
         InputProfile = "0x0804:$clsid$profileId"
     }
 }
@@ -111,12 +130,17 @@ function Get-SallosPayload {
         }
     }
     if ([IO.Path]::GetFileName($source) -ne $dllName) { throw "Expected $dllName." }
-    foreach ($pair in @(@($source, $installed), @($sourceNotice, $notice))) {
+    $dir = Split-Path -Parent (Get-Item -LiteralPath $source).FullName
+    foreach ($pair in @(@($source, $installed), @($sourceNotice, $notice), @((Join-Path $dir 'sallos-ime-server.exe'), $engine), @((Join-Path $dir 'sallos-ime.exe'), $desktop))) {
         $file = Get-Item -LiteralPath $pair[0]
         if ($file.PSIsContainer -or $file.Length -eq 0 -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Invalid input file: $file"
         }
         $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+        if (($pair[1] -eq $engine -and $EngineHash -and $EngineHash -ne $hash) -or
+            ($pair[1] -eq $desktop -and $DesktopHash -and $DesktopHash -ne $hash)) {
+            throw 'An executable changed after the update was requested.'
+        }
         if ($pair[1] -eq $installed -and $ExpectedHash -and $ExpectedHash -ne $hash) {
             throw 'The DLL changed after the update was requested. Try again.'
         }
@@ -143,7 +167,7 @@ function Get-SallosObsoleteFiles {
 
 function Assert-SallosRetainedPayload {
     Assert-SallosPath $folder -Directory
-    $allowed = @($installed, $notice) + @(Get-SallosObsoleteFiles)
+    $allowed = $managedFiles + @(Get-SallosObsoleteFiles)
     if (-not [IO.File]::Exists($installed) -or -not [IO.File]::Exists($notice)) {
         throw "Incomplete development installation in $folder. All files were retained."
     }
@@ -170,7 +194,7 @@ function Open-SallosExclusive([string]$Path) {
 }
 
 function Write-SallosPayload($Payload, [switch]$Restore) {
-    # Keep both files exclusive through writes and verification. The previous
+    # Keep all files exclusive through writes and verification. The previous
     # bytes live only in memory. No live DLL is renamed out from under a host.
     $streams = @{}
     $changed = @()
@@ -247,7 +271,7 @@ function Update-SallosFiles($Payload, [switch]$Restore) {
 }
 
 function Remove-SallosFiles {
-    foreach ($path in (@($installed, $notice) + @(Get-SallosObsoleteFiles))) {
+    foreach ($path in ($managedFiles + @(Get-SallosObsoleteFiles))) {
         if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path }
     }
     if (-not (Get-ChildItem -LiteralPath $folder -Force)) { [IO.Directory]::Delete($folder) }
@@ -298,14 +322,14 @@ if ($restoreRegistration) {
     Assert-SallosRetainedPayload
 } elseif (Test-Path -LiteralPath $folder) {
     Assert-SallosPath $folder -Directory
-    foreach ($file in @($installed, $notice)) {
+    foreach ($file in $managedFiles) {
         if (Test-Path -LiteralPath $file) { Assert-SallosPath $file }
     }
 }
 if ([IO.File]::Exists($setupDll)) {
     throw 'An installer-managed DLL remains in Program Files. Finish removing it before changing the development copy.'
 }
-foreach ($path in (@($installed, $notice) + @(Get-SallosObsoleteFiles))) {
+foreach ($path in ($managedFiles + @(Get-SallosObsoleteFiles))) {
     if ([IO.File]::Exists($path)) { (Open-SallosExclusive $path).Dispose() }
 }
 if ($restoreRegistration -or $Action -eq 'Update') {
@@ -317,7 +341,22 @@ if ($restoreRegistration -or $Action -eq 'Update') {
     try {
         if ((Get-SallosServer) -ne $existing) { throw 'The registered server changed. Retry setup.' }
         $wasEnabled = (Get-SallosStatus).CurrentUserEnabled
-        try { Update-SallosFiles $payload -Restore:$restoreRegistration }
+        # Pre-Server installations contain only the DLL and NOTICE. Reserve
+        # new protected paths, and roll back only files created by this update.
+        $created = @()
+        try {
+            foreach ($extra in @($engine,$desktop)) {
+                if (-not [IO.File]::Exists($extra)) {
+                    [IO.File]::Open($extra, [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None).Dispose()
+                    $created += $extra
+                    Assert-SallosPath $extra
+                }
+            }
+            Update-SallosFiles $payload -Restore:$restoreRegistration
+        } catch {
+            foreach ($added in $created) { [IO.File]::Delete($added) }
+            throw
+        }
         finally {
             $current = Get-SallosStatus
             if ($current.Server -eq $installed -and $current.ProfileRegistered -and $current.CurrentUserEnabled -ne $wasEnabled) {
