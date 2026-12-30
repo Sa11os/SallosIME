@@ -69,12 +69,41 @@ impl Totals {
     }
 }
 
+/// Trial confirmations never enter the system speed, ranking or word history.
+#[derive(Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct TrialTotals {
+    pub characters: u64,
+    pub selections: u64,
+    day: u32,
+    daily: u64,
+}
+
+impl TrialTotals {
+    pub fn on_day(&self, day: u32) -> u64 {
+        if self.day == day { self.daily } else { 0 }
+    }
+
+    fn add(&mut self, commit: &Commit) {
+        self.daily = self.on_day(commit.day).saturating_add(commit.characters);
+        self.day = commit.day;
+        self.characters = self.characters.saturating_add(commit.characters);
+        self.selections = self.selections.saturating_add(1);
+    }
+
+    fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
 #[derive(Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Statistics {
     pub all: Totals,
     pub days: BTreeMap<u32, Totals>,
     pub frequent: HashMap<String, u32>,
+    #[serde(default, skip_serializing_if = "TrialTotals::is_empty")]
+    pub trial: TrialTotals,
 }
 impl Statistics {
     fn add(&mut self, commit: &Commit) {
@@ -169,6 +198,14 @@ impl Profile {
                 && (w.uses > 0 || w.pinned)),
             "记忆条目无效或重复"
         );
+        let trial = &self.stats.trial;
+        ensure!(
+            trial.is_empty()
+                || ((19000101..=99991231).contains(&trial.day)
+                    && (1..=trial.characters).contains(&trial.daily)
+                    && (1..=trial.characters).contains(&trial.selections)),
+            "试打统计无效"
+        );
         ensure!(
             self.stats.frequent.iter().all(|(s, n)| *n != 0
                 && (1..=MAX_PHRASE).contains(&s.chars().count())
@@ -190,11 +227,15 @@ impl Profile {
         if p.private {
             return None;
         }
-        if !trial && p.statistics && commit.characters > 0 {
-            self.stats.add(commit)
+        if p.statistics && commit.characters > 0 {
+            if trial {
+                self.stats.trial.add(commit);
+            } else {
+                self.stats.add(commit);
+            }
         }
         let s = commit.selection.as_ref()?;
-        if !p.learning || !s.phrase.valid() {
+        if !p.learning || (trial && !p.trial_learning) || !s.phrase.valid() {
             return None;
         }
         let mut evicted = None;

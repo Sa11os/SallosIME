@@ -5,6 +5,7 @@ use super::{
     manage::{FileKind, Job},
     row, title,
 };
+use crate::hosts::KeyboardStatus;
 use gpui::{
     Context, Div, Entity, FontWeight, Stateful, Window, div, prelude::*, px, relative, rgb,
 };
@@ -23,6 +24,7 @@ fn section(name: &'static str) -> Div {
 }
 
 fn field(entity: &Entity<Field>, p: Palette) -> Div {
+    let editor = entity.clone();
     div()
         .flex_1()
         .min_w_0()
@@ -32,7 +34,10 @@ fn field(entity: &Entity<Field>, p: Palette) -> Div {
         .bg(rgb(p.surface))
         .border_1()
         .border_color(rgb(p.line))
-        .in_focus(|s| s.border_color(rgb(p.accent)))
+        .cursor_text()
+        .on_mouse_down(gpui::MouseButton::Left, move |event, window, cx| {
+            editor.update(cx, |field, cx| field.mouse_down(event, window, cx));
+        })
         .child(entity.clone())
 }
 
@@ -99,6 +104,8 @@ impl Desktop {
                     row()
                         .child(p.detail(if m.busy {
                             "处理中"
+                        } else if m.refreshing {
+                            "刷新中"
                         } else if !m.connected {
                             "未连接"
                         } else if m.data.profile.preferences.private {
@@ -112,6 +119,25 @@ impl Desktop {
                         ),
                 ),
         );
+        if matches!(self.page, Page::Statistics | Page::Memory)
+            && let KeyboardStatus::Separate(target) = &m.keyboard_status
+        {
+            wrap = wrap.child(
+                row()
+                    .flex_shrink_0()
+                    .child(p.detail(m.keyboard_status.label()).flex_1())
+                    .when(target.is_some(), |r| {
+                        let label = if self.page == Page::Memory {
+                            "打开安装版记忆"
+                        } else {
+                            "查看系统统计"
+                        };
+                        r.child(p.button("installed-profile", label).on_click(
+                            cx.listener(|app, _, _, cx| app.job(Job::OpenInstalled(app.page), cx)),
+                        ))
+                    }),
+            );
+        }
         if let Some((message, _)) = &m.pending {
             wrap = wrap.child(
                 row()
@@ -272,7 +298,7 @@ impl Desktop {
                                         word.initials()
                                     ))),
                             )
-                            .child(p.detail(format!("{} 次", h.uses)))
+                            .child(p.detail(format!("学习 {} 次", h.uses)))
                             .child(p.button(("edit", i), "编辑").on_click(cx.listener(
                                 move |app, _, w, cx| app.edit_word(Some(edit.clone()), w, cx),
                             )))
@@ -347,7 +373,9 @@ impl Desktop {
                                 .on_click(cx.listener(|app, _, _, cx| app.add_word(cx))),
                             ),
                     )
-                    .child(p.detail("全拼支持连写，特殊读音请用空格分开。添加后可用简拼和混拼。")),
+                    .child(p.detail(
+                        "输入姓名后按 Enter 填写全拼，再按 Enter 保存。特殊读音请用空格分开。",
+                    )),
             )
             .child(
                 row().child(field(&m.query, p)).child(
@@ -637,21 +665,44 @@ impl Desktop {
         let total = &stats.all;
         let words = &self.manage.lists.frequent;
         let peak = words.first().map_or(1, |(_, n)| *n).max(1) as f32;
+        let day = today();
         let mut body = column().gap_3();
         if !profile.preferences.statistics || profile.preferences.private {
             body = body.child(p.detail("统计已暂停，以下为此前的本机记录。"));
+        }
+        let trial = &stats.trial;
+        let trial_card = p
+            .group()
+            .px_4()
+            .py_3()
+            .gap_1()
+            .child(
+                row().justify_between().child(section("拼音试打")).child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(p.accent))
+                        .child(format!("今日 {} 字", trial.on_day(day))),
+                ),
+            )
+            .child(p.detail(format!(
+                "累计 {} 字，确认 {} 次。只统计确认的汉字，单独计数。",
+                trial.characters, trial.selections
+            )));
+        if matches!(self.manage.keyboard_status, KeyboardStatus::Separate(_))
+            && total.characters == 0
+        {
+            return self.panel(p, "输入统计", body.child(trial_card), cx);
+        }
+        if let KeyboardStatus::Local(status) = self.manage.keyboard_status {
+            body = body.child(p.detail(status));
         }
         body = body
             .child(
                 row()
                     .child(metric(
                         p,
-                        "今日输入",
-                        stats
-                            .days
-                            .get(&today())
-                            .map_or(0, |d| d.characters)
-                            .to_string(),
+                        "今日系统输入",
+                        stats.days.get(&day).map_or(0, |d| d.characters).to_string(),
                         "字",
                     ))
                     .child(metric(
@@ -670,9 +721,10 @@ impl Desktop {
                     )),
             )
             .child(p.detail(format!(
-                "累计 {} 字，确认 {} 次。仅计系统上屏，跳过超过 5 秒的停顿，不计试打。",
+                "系统累计 {} 字，确认 {} 次。字速不计超过 5 秒的停顿。",
                 total.characters, total.selections
-            )));
+            )))
+            .child(trial_card);
         if !stats.days.is_empty() {
             let max = stats
                 .days
@@ -884,7 +936,7 @@ impl Desktop {
                     .child(p.button("clear-stats", "清空统计").on_click(cx.listener(
                         |app, _, _, cx| {
                             app.confirm(
-                                "清空高频词、字数和速度记录？",
+                                "清空高频词、系统输入和试打统计？",
                                 Job::Change(Change::ClearStatistics),
                                 cx,
                             )
@@ -900,7 +952,7 @@ impl Desktop {
                     row()
                         .gap_2()
                         .child(icon("\u{e765}", 16.))
-                        .child(p.detail(self.manage.keyboard_status).flex_1()),
+                        .child(p.detail(self.manage.keyboard_status.label()).flex_1()),
                 )
                 .child(controls)
                 .child(backup)

@@ -12,17 +12,24 @@ use windows_sys::Win32::{
 
 struct Session(u32);
 
+pub(crate) enum KeyboardStatus {
+    Local(&'static str),
+    Separate(Option<PathBuf>),
+}
+
+impl KeyboardStatus {
+    pub fn label(&self) -> &'static str {
+        match self {
+            Self::Local(label) => label,
+            Self::Separate(_) => "当前使用独立的试打资料。其他应用的输入记录和个人词由安装版管理。",
+        }
+    }
+}
+
 /// Only compare the COM path as text. Never open or launch a registry value.
-/// This reports registration, not whether a particular application loaded it.
-pub(crate) fn keyboard_status() -> &'static str {
+fn registered_dll() -> Result<std::ffi::OsString, &'static str> {
     use std::{ffi::OsString, os::windows::ffi::OsStringExt, ptr::null_mut};
     use windows_sys::{Win32::System::Registry::*, core::w};
-    if sallos_ime_ipc::isolated_dir().is_some() {
-        return "临时验收配置，不改变正在使用的系统键盘。";
-    }
-    if sallos_ime_server::storage::separate_portable_profile() {
-        return "便携试打使用独立的个人词与统计。要管理系统输入，请打开安装目录的桌面程序。";
-    }
     let mut buf = [0u16; 1024];
     let mut size = size_of_val(&buf) as u32;
     let status = unsafe {
@@ -37,21 +44,76 @@ pub(crate) fn keyboard_status() -> &'static str {
         )
     };
     if status == 2 || status == 3 {
-        return "尚未注册系统键盘。可先试打，安装后在 Windows 简体中文语言选项中添加键盘。";
+        return Err("尚未注册系统键盘。可先试打，安装后在 Windows 简体中文语言选项中添加键盘。");
     }
     if status != ERROR_SUCCESS || size < 2 || size as usize > size_of_val(&buf) {
-        return "暂时无法读取 Windows 键盘注册状态。";
+        return Err("暂时无法读取 Windows 键盘注册状态。");
     }
-    let registered = OsString::from_wide(&buf[..size as usize / 2 - 1]);
+    Ok(OsString::from_wide(&buf[..size as usize / 2 - 1]))
+}
+
+// The system keyboard can be managed only by its sibling application. Build
+// the launch target from Windows' Program Files folder, not an environment
+// variable, command line, or a previously registered path.
+fn installed_desktop(registered: &std::ffi::OsStr) -> Option<PathBuf> {
+    use std::{ffi::OsString, os::windows::ffi::OsStringExt, ptr::null_mut};
+    use windows_sys::Win32::UI::Shell::{CSIDL_PROGRAM_FILES, SHGetFolderPathW};
+    let mut path = [0u16; 260];
+    if unsafe {
+        SHGetFolderPathW(
+            null_mut(),
+            CSIDL_PROGRAM_FILES as i32,
+            null_mut(),
+            0,
+            path.as_mut_ptr(),
+        )
+    } != 0
+    {
+        return None;
+    }
+    let end = path.iter().position(|&v| v == 0)?;
+    let root = PathBuf::from(OsString::from_wide(&path[..end]));
+    if !root.is_absolute() {
+        return None;
+    }
+    ["SallosIME", "SallosIME-dev"].into_iter().find_map(|name| {
+        let dir = root.join(name);
+        let dll = dir.join("sallos_ime_tsf.dll");
+        let exe = dir.join("sallos-ime.exe");
+        (sallos_ime_server::storage::same_local_path(dll.as_os_str(), registered)
+            && dll.is_file()
+            && exe.is_file()
+            && dir.join("sallos-ime-server.exe").is_file())
+        .then_some(exe)
+    })
+}
+
+/// This reports registration, not whether a particular application loaded it.
+pub(crate) fn keyboard_status() -> KeyboardStatus {
+    use KeyboardStatus::{Local, Separate};
+    use std::ptr::null_mut;
+    use windows_sys::{Win32::System::Registry::*, core::w};
+    if sallos_ime_ipc::isolated_dir().is_some() {
+        return Local("临时验收配置，不改变正在使用的系统键盘。");
+    }
+    let registered = match registered_dll() {
+        Ok(path) => path,
+        Err(message) => return Local(message),
+    };
+    if sallos_ime_server::storage::separate_portable_profile() {
+        return Separate(installed_desktop(&registered));
+    }
     let matches = std::env::current_exe().is_ok_and(|app| {
         let dll = app.with_file_name("sallos_ime_tsf.dll");
         sallos_ime_server::storage::same_local_path(dll.as_os_str(), &registered) && dll.is_file()
     });
     if !matches {
-        return "系统键盘来自另一目录。本版记忆可在试打区体验，升级系统组件后才会用于其他应用。";
+        return Local(
+            "系统键盘来自另一目录。本版记忆可在试打区体验，升级系统组件后才会用于其他应用。",
+        );
     }
     let mut flag = 0u32;
-    size = size_of_val(&flag) as u32;
+    let mut size = size_of_val(&flag) as u32;
     let status = unsafe {
         RegGetValueW(
             HKEY_CURRENT_USER,
@@ -66,9 +128,9 @@ pub(crate) fn keyboard_status() -> &'static str {
         )
     };
     if status == ERROR_SUCCESS && flag == 1 {
-        "本版键盘已注册，当前用户已启用。按 Win + 空格切换输入法。"
+        Local("本版键盘已注册，当前用户已启用。按 Win + 空格切换输入法。")
     } else {
-        "本版键盘已注册。请在 Windows 简体中文语言选项中添加或启用此键盘。"
+        Local("本版键盘已注册。请在 Windows 简体中文语言选项中添加或启用此键盘。")
     }
 }
 

@@ -79,6 +79,49 @@ fn privacy_statistics_and_learning_are_independent() -> Result<()> {
 }
 
 #[test]
+fn trial_statistics_are_numeric_only_and_independent_of_learning() -> Result<()> {
+    let mut d = Data::default();
+    let old = serde_json::to_value(&d)?;
+    assert!(old["profile"]["stats"].get("trial").is_none());
+    d = serde_json::from_value(old)?;
+    let mut event = commit(20260701);
+    assert!(d.profile.record(&event, true).is_none());
+    assert!(d.profile.words.is_empty());
+    d.profile.preferences.learning = false;
+    event.day += 1;
+    event.selection = None;
+    d.profile.record(&event, true);
+    let stats = &d.profile.stats;
+    assert_eq!(stats.trial.characters, 6);
+    assert_eq!(stats.trial.selections, 2);
+    assert_eq!(stats.trial.on_day(event.day), 3);
+    assert_eq!(stats.trial.on_day(event.day + 1), 0);
+    assert!(stats.days.is_empty() && stats.frequent.is_empty());
+    assert_eq!(stats.all.characters, 0);
+    let before = stats.clone();
+    d.profile.preferences.statistics = false;
+    d.profile.preferences.learning = true;
+    d.profile.preferences.trial_learning = true;
+    assert!(d.profile.record(&commit(event.day), true).is_some());
+    assert!(d.profile.stats == before);
+    d.profile.preferences.statistics = true;
+    d.profile.preferences.private = true;
+    assert!(d.profile.record(&commit(event.day), true).is_none());
+    assert!(d.profile.stats == before);
+    assert_eq!(d.profile.words[0].uses, 1);
+    d.validate()?;
+    assert_eq!(
+        d.changed(Change::ClearStatistics)?
+            .profile
+            .stats
+            .trial
+            .characters,
+        0
+    );
+    Ok(())
+}
+
+#[test]
 fn bounded_history_retains_totals_and_ignores_untimed_samples_for_speed() {
     let mut d = Data::default();
     for month in 1..=4 {

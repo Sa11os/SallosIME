@@ -1,7 +1,7 @@
 //! Serial desktop worker: trial confirmations precede the next refresh/export.
 //! No JSON parsing, large index builds, disk or HTTP work in GPUI paint.
 use super::{Appearance, Desktop, Page, field::Field, local_dir, software};
-use crate::dictionaries;
+use crate::{dictionaries, hosts::KeyboardStatus};
 use anyhow::{Context as _, Result, ensure};
 use futures_channel::oneshot;
 use gpui::{Context, Entity, PathPromptOptions, PromptLevel, Window, prelude::*};
@@ -13,13 +13,17 @@ use sallos_ime_server::{
     Request, Snapshot,
     catalog::{Catalog, LIBRARY_LIMIT, Library, Listing, PACK_LIMIT, Pack},
     desktop,
-    profile::{BACKUP_LIMIT, Backup, Change, Commit, Data},
+    profile::{BACKUP_LIMIT, Backup, Change, Commit, Data, today},
     request,
     storage::{self, atomic, limited},
 };
 use std::{
     path::{Path, PathBuf},
-    sync::mpsc::{self, SyncSender},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc::{self, SyncSender},
+    },
 };
 
 #[derive(Clone)]
@@ -40,6 +44,7 @@ impl FileKind {
 
 pub(super) enum Job {
     Refresh,
+    OpenInstalled(Page),
     Change(Change),
     Catalog(String),
     Download(String, Listing),
@@ -62,7 +67,7 @@ struct Prepared {
     index: Index,
     lists: Lists,
     settings: Option<(Appearance, bool)>,
-    keyboard_status: &'static str,
+    keyboard_status: KeyboardStatus,
 }
 
 pub(super) struct Online {
@@ -76,6 +81,7 @@ enum Outcome {
     Catalog(Online),
     Preview(String, Box<Job>),
     Saved,
+    Opened,
 }
 
 fn snapshot(data: Data) -> Result<Backup> {
@@ -202,6 +208,21 @@ impl Outcome {
 fn run(job: Job) -> Result<Outcome> {
     Ok(match job {
         Job::Refresh => Outcome::synced(desktop(Request::Read)?, None),
+        Job::OpenInstalled(page) => {
+            let KeyboardStatus::Separate(Some(exe)) = crate::hosts::keyboard_status() else {
+                anyhow::bail!("系统键盘来源已变更，请刷新后重试");
+            };
+            std::process::Command::new(&exe)
+                .current_dir(exe.parent().context("找不到安装目录")?)
+                .arg(if page == Page::Memory {
+                    "--memory"
+                } else {
+                    "--statistics"
+                })
+                .spawn()
+                .context("无法打开安装版，请检查安装目录")?;
+            Outcome::Opened
+        }
         Job::Change(c) => Outcome::synced(desktop(Request::Change(Box::new(c)))?, None),
         Job::Catalog(repo) => {
             let catalog = dictionaries::catalog(&repo)?;
@@ -280,12 +301,16 @@ pub(super) struct Manage {
     pub warning: String,
     pub pending: Option<(String, Job)>,
     pub busy: bool,
+    pub refreshing: bool,
+    refresh_pending: bool,
+    job_id: u64,
+    trial_failed: Arc<AtomicBool>,
     pub connected: bool,
-    pub keyboard_status: &'static str,
+    pub keyboard_status: KeyboardStatus,
     tasks: SyncSender<Task>,
 }
 impl Manage {
-    pub(super) fn new(cx: &mut Context<Desktop>, smoke: bool) -> Self {
+    pub(super) fn new(window: &mut Window, cx: &mut Context<Desktop>, smoke: bool) -> Self {
         let (tx, rx) = mpsc::sync_channel::<Task>(128);
         if !smoke {
             std::thread::spawn(move || {
@@ -294,8 +319,8 @@ impl Manage {
                 }
             });
         }
-        let query = cx.new(|cx| Field::new("搜索汉字、全拼或首字母", cx));
-        let search = cx.new(|cx| Field::new("搜索词库、作者或标签", cx));
+        let query = cx.new(|cx| Field::new("搜索汉字、全拼或首字母", window, cx));
+        let search = cx.new(|cx| Field::new("搜索词库、作者或标签", window, cx));
         for entity in [&query, &search] {
             cx.observe(entity, |app, _, cx| {
                 app.manage.page = 0;
@@ -306,12 +331,12 @@ impl Manage {
         let data = Data::default();
         Self {
             repo: cx.new(|cx| {
-                let mut field = Field::new("GitHub 用户名/仓库名", cx);
+                let mut field = Field::new("GitHub 用户名/仓库名", window, cx);
                 field.set(data.profile.preferences.repository.clone(), cx);
                 field
             }),
-            word: cx.new(|cx| Field::new("姓名或词语", cx)),
-            spelling: cx.new(|cx| Field::new("全拼，如 liming", cx)),
+            word: cx.new(|cx| Field::new("姓名或词语", window, cx)),
+            spelling: cx.new(|cx| Field::new("全拼，如 liming", window, cx)),
             index: data.index(),
             data,
             query,
@@ -331,12 +356,16 @@ impl Manage {
             notice: String::new(),
             pending: None,
             busy: false,
+            refreshing: false,
+            refresh_pending: false,
+            job_id: 0,
+            trial_failed: Arc::default(),
             connected: smoke,
-            keyboard_status: if smoke {
+            keyboard_status: KeyboardStatus::Local(if smoke {
                 "临时验收配置，不改变正在使用的系统键盘。"
             } else {
                 "等待输入服务连接。"
-            },
+            }),
             tasks: tx,
         }
     }
@@ -371,17 +400,28 @@ impl Desktop {
             cx.notify();
             return;
         }
-        self.manage.busy = true;
-        self.manage.pending = None;
-        self.manage.notice = "正在处理…".into();
+        // A read should not swallow Enter or a click. The worker serializes
+        // writes behind it, and a later job supersedes the older snapshot.
+        self.manage.job_id = self.manage.job_id.wrapping_add(1);
+        let job_id = self.manage.job_id;
+        self.manage.busy = !fresh;
+        self.manage.refreshing = fresh;
+        if !fresh {
+            self.manage.pending = None;
+            self.manage.notice.clear();
+        }
         cx.notify();
         cx.spawn(async move |view, cx| {
             let result = rx
                 .await
                 .unwrap_or_else(|_| Err(anyhow::anyhow!("后台任务已停止")));
             let _ = view.update(cx, |app, cx| {
+                if app.manage.job_id != job_id {
+                    let _ = app.manage.tasks.try_send(Box::new(move || drop(result)));
+                    return;
+                }
                 app.manage.busy = false;
-                app.manage.notice = String::new();
+                app.manage.refreshing = false;
                 match result {
                     Err(err) => {
                         if fresh {
@@ -391,6 +431,7 @@ impl Desktop {
                         app.manage.notice = err.to_string();
                     }
                     Ok(Outcome::Saved) => app.manage.notice = "已导出到所选位置".into(),
+                    Ok(Outcome::Opened) => {}
                     Ok(Outcome::Preview(msg, job)) => app.manage.pending = Some((msg, *job)),
                     Ok(Outcome::Catalog(online)) => {
                         app.manage.notice =
@@ -407,6 +448,9 @@ impl Desktop {
                             keyboard_status,
                         } = *prepared;
                         let m = &mut app.manage;
+                        if fresh && !m.connected {
+                            m.notice.clear();
+                        }
                         m.keyboard_status = keyboard_status;
                         let previous = &m.data.profile.preferences.repository;
                         let repo = &snapshot.data.profile.preferences.repository;
@@ -450,7 +494,16 @@ impl Desktop {
                             app.imported_updates(automatic, cx);
                             app.manage.notice = "已还原全部配置".into();
                         }
+                        if matches!(app.page, Page::Statistics | Page::Memory)
+                            && app.manage.trial_failed.swap(false, Ordering::Relaxed)
+                        {
+                            app.manage.notice =
+                                "部分试打记录未保存，请检查输入服务是否为同一版本。".into();
+                        }
                     }
+                }
+                if std::mem::take(&mut app.manage.refresh_pending) {
+                    app.refresh(cx);
                 }
                 cx.notify()
             });
@@ -466,37 +519,60 @@ impl Desktop {
             "--dictionaries" => Page::Dictionaries,
             _ => Page::Typing,
         };
-        self.job(Job::Refresh, cx);
+        self.refresh(cx);
     }
 
     pub(super) fn refresh(&mut self, cx: &mut Context<Self>) {
-        if self.manage.pending.is_none() && !self.manage.busy {
+        if self.manage.pending.is_some() {
+            return;
+        }
+        if self.manage.busy || self.manage.refreshing {
+            self.manage.refresh_pending = true;
+        } else {
             self.job(Job::Refresh, cx);
         }
     }
 
-    pub(super) fn remember_trial(&mut self, s: Selection) {
+    pub(super) fn record_trial(&mut self, characters: usize, selection: Option<Selection>) {
         let m = &mut self.manage;
         let p = &m.data.profile.preferences;
-        if !p.trial_learning || !p.learning || p.private || !m.connected || !m.warning.is_empty() {
+        if p.private || !m.connected || !m.warning.is_empty() {
+            return;
+        }
+        let characters = if p.statistics { characters as u64 } else { 0 };
+        let selection = selection.filter(|_| p.trial_learning && p.learning);
+        if characters == 0 && selection.is_none() {
             return;
         }
         let c = Commit {
-            characters: 0,
+            characters,
             letters: 0,
             active_ms: 0,
-            day: 0,
-            selection: Some(s.clone()),
+            day: today(),
+            selection,
         };
         if let Some(change) = m.data.profile.record(&c, true) {
             change.apply(&mut m.index);
         }
         if self.layout_probe.is_none() {
-            let _ = m.tasks.try_send(Box::new(move || {
-                if let Ok(ep) = sallos_ime_ipc::Endpoint::local() {
-                    let _ = request(&ep, Request::Trial(s.phrase, s.assembled));
-                }
-            }));
+            let req = Request::TrialCommit {
+                characters,
+                learn: c.selection.map(|s| (s.phrase, s.assembled)),
+            };
+            let failed = m.trial_failed.clone();
+            if m.tasks
+                .try_send(Box::new(move || {
+                    let sent = sallos_ime_ipc::Endpoint::local()
+                        .ok()
+                        .is_some_and(|ep| request(&ep, req).is_ok());
+                    if !sent {
+                        failed.store(true, Ordering::Relaxed);
+                    }
+                }))
+                .is_err()
+            {
+                m.trial_failed.store(true, Ordering::Relaxed);
+            }
         }
     }
 
@@ -637,7 +713,21 @@ pub(crate) fn check_backup() -> Result<()> {
         "简拼回读失败"
     );
     input.confirm()?;
-    let expected = desktop(Request::Read)?.data.profile.preferences;
+    request(
+        &ep,
+        Request::TrialCommit {
+            characters: 2,
+            learn: None,
+        },
+    )?;
+    let initial = desktop(Request::Read)?.data.profile;
+    ensure!(
+        initial.stats.trial.characters == 2
+            && initial.stats.all.characters == 3
+            && initial.words[0].uses == 1,
+        "关闭试打学习仍应独立统计字数"
+    );
+    let expected = initial.preferences;
     let mut prefs = expected.clone();
     prefs.strength = 160;
     prefs.trial_learning = true;
@@ -645,7 +735,13 @@ pub(crate) fn check_backup() -> Result<()> {
         expected,
         next: prefs,
     })?;
-    request(&ep, Request::Trial(updated.clone(), false))?;
+    request(
+        &ep,
+        Request::TrialCommit {
+            characters: 3,
+            learn: Some((updated.clone(), false)),
+        },
+    )?;
     let original = desktop(Request::Read)?.data;
     let Outcome::Synced(view) = run(Job::Refresh)? else {
         anyhow::bail!("无法获取管理页快照");
@@ -657,7 +753,10 @@ pub(crate) fn check_backup() -> Result<()> {
         "个人词或高频词搜索索引不一致"
     );
     ensure!(
-        original.profile.stats.all.characters == 3 && original.profile.words[0].uses == 2,
+        original.profile.stats.all.characters == 3
+            && original.profile.stats.trial.characters == 5
+            && original.profile.stats.trial.selections == 2
+            && original.profile.words[0].uses == 2,
         "试打与系统统计未分开"
     );
     let full = root.join("全部.json");
@@ -685,6 +784,7 @@ pub(crate) fn check_backup() -> Result<()> {
     Appearance::Light.save(&root)?;
     software::save_preference(true)?;
     let clean = desktop(Request::Read)?.data;
+    ensure!(clean.profile.stats.trial.characters == 0, "未清空试打统计");
     let Outcome::Preview(_, job) = run(Job::Import(FileKind::Personal, full))? else {
         anyhow::bail!("个人恢复缺少预览")
     };

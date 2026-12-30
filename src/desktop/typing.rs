@@ -1,14 +1,16 @@
 use super::{Desktop, Palette, column, icon, row, title};
-use gpui::{Context, Div, FontWeight, Keystroke, div, prelude::*, px, rgb};
-use sallos_ime_core::session::Action;
+use gpui::{Context, Div, FontWeight, Keystroke, StyledText, div, prelude::*, px, rgb};
+use sallos_ime_core::{personal::han, session::Action};
 
 impl Desktop {
     fn apply(&mut self, action: Action) {
         if let Some(text) = self.session.apply_with(action, &self.manage.index) {
-            if let Some(s) = self.session.take_selection() {
-                self.remember_trial(s);
-            }
             self.text.push_str(&text);
+            let selection = self.session.take_selection();
+            let characters = text.chars().filter(|&c| han(c)).count();
+            if characters > 0 {
+                self.record_trial(characters, selection);
+            }
             self.scroll.scroll_to_bottom();
         }
     }
@@ -18,17 +20,19 @@ impl Desktop {
         match key.key.as_str() {
             "tab" if self.session.pending() => self.apply(Action::Singles),
             "escape" => self.apply(Action::Cancel),
-            "backspace" if !self.session.pending() => {
+            "backspace" | "delete" if self.session.pending() => self.apply(Action::Erase),
+            // The trial pad edits at the end only. Never erase committed text
+            // and the last letter of a composition in the same keystroke.
+            "backspace" | "delete" => {
                 self.text.pop();
                 self.scroll.scroll_to_bottom();
             }
-            "backspace" => self.apply(Action::Erase),
-            "enter" => self.apply(Action::Raw),
-            "space" if !self.session.pending() => {
-                self.text.push(' ');
+            "enter" if self.session.pending() => self.apply(Action::Raw),
+            "space" if self.session.pending() => self.apply(Action::Accept),
+            "enter" | "space" => {
+                self.text.push(if key.key == "enter" { '\n' } else { ' ' });
                 self.scroll.scroll_to_bottom();
             }
-            "space" => self.apply(Action::Accept),
             "pageup" | "-" => self.apply(Action::Prev),
             "pagedown" | "=" => self.apply(Action::Next),
             "left" | "up" => self.apply(Action::Back),
@@ -187,7 +191,7 @@ impl Desktop {
     pub(super) fn typing_panel(&self, p: Palette, compact: bool, cx: &Context<Self>) -> Div {
         let pending = self.session.pending();
         let empty = self.text.is_empty();
-        let count = self.text.chars().count();
+        let count = self.text.chars().filter(|c| !c.is_whitespace()).count();
         let toolbar = row()
             .justify_between()
             .flex_shrink_0()
@@ -284,7 +288,17 @@ impl Desktop {
                                 ),
                         )
                     })
-                    .when(!empty, |el| el.child(self.text.clone())),
+                    .when(!empty, |el| {
+                        // Give a trailing empty line a visible caret. It is
+                        // display-only, never part of a commit or the count.
+                        let start = self.text.len();
+                        let display = format!("{}▏", self.text);
+                        let end = display.len();
+                        el.child(StyledText::new(display).with_highlights([(
+                            start..end,
+                            gpui::HighlightStyle::color(rgb(p.selected).into()),
+                        )]))
+                    }),
             )
             .child(div().mx_5().h(px(1.)).flex_shrink_0().bg(rgb(p.line)))
             .child(if pending {
@@ -295,7 +309,7 @@ impl Desktop {
 
         let shortcuts = [
             [("空格", "确认"), ("1 – 5", "选词"), ("← →", "移动")],
-            [("−  =", "翻页"), ("Enter", "原文"), ("Esc", "取消")],
+            [("−  =", "翻页"), ("Enter", "原文 / 换行"), ("Esc", "取消")],
         ];
         column()
             .h_full()

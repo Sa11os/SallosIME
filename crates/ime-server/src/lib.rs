@@ -14,7 +14,12 @@ pub use worker::serve;
 pub enum Request {
     Read,
     Change(Box<Change>),
+    // Older desktop clients only send a completed learning selection.
     Trial(Phrase, bool),
+    TrialCommit {
+        characters: u64,
+        learn: Option<(Phrase, bool)>,
+    },
     Exit,
 }
 

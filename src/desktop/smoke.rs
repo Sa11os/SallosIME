@@ -1,10 +1,23 @@
 //! Exercise GPUI events in a hidden window using synthetic input and in-memory settings.
 use super::{Appearance, Desktop, Page};
-use gpui::{Bounds, Context, Div, Keystroke, Pixels, Timer, Window, px, size};
+use gpui::{
+    App, Bounds, Context, Div, EntityInputHandler, Keystroke, Pixels, Timer, Window, px, size,
+};
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 #[derive(Clone, Default)]
 pub(super) struct Layout(Rc<RefCell<Vec<Bounds<Pixels>>>>);
+
+fn keys(window: &mut Window, cx: &mut App, sequence: &str) -> anyhow::Result<()> {
+    for key in sequence.split_whitespace() {
+        window.draw(cx).clear();
+        anyhow::ensure!(
+            window.dispatch_keystroke(Keystroke::parse(key)?, cx),
+            "按键未处理 {key}"
+        );
+    }
+    Ok(())
+}
 
 impl Layout {
     pub(super) fn observe(&self, body: Div) -> Div {
@@ -53,9 +66,14 @@ impl Desktop {
     ) {
         cx.spawn_in(window, async move |view, cx| {
             let result: anyhow::Result<()> = async {
-                for (keys, text, pending) in [
+                for (sequence, text, pending) in [
+                    ("backspace delete enter enter", "\n\n", ""),
+                    ("delete backspace n i delete", "", "n"),
+                    ("backspace", "", ""),
                     ("n i h a o", "", "nihao"),
                     ("space s h i j i e 1", "你好世界", ""),
+                    ("enter n i delete backspace", "你好世界\n", ""),
+                    ("delete", "你好世界", ""),
                     ("backspace x escape", "你好世", ""),
                     ("r s enter", "你好世rs", ""),
                     ("s h i pagedown pageup 1", "你好世rs是", ""),
@@ -67,16 +85,7 @@ impl Desktop {
                         "",
                     ),
                 ] {
-                    cx.update(|window, cx| -> anyhow::Result<()> {
-                        window.draw(cx).clear();
-                        for key in keys.split_whitespace() {
-                            anyhow::ensure!(
-                                window.dispatch_keystroke(Keystroke::parse(key)?, cx),
-                                "按键未处理 {key}"
-                            );
-                        }
-                        Ok(())
-                    })??;
+                    cx.update(|window, cx| keys(window, cx, sequence))??;
                     view.update(cx, |app, _| {
                         anyhow::ensure!(
                             app.text == text && app.session.input.spelling() == pending,
@@ -85,6 +94,52 @@ impl Desktop {
                         Ok::<_, anyhow::Error>(())
                     })??;
                 }
+
+                cx.update(|w, cx| keys(w, cx, "ctrl-6"))??;
+                view.update(cx, |app, _| -> anyhow::Result<()> {
+                    let p = &app.manage.data.profile;
+                    anyhow::ensure!(
+                        app.page == Page::Statistics
+                            && p.stats.trial.characters == 12
+                            && p.stats.trial.selections == 5
+                            && p.stats.all.characters == 0
+                            && p.words.is_empty(),
+                        "试打统计或学习隔离异常"
+                    );
+                    Ok(())
+                })??;
+                cx.update(|w, cx| keys(w, cx, "ctrl-4 tab"))??;
+                view.update_in(cx, |app, w, cx| {
+                    app.manage.word.update(cx, |f, cx| {
+                        f.replace_text_in_range(None, "甲𠀀乙", w, cx);
+                    });
+                })?;
+                cx.update(|w, cx| keys(w, cx, "left backspace delete ctrl-a"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    app.manage.word.update(cx, |f, cx| {
+                        anyhow::ensure!(f.text == "甲", "姓名框字符删除异常");
+                        f.replace_and_mark_text_in_range(None, "j", None, w, cx);
+                        f.replace_and_mark_text_in_range(None, "jia", None, w, cx);
+                        anyhow::ensure!(f.marked_text_range(w, cx).is_some(), "缺少组合标记");
+                        f.replace_text_in_range(None, "", w, cx);
+                        anyhow::ensure!(
+                            f.text == "甲" && f.marked_text_range(w, cx).is_none(),
+                            "取消输入未还原原选区"
+                        );
+                        Ok(())
+                    })
+                })??;
+                cx.update(|w, cx| keys(w, cx, "enter j i a backspace home delete end enter"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    let f = app.manage.spelling.read(cx);
+                    anyhow::ensure!(
+                        f.focus.is_focused(w) && f.text == "i" && !app.manage.notice.is_empty(),
+                        "姓名框回车跳转或校验失败"
+                    );
+                    Ok(())
+                })??;
+                cx.update(|w, cx| keys(w, cx, "ctrl-a delete ctrl-1"))??;
+                println!("GPUI trial counting, editing, IME cancellation and Enter passed");
 
                 for (width, height) in [(986., 674.), (886., 586.), (692., 470.)] {
                     cx.update(|window, cx| {

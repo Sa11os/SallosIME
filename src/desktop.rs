@@ -52,8 +52,7 @@ impl Desktop {
                 app.session = Session::default();
                 cx.notify();
             } else if window.is_window_active()
-                && app.manage.connected
-                && matches!(app.page, Page::Statistics | Page::Typing)
+                && matches!(app.page, Page::Statistics | Page::Memory | Page::Typing)
             {
                 app.refresh(cx);
             }
@@ -75,7 +74,7 @@ impl Desktop {
         Self {
             focus,
             session: Session::default(),
-            manage: manage::Manage::new(cx, smoke_mode),
+            manage: manage::Manage::new(window, cx, smoke_mode),
             text: String::new(),
             scroll: ScrollHandle::new(),
             page: Page::Typing,
@@ -158,10 +157,20 @@ impl Desktop {
                 }
                 "enter"
                     if self.page == Page::Memory
+                        && self.manage.word.read(cx).focus.is_focused(w)
+                        && !self.manage.word.read(cx).text.trim().is_empty()
+                        && self.manage.spelling.read(cx).text.trim().is_empty() =>
+                {
+                    w.focus(&self.manage.spelling.read(cx).focus);
+                }
+                "enter"
+                    if self.page == Page::Memory
                         && (self.manage.word.read(cx).focus.is_focused(w)
                             || self.manage.spelling.read(cx).focus.is_focused(w)) =>
                 {
-                    self.add_word(cx)
+                    if !event.is_held {
+                        self.add_word(cx);
+                    }
                 }
                 "left" | "right" if self.page == Page::Appearance => {
                     let modes = Appearance::OPTIONS;

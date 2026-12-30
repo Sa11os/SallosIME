@@ -1,6 +1,8 @@
 //! Local integration host. Only synthetic input is sent to the loaded TSF
 //! object's key sink. EDIT owns the text, selection and replacement operations.
 //! This test adapter implements a single-line text store for the probe.
+use sallos_ime_ipc::Endpoint;
+use sallos_ime_server::{Isolated, Request, request};
 use std::{
     cell::{Cell, RefCell},
     ffi::c_void,
@@ -877,6 +879,7 @@ fn exercise(
     mgr: &ITfThreadMgr,
     doc: &ITfDocumentMgr,
     owner: u32,
+    isolated: Option<&Endpoint>,
 ) -> ProbeResult<()> {
     fn verify(edit: HWND, expected: &str, case: &str) -> ProbeResult<()> {
         if text(edit) != expected.encode_utf16().collect::<Vec<_>>() {
@@ -896,6 +899,22 @@ fn exercise(
         Ok(())
     };
 
+    // The TSF confirmation is queued before its ACK. A subsequent Read on
+    // the same isolated service must already include exactly those inserts.
+    let statistics = |characters: u64, selections: u64, case: &str| -> ProbeResult<()> {
+        let Some(ep) = isolated else { return Ok(()) };
+        let snapshot = request(ep, Request::Read)?.ok_or("Missing isolated statistics")?;
+        let stats = &snapshot.data.profile.stats;
+        if !snapshot.warning.is_empty()
+            || stats.all.characters != characters
+            || stats.all.selections != selections
+            || stats.days.values().map(|d| d.characters).sum::<u64>() != characters
+        {
+            return Err(format!("Isolated statistics mismatch in {case}").into());
+        }
+        Ok(())
+    };
+
     if let Input::Synthetic(sink) = keys {
         unsafe {
             sink.OnSetFocus(true)?;
@@ -904,20 +923,22 @@ fn exercise(
     if keys.test_with_caps(context, WPARAM(b'N'.into()), true)? {
         return Err("Caps Lock must leave letters to the host".into());
     }
-    for (case, events, expected) in [
-        ("spelling stays pending", &b"NIHAO"[..], ""),
-        ("space", &b" "[..], "你好"),
-        ("pending before Esc", &b"NI"[..], "你好"),
-        ("cancel", &b"\x1b"[..], "你好"),
-        ("candidate number", &b"NIHAO1"[..], "你好你好"),
+    for (case, events, expected, selections) in [
+        ("spelling stays pending", &b"NIHAO"[..], "", 0),
+        ("space", &b" "[..], "你好", 1),
+        ("pending before Esc", &b"NI"[..], "你好", 1),
+        ("cancel", &b"\x1b"[..], "你好", 1),
+        ("candidate number", &b"NIHAO1"[..], "你好你好", 2),
         (
             "sentence",
             &b"WOXIHUANXUEXIZHONGWEN "[..],
             "你好你好我喜欢学习中文",
+            3,
         ),
     ] {
         input(events, case)?;
         verify(edit, expected, case)?;
+        statistics(expected.chars().count() as u64, selections, case)?;
         if popup_visible(edit) != matches!(case, "spelling stays pending" | "pending before Esc") {
             return Err(format!("Unexpected candidate window visibility in {case}").into());
         }
@@ -930,6 +951,8 @@ fn exercise(
     }
     input(b"SHIJIE ", "selection replacement")?;
     verify(edit, "你好世界我喜欢学习中文", "selection replacement")?;
+    // Replacing two characters still counts two new ones.
+    statistics(13, 4, "selection replacement")?;
 
     // Prepare the secondary context first. A push or pop can independently
     // cancel composition, so isolate the two focus notifications from them.
@@ -973,6 +996,7 @@ fn exercise(
 
     control_focus(keys, mgr, doc, edit, context)?;
     verify(edit, "你好世界我喜欢学习中文", "EDIT focus cancellation")?;
+    statistics(13, 4, "document and EDIT focus cancellation")?;
 
     // PageDown is VK_NEXT (0x22). Resolve the expected word from the core's
     // second page so changing dictionary ranks keeps the host test useful.
@@ -1022,6 +1046,8 @@ fn exercise(
     if popup_visible(edit) || keys.test(context, WPARAM(0x20))? {
         return Err("Click left a pending composition".into());
     }
+    let after_click = 15 + word.chars().count() as u64;
+    statistics(after_click, 6, "paged and mouse selections")?;
     if sallos_ime_ipc::isolated_dir().is_some() {
         use sallos_ime_core::session::{Action::*, Session};
         let mut reference = Session::default();
@@ -1057,6 +1083,23 @@ fn exercise(
             "Isolated Server: segmented spelling, confirmation, initials and full recall passed"
         );
     }
+    if isolated.is_some() {
+        // Three individual inserts followed by two full recalls.
+        statistics(after_click + 9, 11, "segmented and repeated selections")?;
+        input(b"NIHA\x08\x2e\x0d", "backspace, Delete and raw Enter")?;
+        verify(
+            edit,
+            &format!("你好世界{word}你好赫竟萱赫竟萱赫竟萱ni我喜欢学习中文"),
+            "backspace, Delete and raw Enter",
+        )?;
+        statistics(after_click + 9, 11, "raw spelling excluded")?;
+        for vk in [0x08, 0x2e, 0x0d] {
+            if keys.press(context, vk)? {
+                return Err("Editing key consumed after composition ended".into());
+            }
+        }
+        println!("Isolated Server: confirmed TSF statistics passed");
+    }
     if let Input::Synthetic(sink) = keys {
         unsafe {
             sink.OnSetFocus(false)?;
@@ -1083,7 +1126,7 @@ fn local_service(dll: HMODULE) -> ProbeResult<ITfTextInputProcessor> {
     }
 }
 
-fn run(dll: Option<HMODULE>) -> ProbeResult<()> {
+fn run(dll: Option<(HMODULE, Endpoint)>) -> ProbeResult<()> {
     unsafe {
         let mgr: ITfThreadMgr = CoCreateInstance(&CLSID_TF_ThreadMgr, None, CLSCTX_INPROC_SERVER)?;
         let mut owner = 0;
@@ -1136,9 +1179,9 @@ fn run(dll: Option<HMODULE>) -> ProbeResult<()> {
                     let _ = windows::Win32::UI::Input::KeyboardAndMouse::SetFocus(Some(edit));
                 }
                 mgr.SetFocus(&doc).map_err(|e| format!("SetFocus: {e}"))?;
-                let Some(dll) = dll else {
+                let Some((dll, endpoint)) = dll else {
                     let keys = installed(&mgr)?;
-                    return exercise(&keys, &context, edit, &mgr, &doc, owner);
+                    return exercise(&keys, &context, edit, &mgr, &doc, owner, None);
                 };
                 let service = local_service(dll)?;
                 let client = mgr.cast::<ITfClientId>()?.GetClientId(&CLSID)?;
@@ -1169,7 +1212,15 @@ fn run(dll: Option<HMODULE>) -> ProbeResult<()> {
                     }
                     Err(err) => return Err(format!("Activate service: {err}").into()),
                 };
-                let result = exercise(&Input::Synthetic(keys), &context, edit, &mgr, &doc, owner);
+                let result = exercise(
+                    &Input::Synthetic(keys),
+                    &context,
+                    edit,
+                    &mgr,
+                    &doc,
+                    owner,
+                    Some(&endpoint),
+                );
                 service.Deactivate()?;
                 if captured.borrow().is_some() {
                     return Err("Key sink subscription still live".into());
@@ -1188,8 +1239,6 @@ fn run(dll: Option<HMODULE>) -> ProbeResult<()> {
     }
 }
 
-use sallos_ime_server::Isolated;
-
 fn main() -> ProbeResult<()> {
     let command = std::env::args_os()
         .nth(1)
@@ -1207,24 +1256,27 @@ fn main() -> ProbeResult<()> {
     } else {
         Some(Isolated::local(&command)?)
     };
-    let library = if command == "--installed" {
+    let local = if command == "--installed" {
         None
     } else {
         let dll = PathBuf::from(command).canonicalize()?;
         if dll.file_name().and_then(|name| name.to_str()) != Some("sallos_ime_tsf.dll") {
             return Err("Expected sallos_ime_tsf.dll".into());
         }
-        Some(unsafe {
+        let endpoint = Endpoint::new(dll.parent().ok_or("Missing test DLL directory")?)?;
+        let library = unsafe {
             LoadLibraryExW(
                 &HSTRING::from(dll.as_os_str()),
                 None,
                 LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32,
             )?
-        })
+        };
+        Some((library, endpoint))
     };
     unsafe {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
-        let result = run(library);
+        let library = local.as_ref().map(|(dll, _)| *dll);
+        let result = run(local);
         CoUninitialize();
         if let Some(library) = library {
             let export =

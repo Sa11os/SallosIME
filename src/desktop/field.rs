@@ -13,9 +13,17 @@ pub(super) struct Field {
     hint: &'static str,
     anchor: usize,
     caret: usize,
-    mark: Option<Range<usize>>,
+    mark: Option<Preedit>,
     layout: Option<(Pixels, ShapedLine)>,
     drag: bool,
+}
+
+// Only the unconfirmed composition is temporary. If it replaced a selection,
+// cancellation must put the selected characters back.
+struct Preedit {
+    range: Range<usize>,
+    replaced: String,
+    reversed: bool,
 }
 
 fn bytes(s: &str, units: usize) -> usize {
@@ -30,11 +38,20 @@ fn bytes(s: &str, units: usize) -> usize {
 }
 
 impl Field {
-    pub fn new(hint: &'static str, cx: &mut Context<Self>) -> Self {
+    pub fn new(hint: &'static str, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let focus = cx.focus_handle();
+        cx.on_blur(&focus, window, |field, _, cx| {
+            field.drag = false;
+            // On Windows GPUI skips keydown dispatch while a mark is present.
+            if field.cancel_preedit() {
+                cx.notify();
+            }
+        })
+        .detach();
         Self {
             text: String::new(),
             hint,
-            focus: cx.focus_handle(),
+            focus,
             anchor: 0,
             caret: 0,
             mark: None,
@@ -47,6 +64,7 @@ impl Field {
         self.caret = self.text.len();
         self.anchor = self.caret;
         self.mark = None;
+        self.drag = false;
         self.layout = None;
         cx.notify();
     }
@@ -60,11 +78,31 @@ impl Field {
         let start = bytes(&self.text, r.start);
         start..bytes(&self.text, r.end).max(start)
     }
-    fn replace(&mut self, requested: Option<Range<usize>>, text: &str) -> Range<usize> {
-        let r = requested
+    fn replacement_range(&self, requested: Option<Range<usize>>) -> Range<usize> {
+        requested
             .map(|r| self.range(r))
-            .or(self.mark.take())
-            .unwrap_or_else(|| self.selection());
+            .or_else(|| self.mark.as_ref().map(|m| m.range.clone()))
+            .unwrap_or_else(|| self.selection())
+    }
+    fn cancel_preedit(&mut self) -> bool {
+        let Some(mark) = self.mark.take() else {
+            return false;
+        };
+        self.anchor = mark.range.start;
+        self.caret = self.anchor + mark.replaced.len();
+        if mark.reversed {
+            std::mem::swap(&mut self.anchor, &mut self.caret);
+        }
+        self.text.replace_range(mark.range, &mark.replaced);
+        self.layout = None;
+        true
+    }
+    fn replace(&mut self, requested: Option<Range<usize>>, text: &str) {
+        let r = self.replacement_range(requested);
+        self.mark = None;
+        self.insert(r, text);
+    }
+    fn insert(&mut self, r: Range<usize>, text: &str) -> Range<usize> {
         let available = 256usize
             .saturating_sub(self.text.chars().count() - self.text[r.clone()].chars().count());
         let insert: String = text
@@ -83,6 +121,25 @@ impl Field {
             .as_ref()
             .map(|(left, line)| line.closest_index_for_x(x - *left).min(self.text.len()))
             .unwrap_or(self.text.len())
+    }
+    pub(super) fn mouse_down(
+        &mut self,
+        e: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        window.focus(&self.focus);
+        window.prevent_default();
+        self.drag = true;
+        self.caret = self.hit(e.position.x);
+        if !e.modifiers.shift {
+            self.anchor = self.caret;
+        }
+        if e.click_count >= 2 {
+            self.anchor = 0;
+            self.caret = self.text.len();
+        }
+        cx.notify();
     }
     fn key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         let k = &event.keystroke;
@@ -172,8 +229,16 @@ impl EntityInputHandler for Field {
             reversed: self.anchor > self.caret,
         })
     }
-    fn marked_text_range(&self, _: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {
-        self.mark.clone().map(|r| self.utf16(r))
+    fn marked_text_range(
+        &self,
+        window: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<Range<usize>> {
+        // The last frame's input handler can remain installed until the next draw.
+        if !self.focus.is_focused(window) {
+            return None;
+        }
+        self.mark.as_ref().map(|m| self.utf16(m.range.clone()))
     }
     fn unmark_text(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         self.mark = None;
@@ -183,10 +248,19 @@ impl EntityInputHandler for Field {
         &mut self,
         r: Option<Range<usize>>,
         s: &str,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.replace(r, s);
+        if !self.focus.is_focused(window) {
+            return;
+        }
+        // Windows can report an empty IME result even after focus has moved.
+        // Without an explicit range it only cancels an existing composition.
+        if r.is_none() && s.is_empty() {
+            self.cancel_preedit();
+        } else {
+            self.replace(r, s);
+        }
         cx.notify();
     }
     fn replace_and_mark_text_in_range(
@@ -194,17 +268,31 @@ impl EntityInputHandler for Field {
         r: Option<Range<usize>>,
         s: &str,
         selection: Option<Range<usize>>,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let new = self.replace(r, s);
-        if !new.is_empty() {
-            if let Some(sel) = selection {
-                let part = &self.text[new.clone()];
-                self.anchor = new.start + bytes(part, sel.start);
-                self.caret = new.start + bytes(part, sel.end);
-            }
-            self.mark = Some(new);
+        if !self.focus.is_focused(window) {
+            return;
+        }
+        let range = self.replacement_range(r);
+        let mut mark = self
+            .mark
+            .take()
+            .filter(|m| m.range == range)
+            .unwrap_or_else(|| Preedit {
+                range: range.clone(),
+                replaced: self.text[range.clone()].to_owned(),
+                reversed: self.anchor > self.caret,
+            });
+        let new = self.insert(range, s);
+        mark.range = new.clone();
+        self.mark = Some(mark);
+        if new.is_empty() {
+            self.cancel_preedit();
+        } else if let Some(sel) = selection {
+            let part = &self.text[new.clone()];
+            self.anchor = new.start + bytes(part, sel.start);
+            self.caret = new.start + bytes(part, sel.end);
         }
         cx.notify();
     }
@@ -245,28 +333,20 @@ impl Render for Field {
         };
         let range = self.selection();
         let caret = self.caret;
-        let mark = self.mark.clone();
+        let mark = self.mark.as_ref().map(|m| m.range.clone());
         div()
             .size_full()
             .overflow_hidden()
             .cursor_text()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key))
-            .on_mouse_down(
+            .on_mouse_up(
                 MouseButton::Left,
-                cx.listener(|me, e: &MouseDownEvent, w, cx| {
-                    w.focus(&me.focus);
-                    me.drag = true;
-                    me.caret = me.hit(e.position.x);
-                    if !e.modifiers.shift {
-                        me.anchor = me.caret
-                    }
-                    if e.click_count >= 2 {
-                        me.anchor = 0;
-                        me.caret = me.text.len();
-                    }
-                    cx.notify();
-                }),
+                cx.listener(|me, _, _, _| me.drag = false),
+            )
+            .on_mouse_up_out(
+                MouseButton::Left,
+                cx.listener(|me, _, _, _| me.drag = false),
             )
             .on_mouse_move(cx.listener(|me, e: &MouseMoveEvent, _, cx| {
                 if me.drag && e.pressed_button == Some(MouseButton::Left) {

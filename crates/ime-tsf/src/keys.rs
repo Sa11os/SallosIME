@@ -54,7 +54,7 @@ fn map(key: VIRTUAL_KEY, pending: bool, mods: Modifiers) -> Option<Action> {
             VK_TAB => return Some(Singles),
             VK_ESCAPE => return Some(Cancel),
             VK_RETURN => return Some(Raw),
-            VK_BACK => return Some(Erase),
+            VK_BACK | VK_DELETE => return Some(Erase),
             VK_LEFT | VK_UP => return Some(Back),
             VK_RIGHT | VK_DOWN => return Some(Forward),
             VK_PRIOR | VK_OEM_MINUS => return Some(Prev),
@@ -95,13 +95,20 @@ mod tests {
             assert_eq!(map(VK_A, true, mods), None);
         }
         for vk in [
-            VK_BACK, VK_RETURN, VK_SPACE, VK_1, VK_NEXT, VK_LEFT, VK_ESCAPE, VK_TAB,
+            VK_BACK, VK_DELETE, VK_RETURN, VK_SPACE, VK_1, VK_NEXT, VK_LEFT, VK_ESCAPE, VK_TAB,
         ] {
             assert_eq!(map(vk, false, Modifiers::default()), None);
         }
     }
     #[test]
     fn active_composition_handles_numbers_and_navigation() {
+        for vk in [VK_BACK, VK_DELETE] {
+            assert_eq!(map(vk, true, Modifiers::default()), Some(Action::Erase));
+        }
+        assert_eq!(
+            map(VK_RETURN, true, Modifiers::default()),
+            Some(Action::Raw)
+        );
         assert_eq!(
             map(VK_N, false, Modifiers::default()),
             Some(Action::Type('n'))

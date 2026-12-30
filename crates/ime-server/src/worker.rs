@@ -62,7 +62,7 @@ impl Owner {
         if self.unreadable || preferences.private {
             return;
         }
-        if !trial && preferences.statistics && event.characters > 0 {
+        if preferences.statistics && event.characters > 0 {
             self.dirty = true
         }
         if let Some(change) = self.data.profile.record(&event, trial) {
@@ -88,17 +88,28 @@ impl Owner {
                 return Ok(Reply::Done);
             }
             Request::Trial(phrase, assembled) => {
-                ensure!(phrase.valid() && !self.unreadable, "无法写入试打词语");
-                if !self.data.profile.preferences.trial_learning {
-                    return Ok(Reply::Done);
-                }
+                return self.manage(
+                    Request::TrialCommit {
+                        characters: 0,
+                        learn: Some((phrase, assembled)),
+                    },
+                    stop,
+                );
+            }
+            Request::TrialCommit { characters, learn } => {
+                ensure!(
+                    !self.unreadable
+                        && characters <= 96
+                        && learn.as_ref().is_none_or(|(phrase, _)| phrase.valid()),
+                    "试打记录无效或配置不可用"
+                );
                 self.record(
                     Commit {
                         day: today(),
-                        characters: 0,
+                        characters,
                         letters: 0,
                         active_ms: 0,
-                        selection: Some(Selection { phrase, assembled }),
+                        selection: learn.map(|(phrase, assembled)| Selection { phrase, assembled }),
                     },
                     true,
                 );
