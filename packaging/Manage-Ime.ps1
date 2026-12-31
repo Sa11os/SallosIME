@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-# Development / ZIP installation. The Inno installer owns its own directory.
+# Development installation. The Inno installer owns its own directory.
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [ValidateSet('Install', 'Update', 'Uninstall', 'Enable', 'Disable', 'Status')]

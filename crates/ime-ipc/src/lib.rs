@@ -4,7 +4,10 @@
 
 mod pipe;
 pub use pipe::{Channel, Endpoint, isolated_dir};
-pub use sallos_ime_wire::Action;
+pub use sallos_ime_wire::{
+    Action, CANDIDATE_FONT_SIZES, DEFAULT_CANDIDATE_FONT_SIZE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE,
+    MIN_PAGE_SIZE,
+};
 use serde::{Deserialize, Serialize};
 use std::{io, time::Duration};
 
@@ -17,7 +20,29 @@ pub const CONFIRM: u8 = 2;
 pub const ADMIN: u8 = 3;
 pub const CONFIRMED: u8 = 4;
 
-#[derive(Default, Serialize, Deserialize)]
+// Omit the original display defaults on the wire and in saved profiles. A
+// reply from an older service has neither of these fields.
+pub mod candidate_defaults {
+    use super::DEFAULT_CANDIDATE_FONT_SIZE;
+
+    pub fn font_size() -> u8 {
+        DEFAULT_CANDIDATE_FONT_SIZE
+    }
+
+    pub fn is_default_font(size: &u8) -> bool {
+        *size == DEFAULT_CANDIDATE_FONT_SIZE
+    }
+
+    pub fn numbers() -> bool {
+        true
+    }
+
+    pub fn is_default_numbers(show: &bool) -> bool {
+        *show
+    }
+}
+
+#[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct View {
     pub spelling: String,
@@ -26,7 +51,33 @@ pub struct View {
     pub pages: usize,
     pub selected: usize,
     pub singles: bool,
+    #[serde(
+        default = "candidate_defaults::font_size",
+        skip_serializing_if = "candidate_defaults::is_default_font"
+    )]
+    pub candidate_font_size: u8,
+    #[serde(
+        default = "candidate_defaults::numbers",
+        skip_serializing_if = "candidate_defaults::is_default_numbers"
+    )]
+    pub show_candidate_numbers: bool,
     pub commit: Option<String>,
+}
+
+impl Default for View {
+    fn default() -> Self {
+        Self {
+            spelling: String::new(),
+            words: Vec::new(),
+            page: 0,
+            pages: 0,
+            selected: 0,
+            singles: false,
+            candidate_font_size: candidate_defaults::font_size(),
+            show_candidate_numbers: candidate_defaults::numbers(),
+            commit: None,
+        }
+    }
 }
 
 impl View {
@@ -40,7 +91,8 @@ impl View {
                 .spelling
                 .bytes()
                 .all(|b| b.is_ascii_lowercase() || b == b'\'')
-            && self.words.len() <= 5
+            && self.words.len() <= MAX_PAGE_SIZE
+            && CANDIDATE_FONT_SIZES.contains(&self.candidate_font_size)
             && self.words.iter().all(|w| !w.is_empty() && w.len() <= 512)
             && self.selected < self.words.len().max(1)
             && self.pages <= 1_000_000
@@ -89,4 +141,31 @@ pub fn control(endpoint: &Endpoint, body: &[u8]) -> io::Result<Vec<u8>> {
         return Err(invalid());
     }
     Ok(reply)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn candidate_display_accepts_old_replies_and_checks_bounds() {
+        let legacy = serde_json::json!({
+            "spelling":"", "words":[], "page":0, "pages":0, "selected":0,
+            "singles":false, "commit":null
+        });
+        let mut view: View = serde_json::from_value(legacy.clone()).unwrap();
+        assert!(view.valid() && view.show_candidate_numbers);
+        assert_eq!(view.candidate_font_size, 17);
+        assert_eq!(serde_json::to_value(View::default()).unwrap(), legacy);
+        view.words = vec!["甲".to_owned(); 9];
+        view.selected = 8;
+        view.candidate_font_size = 23;
+        view.show_candidate_numbers = false;
+        assert!(view.valid());
+        view.words.push("乙".into());
+        assert!(!view.valid());
+        view.words.pop();
+        view.candidate_font_size = 255;
+        assert!(!view.valid());
+    }
 }

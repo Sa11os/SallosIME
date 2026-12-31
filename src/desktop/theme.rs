@@ -1,5 +1,5 @@
 //! The native candidate window and the GPUI app share one per-user preference.
-use anyhow::{Context as _, Result};
+use anyhow::Result;
 use gpui::WindowAppearance;
 use std::{
     fs,
@@ -8,14 +8,7 @@ use std::{
 };
 
 pub(super) fn local_dir() -> Result<PathBuf> {
-    if let Some(dir) = sallos_ime_ipc::isolated_dir() {
-        return Ok(dir);
-    }
-    let path = std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .context("请检查 LOCALAPPDATA 路径")?;
-    Ok(path.join("SallosIME"))
+    sallos_ime_server::storage::preferences_directory()
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -55,6 +48,7 @@ impl Appearance {
 
     pub fn save(self, root: &Path) -> Result<()> {
         fs::create_dir_all(root)?;
+        let _preferences = sallos_ime_server::storage::lock_preferences(root)?;
         // Atomic replacement lets other processes see only a complete, BOM-free value.
         let mut file = tempfile::NamedTempFile::new_in(root)?;
         file.write_all(self.key().as_bytes())?;

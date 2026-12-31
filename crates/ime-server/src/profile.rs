@@ -2,9 +2,11 @@ use crate::catalog::{Library, Pack, repository};
 use crate::review::{Kind, Revision, memory_key};
 use anyhow::{Result, bail, ensure};
 use sallos_ime_core::{
+    CANDIDATE_FONT_SIZES, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, MIN_PAGE_SIZE,
     personal::{Habit, Index, MAX_PHRASE, Phrase, han},
     session::Selection,
 };
+use sallos_ime_ipc::candidate_defaults;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -13,6 +15,14 @@ use std::{
 
 pub const MAX_WORDS: usize = 16000;
 pub const BACKUP_LIMIT: usize = 28 * 1024 * 1024;
+
+fn default_count() -> usize {
+    DEFAULT_PAGE_SIZE
+}
+
+fn is_default_count(count: &usize) -> bool {
+    *count == DEFAULT_PAGE_SIZE
+}
 
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -25,6 +35,18 @@ pub struct Preferences {
     pub trial_learning: bool,
     pub private: bool,
     pub strength: u16,
+    #[serde(default = "default_count", skip_serializing_if = "is_default_count")]
+    pub candidate_count: usize,
+    #[serde(
+        default = "candidate_defaults::font_size",
+        skip_serializing_if = "candidate_defaults::is_default_font"
+    )]
+    pub candidate_font_size: u8,
+    #[serde(
+        default = "candidate_defaults::numbers",
+        skip_serializing_if = "candidate_defaults::is_default_numbers"
+    )]
+    pub show_candidate_numbers: bool,
     pub repository: String,
 }
 
@@ -37,11 +59,29 @@ impl Default for Preferences {
             trial_learning: false,
             private: false,
             strength: 100,
+            candidate_count: DEFAULT_PAGE_SIZE,
+            candidate_font_size: candidate_defaults::font_size(),
+            show_candidate_numbers: candidate_defaults::numbers(),
             repository: option_env!("SALLOS_IME_DICTIONARIES")
                 .filter(|r| repository(r))
                 .unwrap_or("Sa11os/SallosIME")
                 .into(),
         }
+    }
+}
+
+impl Preferences {
+    pub(crate) fn validate(&self) -> Result<()> {
+        ensure!(
+            repository(&self.repository) && (25..=200).contains(&self.strength),
+            "仓库或记忆强度无效"
+        );
+        ensure!(
+            (MIN_PAGE_SIZE..=MAX_PAGE_SIZE).contains(&self.candidate_count)
+                && CANDIDATE_FONT_SIZES.contains(&self.candidate_font_size),
+            "候选数量或字号无效"
+        );
+        Ok(())
     }
 }
 
@@ -79,8 +119,8 @@ impl Totals {
 pub struct TrialTotals {
     pub characters: u64,
     pub selections: u64,
-    day: u32,
-    daily: u64,
+    pub(crate) day: u32,
+    pub(crate) daily: u64,
 }
 
 impl TrialTotals {
@@ -232,11 +272,7 @@ impl Profile {
     }
 
     pub fn validate(&self) -> Result<()> {
-        ensure!(
-            repository(&self.preferences.repository)
-                && (25..=200).contains(&self.preferences.strength),
-            "仓库或记忆强度无效"
-        );
+        self.preferences.validate()?;
         ensure!(
             self.words.len() <= MAX_WORDS
                 && self.stats.frequent.len() <= MAX_WORDS
@@ -350,7 +386,7 @@ pub struct Data {
     pub library: Arc<Library>,
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Backup {
     pub format: String,

@@ -7,7 +7,6 @@ use gpui::{
     Context, Div, FontWeight, WindowAppearance, div, linear_color_stop, linear_gradient,
     prelude::*, px, rgb,
 };
-use sallos_ime_core::session::{Action, Session};
 
 // Each swatch is drawn in logical units, so it remains crisp at every display scale.
 fn swatch(mode: Appearance, compact: bool) -> Div {
@@ -98,15 +97,6 @@ impl Desktop {
         system: WindowAppearance,
         cx: &Context<Self>,
     ) -> Div {
-        let reference = if self.session.pending() && !self.session.input.candidates().is_empty() {
-            self.session.clone()
-        } else {
-            let mut sample = Session::default();
-            for ch in "shijie".chars() {
-                sample.apply(Action::Type(ch));
-            }
-            sample
-        };
         let choices = row().gap_3().children(Appearance::OPTIONS.map(|mode| {
             let selected = self.appearance == mode;
             column()
@@ -157,46 +147,7 @@ impl Desktop {
         } else {
             "窗口与系统输入法的候选框共用这项设置。".into()
         };
-        let preview = p
-            .group()
-            .px_4()
-            .py_3()
-            .gap_2()
-            .child(
-                div()
-                    .text_size(px(18.))
-                    .text_color(rgb(p.accent))
-                    .truncate()
-                    .font_family("Segoe UI")
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(reference.input.spelling().to_owned()),
-            )
-            .child(
-                row()
-                    .gap_1()
-                    .children(reference.input.candidates().iter().enumerate().map(
-                        |(index, word)| {
-                            let selected = index == reference.selected;
-                            row()
-                                .px_2()
-                                .h(px(32.))
-                                .gap_1()
-                                .min_w_0()
-                                .rounded(px(7.))
-                                .when(selected, |el| {
-                                    el.bg(rgb(p.selected)).text_color(rgb(0xffffff))
-                                })
-                                .child(div().text_size(px(12.)).child((index + 1).to_string()))
-                                .child(
-                                    div()
-                                        .text_size(px(16.))
-                                        .min_w_0()
-                                        .truncate()
-                                        .child(word.clone()),
-                                )
-                        },
-                    )),
-            );
+        let preview = p.group().child(self.candidate_preview(p));
         column().h_full().gap_4().child(title("外观")).child(
             column()
                 .id("appearance-scroll")

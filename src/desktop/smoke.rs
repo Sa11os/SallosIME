@@ -1,9 +1,30 @@
 //! Exercise GPUI events in a hidden window using synthetic input and in-memory settings.
-use super::{Appearance, Desktop, Page};
+use super::{Appearance, Desktop, Page, word_filter::Lists};
 use gpui::{
     App, Bounds, Context, Div, EntityInputHandler, Keystroke, Pixels, Timer, Window, px, size,
 };
+use sallos_ime_core::personal::Phrase;
+use sallos_ime_server::{
+    profile::{Change, Data},
+    review::Record,
+};
 use std::{cell::RefCell, rc::Rc, time::Duration};
+
+fn sample_records() -> anyhow::Result<Data> {
+    let mut data = Data::default();
+    for (text, reading, count) in [
+        ("赫竟萱", "he jing xuan", 3),
+        ("星轨链", "xing gui lian", 5),
+        ("和", "he", 8),
+        ("的", "de", 12),
+        ("星", "xing", 1),
+    ] {
+        let phrase = Phrase::manual(text, reading).unwrap();
+        data = data.changed(Change::Pin(phrase, true))?;
+        data.profile.stats.frequent.insert(text.to_owned(), count);
+    }
+    Ok(data)
+}
 
 #[derive(Clone, Default)]
 pub(super) struct Layout(Rc<RefCell<Vec<Bounds<Pixels>>>>);
@@ -108,12 +129,14 @@ impl Desktop {
                     );
                     Ok(())
                 })??;
-                cx.update(|w, cx| keys(w, cx, "ctrl-4 tab"))??;
+                cx.update(|w, cx| keys(w, cx, "ctrl-4 tab f11"))??;
                 view.update_in(cx, |app, w, cx| {
                     app.manage.word.update(cx, |f, cx| {
+                        anyhow::ensure!(f.focus.is_focused(w), "全屏快捷键改变了输入焦点");
                         f.replace_text_in_range(None, "甲𠀀乙", w, cx);
-                    });
-                })?;
+                        Ok::<_, anyhow::Error>(())
+                    })
+                })??;
                 cx.update(|w, cx| keys(w, cx, "left backspace delete ctrl-a"))??;
                 view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
                     app.manage.word.update(cx, |f, cx| {
@@ -154,9 +177,108 @@ impl Desktop {
                         Ok(())
                     })
                 })??;
+                cx.update(|w, cx| keys(w, cx, "ctrl-9 tab ctrl-a"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    let server = &app.sync.server;
+                    anyhow::ensure!(
+                        server.read(cx).text == "https://ime.sa11os.cn",
+                        "默认同步地址错误"
+                    );
+                    server.update(cx, |f, cx| {
+                        f.replace_text_in_range(None, "https://custom.example", w, cx)
+                    });
+                    app.sync.restore_session(&Default::default(), cx);
+                    anyhow::ensure!(
+                        server.read(cx).text == "https://custom.example",
+                        "自定义同步地址被覆盖"
+                    );
+                    app.sync.restore_session(
+                        &sallos_ime_server::sync::Status {
+                            signed_in: true,
+                            server: "https://saved.example".into(),
+                            ..Default::default()
+                        },
+                        cx,
+                    );
+                    anyhow::ensure!(
+                        server.read(cx).text == "https://saved.example",
+                        "登录地址恢复失败"
+                    );
+                    app.sync.reset_server(cx);
+                    anyhow::ensure!(
+                        app.sync.server.read(cx).text == "https://ime.sa11os.cn",
+                        "恢复默认地址失败"
+                    );
+                    Ok(())
+                })??;
+                cx.update(|w, cx| keys(w, cx, "tab tab"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    app.sync.password.update(cx, |f, cx| {
+                        anyhow::ensure!(f.focus.is_focused(w), "同步密码框未获得焦点");
+                        f.replace_text_in_range(None, "甲𠀀 ", w, cx);
+                        anyhow::ensure!(
+                            f.text_for_range(0..4, &mut None, w, cx).as_deref() == Some("****"),
+                            "同步密码遮罩范围异常"
+                        );
+                        Ok(())
+                    })
+                })??;
                 cx.update(|w, cx| keys(w, cx, "ctrl-1"))??;
+                anyhow::ensure!(
+                    view.update(cx, |app, cx| app.sync.password.read(cx).text.is_empty())?,
+                    "离开账户页时未清空密码"
+                );
 
-                for (width, height) in [(986., 674.), (886., 586.), (692., 470.)] {
+                view.update(cx, |app, _| {
+                    let prefs = &mut app.manage.data.profile.preferences;
+                    prefs.candidate_count = 1;
+                    prefs.candidate_font_size = 14;
+                })?;
+                cx.update(|w, cx| keys(w, cx, "s h i pagedown"))??;
+                view.update(cx, |app, _| -> anyhow::Result<()> {
+                    anyhow::ensure!(
+                        app.session.input.candidates().len() == 1
+                            && app.session.input.page() == 1
+                            && !app.typing_key(&Keystroke::parse("2")?),
+                        "单候选翻页或越界选词异常"
+                    );
+                    let prefs = &mut app.manage.data.profile.preferences;
+                    prefs.candidate_count = 9;
+                    prefs.candidate_font_size = 23;
+                    prefs.show_candidate_numbers = false;
+                    Ok(())
+                })??;
+                cx.update(|w, cx| keys(w, cx, "escape s h i"))??;
+                let expected = view.update(cx, |app, _| -> anyhow::Result<_> {
+                    let words = app.session.input.candidates();
+                    anyhow::ensure!(words.len() == 9, "九候选设置未生效");
+                    Ok(format!("{}{}", app.text, words[8]))
+                })??;
+                cx.update(|w, cx| keys(w, cx, "9"))??;
+                anyhow::ensure!(
+                    view.update(cx, |app, _| app.text == expected && !app.session.pending())?,
+                    "隐藏序号时第九项选词异常"
+                );
+                println!("GPUI candidate count, paging and hidden-number selection passed");
+
+                cx.update(|w, cx| keys(w, cx, "ctrl-4"))??;
+                let mut data = sample_records()?;
+                data.profile.preferences.candidate_count = 9;
+                data.profile.preferences.candidate_font_size = 23;
+                view.update(cx, |app, cx| {
+                    let m = &mut app.manage;
+                    m.classifying = Some(Record::Memory(data.profile.words[0].phrase.clone()));
+                    m.lists = Lists::new(&data.profile);
+                    m.data = data;
+                    cx.notify();
+                })?;
+                cx.update(|w, cx| keys(w, cx, "escape"))??;
+                anyhow::ensure!(
+                    view.update(cx, |app, _| app.page == Page::Memory
+                        && app.manage.classifying.is_none())?,
+                    "Esc 未收起分类选项"
+                );
+                for (width, height) in [(1460., 850.), (986., 674.), (886., 586.), (692., 470.)] {
                     cx.update(|window, cx| {
                         window.resize(size(px(width), px(height)));
                         window.draw(cx).clear();
@@ -187,6 +309,7 @@ impl Desktop {
                             ("ctrl-6", Page::Statistics),
                             ("ctrl-7", Page::Settings),
                             ("ctrl-8", Page::Review),
+                            ("ctrl-9", Page::Sync),
                             ("escape", Page::Typing),
                         ] {
                             cx.update(|window, cx| -> anyhow::Result<()> {
@@ -204,10 +327,15 @@ impl Desktop {
                                     .unwrap()
                                     .verify(page, width, height)
                             })??;
-                            if page == Page::Review {
-                                for stage in 1..=4 {
+                            if page == Page::Review || page == Page::Sync {
+                                let stages = if page == Page::Review { 6 } else { 4 };
+                                for stage in 1..=stages {
                                     view.update(cx, |app, cx| {
-                                        app.review.smoke_stage(stage);
+                                        if page == Page::Sync {
+                                            app.sync.smoke_stage(stage % 4);
+                                        } else {
+                                            app.review.smoke_stage(stage);
+                                        }
                                         cx.notify();
                                     })?;
                                     cx.update(|w, cx| w.draw(cx).clear())?;

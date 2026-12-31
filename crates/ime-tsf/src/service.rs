@@ -105,7 +105,7 @@ impl Service_Impl {
             client,
             manager: manager.clone(),
             channel: RefCell::default(),
-            pending: Cell::new(false),
+            visible: Cell::new(None),
             retry_after: Cell::new(None),
             popup: Popup::default(),
             target: RefCell::default(),
@@ -136,14 +136,13 @@ impl Service_Impl {
         if runtime.writing.get() {
             return false;
         }
-        let pending = runtime.pending.get();
-        if pending && !runtime.focused(context) {
+        if runtime.visible.get().is_some() && !runtime.focused(context) {
             runtime.cancel();
         }
-        let pending = runtime.pending.get();
-        let Some(action) = keys::action(key.0, pending) else {
+        let visible = runtime.visible.get();
+        let Some(action) = keys::action(key.0, visible) else {
             // Selection and application shortcuts belong to the host.
-            if pending && !matches!(key.0, 0x10 | 0xa0 | 0xa1) {
+            if visible.is_some() && !matches!(key.0, 0x10 | 0xa0 | 0xa1) {
                 runtime.cancel();
             }
             return false;
@@ -248,7 +247,8 @@ pub(crate) struct Runtime {
     pub client: u32,
     manager: ITfThreadMgr,
     channel: RefCell<Option<Client>>,
-    pending: Cell<bool>,
+    // Some(0) still has an active spelling, but no selectable numeric keys.
+    visible: Cell<Option<usize>>,
     retry_after: Cell<Option<std::time::Instant>>,
     popup: Popup,
     target: RefCell<Option<Target>>,
@@ -343,7 +343,7 @@ impl Runtime {
 
     pub fn cancel(&self) {
         self.generation.set(self.generation.get().wrapping_add(1));
-        self.pending.set(false);
+        self.visible.set(None);
         self.channel.take();
         let old = self.target.take();
         self.popup.hide();
@@ -413,25 +413,12 @@ impl Runtime {
                 runtime.cancel();
             }
         });
-        let label = if state.singles {
-            format!("{} · 逐字", state.spelling)
-        } else {
-            state.spelling
-        };
-        self.popup.show(
-            caret,
-            &label,
-            &state.words,
-            state.page,
-            state.pages,
-            state.selected,
-            click,
-        )?;
+        self.popup.show(caret, &state, click)?;
         if self.generation.get() != generation {
             self.popup.hide();
             return Err(E_FAIL.into());
         }
-        self.pending.set(true);
+        self.visible.set(Some(state.words.len()));
         Ok(())
     }
 }

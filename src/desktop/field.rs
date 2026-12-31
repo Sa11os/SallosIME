@@ -16,7 +16,14 @@ pub(super) struct Field {
     mark: Option<Preedit>,
     layout: Option<(Pixels, ShapedLine)>,
     drag: bool,
-    secret: bool,
+    kind: FieldKind,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FieldKind {
+    Plain,
+    ApiKey,
+    Password,
 }
 
 // Only the unconfirmed composition is temporary. If it replaced a selection,
@@ -58,13 +65,19 @@ impl Field {
             mark: None,
             layout: None,
             drag: false,
-            secret: false,
+            kind: FieldKind::Plain,
         }
     }
     pub fn password(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
-            secret: true,
+            kind: FieldKind::ApiKey,
             ..Self::new("API Key，留空沿用已保存的密钥", window, cx)
+        }
+    }
+    pub fn account_password(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            kind: FieldKind::Password,
+            ..Self::new("12–256 字节，建议使用独立的长密码", window, cx)
         }
     }
     pub fn set(&mut self, value: String, cx: &mut Context<Self>) {
@@ -111,11 +124,15 @@ impl Field {
         self.insert(r, text);
     }
     fn insert(&mut self, r: Range<usize>, text: &str) -> Range<usize> {
-        let available = (if self.secret { 2048usize } else { 256usize })
-            .saturating_sub(self.text.chars().count() - self.text[r.clone()].chars().count());
+        let available = (if self.kind == FieldKind::Plain {
+            256usize
+        } else {
+            2048usize
+        })
+        .saturating_sub(self.text.chars().count() - self.text[r.clone()].chars().count());
         let insert: String = text
             .chars()
-            .filter(|c| !c.is_control() && (!self.secret || c.is_ascii_graphic()))
+            .filter(|c| !c.is_control() && (self.kind != FieldKind::ApiKey || c.is_ascii_graphic()))
             .take(available)
             .collect();
         self.text.replace_range(r.clone(), &insert);
@@ -124,10 +141,26 @@ impl Field {
         self.layout = None;
         r.start..self.caret
     }
+    // A masked line has one ASCII glyph per UTF-16 code unit. Keep hit testing,
+    // selections and marked text on valid UTF-8 boundaries for Unicode passwords.
+    fn display_range(&self, r: Range<usize>) -> Range<usize> {
+        if self.kind == FieldKind::Plain {
+            r
+        } else {
+            self.utf16(r)
+        }
+    }
     fn hit(&self, x: Pixels) -> usize {
         self.layout
             .as_ref()
-            .map(|(left, line)| line.closest_index_for_x(x - *left).min(self.text.len()))
+            .map(|(left, line)| {
+                let i = line.closest_index_for_x(x - *left);
+                if self.kind == FieldKind::Plain {
+                    self.text.floor_char_boundary(i.min(self.text.len()))
+                } else {
+                    bytes(&self.text, i)
+                }
+            })
             .unwrap_or(self.text.len())
     }
     pub(super) fn mouse_down(
@@ -167,7 +200,7 @@ impl Field {
                         self.replace(None, &raw);
                     }
                 }
-                "x" | "c" if !self.secret && !r.is_empty() => {
+                "x" | "c" if self.kind == FieldKind::Plain && !r.is_empty() => {
                     cx.write_to_clipboard(ClipboardItem::new_string(self.text[r].into()));
                     if key == "x" {
                         self.replace(None, "");
@@ -224,8 +257,8 @@ impl EntityInputHandler for Field {
     ) -> Option<String> {
         let r = self.range(r);
         *actual = Some(self.utf16(r.clone()));
-        Some(if self.secret {
-            "*".repeat(r.len())
+        Some(if self.kind != FieldKind::Plain {
+            "*".repeat(self.text[r].encode_utf16().count())
         } else {
             self.text[r].into()
         })
@@ -316,7 +349,7 @@ impl EntityInputHandler for Field {
         _: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
         let (left, line) = self.layout.as_ref()?;
-        let r = self.range(r);
+        let r = self.display_range(self.range(r));
         Some(Bounds::from_corners(
             point(*left + line.x_for_index(r.start), b.top()),
             point(*left + line.x_for_index(r.end), b.bottom()),
@@ -337,8 +370,8 @@ impl Render for Field {
         let handle = cx.entity();
         let active = self.focus.is_focused(window);
         let focus = self.focus.clone();
-        let text = if self.secret {
-            "*".repeat(self.text.len())
+        let text = if self.kind != FieldKind::Plain {
+            "*".repeat(self.text.encode_utf16().count())
         } else {
             self.text.clone()
         };
@@ -347,9 +380,16 @@ impl Render for Field {
         } else {
             text.clone()
         };
-        let range = self.selection();
-        let caret = self.caret;
-        let mark = self.mark.as_ref().map(|m| m.range.clone());
+        let range = self.display_range(self.selection());
+        let caret = if self.caret >= self.anchor {
+            range.end
+        } else {
+            range.start
+        };
+        let mark = self
+            .mark
+            .as_ref()
+            .map(|m| self.display_range(m.range.clone()));
         div()
             .size_full()
             .overflow_hidden()

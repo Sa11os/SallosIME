@@ -2,7 +2,7 @@
 //! normal commits. Its digest selects one immutable, encrypted pack collection.
 use crate::{
     catalog::{LIBRARY_LIMIT, Library, digest},
-    profile::{BACKUP_LIMIT, Data, Profile},
+    profile::{BACKUP_LIMIT, Data, Preferences, Profile},
 };
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
@@ -51,19 +51,36 @@ pub fn separate_portable_profile() -> bool {
     })
 }
 
-pub fn directory() -> Result<PathBuf> {
+pub fn preferences_directory() -> Result<PathBuf> {
     if let Some(path) = sallos_ime_ipc::isolated_dir() {
         return Ok(path);
     }
-    let mut dir = std::env::var_os("LOCALAPPDATA")
+    Ok(std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .context("请检查本机用户目录")?
-        .join("SallosIME");
+        .join("SallosIME"))
+}
+
+pub fn directory() -> Result<PathBuf> {
+    let mut dir = preferences_directory()?;
     if separate_portable_profile() {
         dir.push("Portable");
     }
     Ok(dir)
+}
+
+/// Desktop preferences live outside the profile manifest. Coordinate their
+/// writers across the desktop and tray without blocking the GPUI event loop.
+pub fn lock_preferences(root: &Path) -> Result<File> {
+    let file = File::options()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(root.join("preferences.lock"))?;
+    file.try_lock().context("正在更新本机偏好，请稍后重试")?;
+    Ok(file)
 }
 
 pub fn limited(path: &Path, limit: usize) -> Result<Vec<u8>> {
@@ -135,10 +152,16 @@ pub fn load_private(path: &Path) -> Result<Vec<u8>> {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Manifest {
+pub(crate) struct Manifest {
     schema: u32,
     profile: Profile,
     library: String,
+}
+
+impl Manifest {
+    pub(crate) fn preferences(&self) -> &Preferences {
+        &self.profile.preferences
+    }
 }
 
 pub struct Store {
@@ -172,8 +195,14 @@ impl Store {
     }
 
     pub fn load(&mut self) -> Result<Data> {
+        self.finish_load(self.read_manifest()?)
+    }
+
+    /// Read the personal file once. Only the validated display preferences
+    /// may be used before the background library and profile checks complete.
+    pub(crate) fn read_manifest(&self) -> Result<Option<Manifest>> {
         if !self.main_file().try_exists()? {
-            return Ok(Data::default());
+            return Ok(None);
         }
         let m: Manifest = serde_json::from_slice(&load_private(&self.main_file())?)?;
         ensure!(
@@ -182,6 +211,14 @@ impl Store {
                 && m.library.bytes().all(|c| c.is_ascii_hexdigit()),
             "配置格式无效"
         );
+        m.profile.preferences.validate()?;
+        Ok(Some(m))
+    }
+
+    pub(crate) fn finish_load(&mut self, manifest: Option<Manifest>) -> Result<Data> {
+        let Some(m) = manifest else {
+            return Ok(Data::default());
+        };
         let bytes = load_private(&self.packs(&m.library))?;
         ensure!(
             bytes.len() <= LIBRARY_LIMIT && digest(&bytes) == m.library,

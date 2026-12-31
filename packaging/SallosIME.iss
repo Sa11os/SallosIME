@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.5.0"
 #endif
 #ifndef AppSource
   #define AppSource "..\target\release\sallos-ime.exe"
@@ -75,8 +75,8 @@ zhcn.UpgradeTitle=更新或修复 Sallos的输入法
 en.UpgradeTitle=Update or repair SallosIME
 zhcn.UpdateBody=继续将更新现有安装，保留键盘选择、外观和更新设置。%n%n请切换到其他键盘并退出占用输入法的应用。如果仍有文件被占用，可选择重启后完成安装。
 en.UpdateBody=Setup will update the current installation and keep your keyboard, appearance and update settings. Switch keyboards and exit apps using SallosIME before updating. If files remain in use, you can finish the update on restart.
-zhcn.AdoptBody=检测到开发版或 ZIP 安装的输入法。继续将自动切换到安装版，保留键盘选择和个性化设置。%n%n请切换到其他键盘并退出占用输入法的应用。升级成功后会清理旧开发版文件。
-en.AdoptBody=Setup will migrate the development or ZIP input service and keep your keyboard and preferences. Switch keyboards and exit apps using SallosIME. Old development files are removed after migration.
+zhcn.AdoptBody=检测到开发版输入法。继续将自动切换到安装版，保留键盘选择和个性化设置。%n%n请切换到其他键盘并退出占用输入法的应用。升级成功后会清理旧开发版文件。
+en.AdoptBody=Setup will migrate the development input service and keep your keyboard and preferences. Switch keyboards and exit apps using SallosIME. Old development files are removed after migration.
 zhcn.UpdateButton=立即更新(&U)
 en.UpdateButton=&Update
 zhcn.UnexpectedOwner=此输入法标识已指向未知位置。为保护现有组件，已停止写入。%n%1

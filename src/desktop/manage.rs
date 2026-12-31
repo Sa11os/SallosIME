@@ -1,6 +1,11 @@
 //! Serial desktop worker: trial confirmations precede the next refresh/export.
 //! No JSON parsing, large index builds, disk or HTTP work in GPUI paint.
-use super::{Appearance, Desktop, Page, field::Field, local_dir, software};
+use super::{
+    Appearance, Desktop, Page,
+    field::Field,
+    local_dir, software,
+    word_filter::{Lists, SourceFilter, WordFilter},
+};
 use crate::{dictionaries, hosts::KeyboardStatus};
 use anyhow::{Context as _, Result, ensure};
 use futures_channel::oneshot;
@@ -15,6 +20,7 @@ use sallos_ime_server::{
     desktop,
     profile::{BACKUP_LIMIT, Backup, Change, Commit, Data, today},
     request,
+    review::{Record, Revision},
     storage::{self, atomic, limited},
 };
 use std::{
@@ -46,20 +52,14 @@ pub(super) enum Job {
     Refresh,
     OpenInstalled(Page),
     Change(Change),
+    Label(Revision),
     Catalog(String),
     Download(String, Listing),
     Import(FileKind, PathBuf),
     Save(FileKind, PathBuf),
     Restore(Backup),
     Previous,
-}
-
-// Build the sorted lists and normalized keys once per snapshot on the worker.
-// Render only filters these cheap strings and takes the requested page.
-#[derive(Default)]
-pub(super) struct Lists {
-    pub words: Vec<(usize, String)>,
-    pub frequent: Vec<(String, u32)>,
+    BeforeSync,
 }
 
 struct Prepared {
@@ -67,6 +67,7 @@ struct Prepared {
     index: Index,
     lists: Lists,
     settings: Option<(Appearance, bool)>,
+    synced_settings: Option<(Appearance, bool)>,
     keyboard_status: KeyboardStatus,
 }
 
@@ -167,38 +168,19 @@ fn preview(b: Backup) -> Outcome {
 impl Outcome {
     fn synced(snapshot: Snapshot, restored: Option<(Appearance, bool)>) -> Self {
         let index = snapshot.data.index();
-        let profile = &snapshot.data.profile;
-        let mut words: Vec<_> = profile
-            .words
-            .iter()
-            .enumerate()
-            .map(|(i, h)| {
-                let p = &h.phrase;
-                (
-                    i,
-                    format!(
-                        "{}\0{}\0{}",
-                        p.text,
-                        p.pinyin.replace(' ', ""),
-                        p.initials()
-                    ),
-                )
-            })
-            .collect();
-        words.sort_by_key(|(i, _)| {
-            let w = &profile.words[*i];
-            std::cmp::Reverse((w.pinned, w.assembled, w.uses, w.last))
-        });
-        let frequent = profile
-            .stats
-            .top(sallos_ime_server::profile::MAX_WORDS)
-            .into_iter()
-            .map(|(s, n)| (s.to_owned(), n))
-            .collect();
+        let lists = Lists::new(&snapshot.data.profile);
         Self::Synced(Box::new(Prepared {
+            synced_settings: (snapshot.sync_generation != 0).then(|| {
+                (
+                    local_dir()
+                        .map(|dir| Appearance::load(&dir))
+                        .unwrap_or_default(),
+                    software::load_preference(),
+                )
+            }),
             snapshot,
             index,
-            lists: Lists { words, frequent },
+            lists,
             settings: restored,
             keyboard_status: crate::hosts::keyboard_status(),
         }))
@@ -224,6 +206,8 @@ fn run(job: Job) -> Result<Outcome> {
             Outcome::Opened
         }
         Job::Change(c) => Outcome::synced(desktop(Request::Change(Box::new(c)))?, None),
+        // Keep manual labelling separate from the completion of an AI batch.
+        Job::Label(edit) => return run(Job::Change(Change::Classify(vec![edit]))),
         Job::Catalog(repo) => {
             let catalog = dictionaries::catalog(&repo)?;
             let keys = catalog
@@ -276,6 +260,10 @@ fn run(job: Job) -> Result<Outcome> {
             &storage::load_private(&storage::directory()?.join("before-restore.dat"))
                 .context("尚无可用的还原前副本")?,
         )?),
+        Job::BeforeSync => preview(Backup::parse(
+            &storage::load_private(&storage::directory()?.join("before-sync.dat"))
+                .context("尚无可用的同步前副本")?,
+        )?),
         Job::Restore(b) => return restore(b),
     })
 }
@@ -292,7 +280,10 @@ pub(super) struct Manage {
     pub tab: usize,
     pub page: usize,
     pub scroll: gpui::ScrollHandle,
-    pub only_names: bool,
+    pub memory_filter: WordFilter,
+    pub frequent_filter: WordFilter,
+    pub source_filter: SourceFilter,
+    pub classifying: Option<Record>,
     pub editing: Option<Phrase>,
     pub online: Option<Online>,
     pub lists: Lists,
@@ -304,6 +295,7 @@ pub(super) struct Manage {
     pub refreshing: bool,
     refresh_pending: bool,
     job_id: u64,
+    sync_generation: u64,
     trial_failed: Arc<AtomicBool>,
     pub connected: bool,
     pub keyboard_status: KeyboardStatus,
@@ -324,6 +316,7 @@ impl Manage {
         for entity in [&query, &search] {
             cx.observe(entity, |app, _, cx| {
                 app.manage.page = 0;
+                app.manage.classifying = None;
                 cx.notify();
             })
             .detach();
@@ -344,7 +337,10 @@ impl Manage {
             tab: 0,
             page: 0,
             scroll: gpui::ScrollHandle::new(),
-            only_names: false,
+            memory_filter: WordFilter::All,
+            frequent_filter: WordFilter::All,
+            source_filter: SourceFilter::All,
+            classifying: None,
             editing: None,
             online: None,
             lists: Lists::default(),
@@ -359,6 +355,7 @@ impl Manage {
             refreshing: false,
             refresh_pending: false,
             job_id: 0,
+            sync_generation: 0,
             trial_failed: Arc::default(),
             connected: smoke,
             keyboard_status: KeyboardStatus::Local(if smoke {
@@ -377,6 +374,7 @@ impl Desktop {
             return;
         }
         self.manage.pending = Some((message.into(), job));
+        self.manage.classifying = None;
         cx.notify()
     }
 
@@ -427,6 +425,7 @@ impl Desktop {
                     Err(err) => {
                         if fresh {
                             app.manage.connected = false;
+                            app.manage.classifying = None;
                             app.manage.warning = "未连接输入服务，仍可使用内置词库试打。".into();
                         }
                         app.manage.notice = err.to_string();
@@ -446,11 +445,18 @@ impl Desktop {
                             index,
                             lists,
                             settings,
+                            synced_settings,
                             keyboard_status,
                         } = *prepared;
                         let m = &mut app.manage;
+                        let pulled = m.sync_generation != snapshot.sync_generation;
+                        m.sync_generation = snapshot.sync_generation;
                         if fresh && !m.connected {
                             m.notice.clear();
+                            // A first trial keystroke can precede the startup
+                            // snapshot. Re-page it without losing its selection.
+                            app.session
+                                .set_page_size(snapshot.data.profile.preferences.candidate_count);
                         }
                         m.keyboard_status = keyboard_status;
                         let previous = &m.data.profile.preferences.repository;
@@ -468,7 +474,7 @@ impl Desktop {
                         let _ = m.tasks.try_send(Box::new(move || drop(previous)));
                         m.warning = snapshot.warning;
                         m.connected = true;
-                        app.review.synced(&m.data, reviewed, !fresh);
+                        app.review.synced(&m.data, reviewed, !fresh || pulled);
                         if added || settings.is_some() {
                             m.editing = None;
                             for e in [&m.word, &m.spelling] {
@@ -483,6 +489,13 @@ impl Desktop {
                             m.page = 0;
                             m.search.update(cx, |f, cx| f.set(String::new(), cx));
                         }
+                        if !fresh
+                            || pulled
+                            || !m.warning.is_empty()
+                            || m.data.profile.preferences.private
+                        {
+                            m.classifying = None;
+                        }
                         if !fresh {
                             app.session = Default::default();
                             m.notice = if installed {
@@ -495,6 +508,10 @@ impl Desktop {
                             app.appearance = mode;
                             app.imported_updates(automatic, cx);
                             app.manage.notice = "已还原全部配置".into();
+                        } else if pulled && let Some((mode, automatic)) = synced_settings {
+                            app.appearance = mode;
+                            app.imported_updates(automatic, cx);
+                            app.reload_synced_ai(cx);
                         }
                         if matches!(app.page, Page::Statistics | Page::Memory)
                             && app.manage.trial_failed.swap(false, Ordering::Relaxed)
@@ -750,8 +767,10 @@ pub(crate) fn check_backup() -> Result<()> {
     };
     ensure!(
         view.lists.words.len() == 1
-            && view.lists.words[0].1.contains(&updated.initials())
-            && view.lists.frequent == [(updated.text.clone(), 1)],
+            && view.lists.words[0].search.contains(&updated.initials())
+            && view.lists.frequent.len() == 1
+            && view.lists.frequent[0].text == updated.text
+            && view.lists.frequent[0].count == 1,
         "个人词或高频词搜索索引不一致"
     );
     ensure!(

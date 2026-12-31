@@ -42,25 +42,6 @@ function Set-VerifiedSignature([string]$Path, $Certificate) {
     }
 }
 
-function Test-PortableZip([string]$Path, [string[]]$Members) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $archive = [IO.Compression.ZipFile]::OpenRead($Path)
-    try {
-        if ($archive.Entries.Count -ne $Members.Count) { throw 'Unexpected ZIP contents.' }
-        foreach ($item in $Members) {
-            $entry = $archive.GetEntry([IO.Path]::GetFileName($item))
-            if (-not $entry) { throw "File missing from ZIP: $item" }
-            $stream = $entry.Open()
-            try {
-                $expected = (Get-FileHash -LiteralPath $item -Algorithm SHA256).Hash
-                if ((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $expected) {
-                    throw "ZIP verification failed: $item"
-                }
-            } finally { $stream.Dispose() }
-        }
-    } finally { $archive.Dispose() }
-}
-
 $root = Split-Path -Parent $PSScriptRoot
 $originalRepo = $env:SALLOS_IME_REPOSITORY
 $originalFxc = $env:GPUI_FXC_PATH
@@ -125,7 +106,6 @@ try {
     $releaseDir = Join-Path $root "dist\releases\v$version"
     $setupName = "SallosIME-Setup-$version-x64.exe"
     $setup = Join-Path $releaseDir $setupName
-    $zip = Join-Path $releaseDir "SallosIME-$version-win-x64.zip"
     [void][IO.Directory]::CreateDirectory($releaseDir)
     # Sign private copies only. Cargo artifacts and tracked scripts stay unchanged.
     $stage = Join-Path ([IO.Path]::GetTempPath()) ("SallosIME-" + [guid]::NewGuid().ToString('N'))
@@ -143,27 +123,33 @@ try {
             throw 'Inno Setup installer build failed.'
         }
         if ($thumbprint) { Set-VerifiedSignature -Path $setup -Certificate $certificate }
-        $members = $staged + @($notice, $usage)
-        Compress-Archive -LiteralPath $members -DestinationPath $zip -CompressionLevel Optimal -Force
-        Test-PortableZip -Path $zip -Members $members
     } finally {
         foreach ($file in $staged) { [IO.File]::Delete($file) }
         [IO.Directory]::Delete($stage)
     }
-    $sums = foreach ($file in @($setup, $zip)) {
-        "$((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash)  $([IO.Path]::GetFileName($file))"
-    }
-    $sums | Set-Content -LiteralPath (Join-Path $releaseDir 'SHA256SUMS.txt') -Encoding Ascii
+    $line = "$((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash)  $setupName"
+    $line | Set-Content -LiteralPath (Join-Path $releaseDir 'SHA256SUMS.txt') -Encoding Ascii
 
     $latest = Join-Path $root 'dist\latest'
     [void][IO.Directory]::CreateDirectory($latest)
     Copy-Item -LiteralPath $setup -Destination $latest -Force
-    $sums[0] | Set-Content -LiteralPath (Join-Path $latest 'SHA256SUMS.txt') -Encoding Ascii
+    $line | Set-Content -LiteralPath (Join-Path $latest 'SHA256SUMS.txt') -Encoding Ascii
     Get-ChildItem -LiteralPath $latest -File | Where-Object {
         $_.Name -match '^SallosIME-Setup-\d+\.\d+\.\d+-x64\.exe$' -and $_.Name -ne $setupName
     } | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
+    foreach ($directory in $releaseDir, $latest) {
+        $items = @(Get-ChildItem -LiteralPath $directory -Force)
+        if ($items.Count -ne 2 -or $items.Name -cnotcontains $setupName -or $items.Name -cnotcontains 'SHA256SUMS.txt') {
+            throw "Expected only the installer and SHA256SUMS.txt in $directory."
+        }
+        $hash = (Get-FileHash -LiteralPath (Join-Path $directory $setupName) -Algorithm SHA256).Hash
+        $sums = @(Get-Content -LiteralPath (Join-Path $directory 'SHA256SUMS.txt'))
+        if ($sums.Count -ne 1 -or $sums[0] -cne "$hash  $setupName" -or $line -cne $sums[0]) {
+            throw "Invalid installer checksum in $directory."
+        }
+    }
     Write-Host "SallosIME v$version ready in $releaseDir"
-    $sums
+    $line
 } finally {
     $env:SALLOS_IME_REPOSITORY = $originalRepo
     $env:GPUI_FXC_PATH = $originalFxc

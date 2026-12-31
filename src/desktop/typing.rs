@@ -3,7 +3,11 @@ use gpui::{Context, Div, FontWeight, Keystroke, StyledText, div, prelude::*, px,
 use sallos_ime_core::{personal::han, session::Action};
 
 impl Desktop {
-    fn apply(&mut self, action: Action) {
+    pub(super) fn apply(&mut self, action: Action) {
+        if !self.session.pending() {
+            self.session
+                .set_page_size(self.manage.data.profile.preferences.candidate_count);
+        }
         if let Some(text) = self.session.apply_with(action, &self.manage.index) {
             self.text.push_str(&text);
             let selection = self.session.take_selection();
@@ -43,8 +47,12 @@ impl Desktop {
             letter if letter.len() == 1 && letter.as_bytes()[0].is_ascii_alphabetic() => {
                 self.apply(Action::Type(letter.as_bytes()[0] as char))
             }
-            digit if !modifiers.shift && matches!(digit.as_bytes(), [b'1'..=b'5']) => {
-                self.apply(Action::Choose((digit.as_bytes()[0] - b'1') as usize))
+            digit if !modifiers.shift && matches!(digit.as_bytes(), [b'1'..=b'9']) => {
+                let index = (digit.as_bytes()[0] - b'1') as usize;
+                if index >= self.session.input.candidates().len() {
+                    return false;
+                }
+                self.apply(Action::Choose(index))
             }
             _ => return false,
         }
@@ -146,46 +154,7 @@ impl Desktop {
             .when(words.is_empty(), |el| {
                 el.child(p.detail("暂无匹配，按 Enter 输入原文"))
             })
-            .child(
-                row()
-                    .gap_1()
-                    .flex_wrap()
-                    .children(words.iter().enumerate().map(|(index, word)| {
-                        let selected = self.session.selected == index;
-                        row()
-                            .id(("word", index))
-                            .gap_1()
-                            .max_w_full()
-                            .min_w_0()
-                            .h(px(33.))
-                            .px_2()
-                            .rounded(px(7.))
-                            .cursor_pointer()
-                            .when(selected, |el| {
-                                el.bg(rgb(p.selected)).text_color(rgb(0xffffff))
-                            })
-                            .when(!selected, |el| el.hover(|el| el.bg(rgb(p.hover))))
-                            .active(|el| el.opacity(0.7))
-                            .child(
-                                div()
-                                    .font_family("Segoe UI")
-                                    .text_size(px(13.))
-                                    .text_color(rgb(if selected { 0xe6f1ff } else { p.secondary }))
-                                    .child((index + 1).to_string()),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(16.))
-                                    .min_w_0()
-                                    .truncate()
-                                    .child(word.clone()),
-                            )
-                            .on_click(cx.listener(move |app, _, _, cx| {
-                                app.apply(Action::Choose(index));
-                                cx.notify();
-                            }))
-                    })),
-            )
+            .child(self.candidate_strip(p, words, self.session.selected, Some(cx)))
     }
 
     pub(super) fn typing_panel(&self, p: Palette, compact: bool, cx: &Context<Self>) -> Div {
@@ -307,8 +276,22 @@ impl Desktop {
                 self.samples(p, cx)
             });
 
+        let capacity = if pending {
+            self.session.input.page_size()
+        } else {
+            self.manage.data.profile.preferences.candidate_count
+        };
+        let numbers = if capacity == 1 {
+            "1".into()
+        } else {
+            format!("1 – {capacity}")
+        };
         let shortcuts = [
-            [("空格", "确认"), ("1 – 5", "选词"), ("← →", "移动")],
+            [
+                ("空格", "确认"),
+                (numbers.as_str(), "选词"),
+                ("← →", "移动"),
+            ],
             [("−  =", "翻页"), ("Enter", "原文 / 换行"), ("Esc", "取消")],
         ];
         column()
@@ -340,7 +323,7 @@ impl Desktop {
                                         .border_color(rgb(p.line))
                                         .bg(rgb(p.surface))
                                         .text_size(px(12.))
-                                        .child(key),
+                                        .child(key.to_owned()),
                                 )
                                 .child(p.detail(label))
                         }))

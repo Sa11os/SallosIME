@@ -1,4 +1,5 @@
 mod appearance;
+mod candidates;
 mod field;
 mod manage;
 #[cfg(debug_assertions)]
@@ -8,8 +9,10 @@ mod panels;
 mod review;
 mod smoke;
 mod software;
+mod sync;
 mod theme;
 mod typing;
+mod word_filter;
 
 use components::{app_icon, column, icon, row, title};
 use gpui::{
@@ -27,9 +30,15 @@ enum Page {
     Dictionaries,
     Statistics,
     Review,
+    Sync,
     Settings,
     Appearance,
     Updates,
+}
+
+fn fullscreen_shortcut(key: &gpui::Keystroke, fullscreen: bool, editing: bool) -> bool {
+    !key.modifiers.modified()
+        && (key.key == "f11" || (key.key == "escape" && fullscreen && !editing))
 }
 
 pub(crate) struct Desktop {
@@ -37,6 +46,7 @@ pub(crate) struct Desktop {
     session: Session,
     manage: manage::Manage,
     review: review::Review,
+    sync: sync::Account,
     text: String,
     scroll: ScrollHandle,
     page: Page,
@@ -54,12 +64,7 @@ impl Desktop {
             if !window.is_window_active() && app.session.pending() {
                 app.session = Session::default();
                 cx.notify();
-            } else if window.is_window_active()
-                && matches!(
-                    app.page,
-                    Page::Statistics | Page::Memory | Page::Typing | Page::Review
-                )
-            {
+            } else if window.is_window_active() {
                 app.refresh(cx);
             }
         })
@@ -82,6 +87,7 @@ impl Desktop {
             session: Session::default(),
             manage: manage::Manage::new(window, cx, smoke_mode),
             review: review::Review::new(window, cx),
+            sync: sync::Account::new(window, cx),
             text: String::new(),
             scroll: ScrollHandle::new(),
             page: Page::Typing,
@@ -96,25 +102,22 @@ impl Desktop {
         if self.page == Page::Typing && page != Page::Typing {
             self.session = Session::default();
         }
+        if self.page == Page::Sync && page != Page::Sync {
+            self.sync.close(cx);
+        }
         self.manage.page = 0;
         self.manage.scroll.set_offset(gpui::Point::default());
         self.manage.pending = None;
+        self.manage.classifying = None;
         self.manage.notice.clear();
         self.page = page;
         if page == Page::Review {
             self.open_review(cx);
         }
-        if matches!(
-            page,
-            Page::Memory
-                | Page::Dictionaries
-                | Page::Statistics
-                | Page::Settings
-                | Page::Typing
-                | Page::Review
-        ) {
-            self.refresh(cx);
+        if page == Page::Sync {
+            self.open_sync(cx);
         }
+        self.refresh(cx);
         cx.notify();
     }
 
@@ -122,6 +125,9 @@ impl Desktop {
         let key = &event.keystroke;
         let modifiers = key.modifiers;
         if modifiers.alt || modifiers.platform || modifiers.function {
+            return;
+        }
+        if event.is_held && matches!(key.key.as_str(), "f11" | "escape") {
             return;
         }
         if modifiers.control {
@@ -134,9 +140,21 @@ impl Desktop {
                 "6" => self.navigate(Page::Statistics, cx),
                 "7" => self.navigate(Page::Settings, cx),
                 "8" => self.navigate(Page::Review, cx),
+                "9" => self.navigate(Page::Sync, cx),
                 _ => return,
             }
             w.focus(&self.focus);
+        } else if key.key == "escape"
+            && (self.manage.classifying.take().is_some()
+                || (self.page == Page::Sync && self.sync.cancel_confirmation()))
+        {
+            // Dismiss transient controls before leaving fullscreen or navigating.
+        } else if fullscreen_shortcut(
+            key,
+            w.is_fullscreen(),
+            self.session.pending() || self.manage.pending.is_some() || !self.focus.is_focused(w),
+        ) {
+            w.toggle_fullscreen();
         } else if self.page != Page::Typing {
             match key.key.as_str() {
                 "escape" => {
@@ -154,6 +172,7 @@ impl Desktop {
                                 | Page::Statistics
                                 | Page::Settings
                                 | Page::Review
+                                | Page::Sync
                         ) =>
                 {
                     let scroll = &self.manage.scroll;
@@ -174,6 +193,9 @@ impl Desktop {
                 }
                 "tab" if matches!(self.page, Page::Memory | Page::Dictionaries | Page::Review) => {
                     self.tab_field(w, cx)
+                }
+                "tab" | "enter" if self.page == Page::Sync && !event.is_held => {
+                    self.sync_key(key.key == "enter", modifiers.shift, w, cx);
                 }
                 "enter"
                     if self.page == Page::Memory
@@ -211,16 +233,17 @@ impl Desktop {
         cx.notify();
     }
 
-    fn sidebar(&self, p: Palette, compact: bool, cx: &Context<Self>) -> Div {
+    fn sidebar(&self, p: Palette, compact: bool, fullscreen: bool, cx: &Context<Self>) -> Div {
         let entries = [
             (Page::Typing, "拼音试打", "\u{e765}", 0x147af3),
             (Page::Memory, "姓名与记忆", "\u{e77b}", 0x5969dc),
             (Page::Dictionaries, "词库管理", "\u{e8f1}", 0x168a79),
             (Page::Statistics, "输入统计", "\u{e9d9}", 0xc77721),
             (Page::Review, "AI 整理", "\u{e945}", 0x7062cd),
+            (Page::Sync, "账户同步", "\u{e895}", 0x00869e),
             (Page::Settings, "输入设置", "\u{e713}", 0x62758e),
             (Page::Appearance, "外观", "\u{e790}", 0x8458e4),
-            (Page::Updates, "软件更新", "\u{e895}", 0x697788),
+            (Page::Updates, "软件更新", "\u{e896}", 0x697788),
         ];
         column()
             .w(px(if compact { 170. } else { 198. }))
@@ -230,14 +253,14 @@ impl Desktop {
             .border_r_1()
             .border_color(rgb(p.line))
             .px_3()
-            .pt_6()
-            .pb_4()
-            .gap_1()
+            .pt(px(if compact { 14. } else { 20. }))
+            .pb(px(if compact { 12. } else { 16. }))
+            .gap(px(if compact { 2. } else { 3. }))
             .child(
                 row()
                     .gap_2()
                     .px_1()
-                    .mb(px(if compact { 10. } else { 20. }))
+                    .mb(px(if compact { 8. } else { 14. }))
                     .child(app_icon(if compact { 31. } else { 38. }))
                     .child(
                         column()
@@ -259,7 +282,7 @@ impl Desktop {
                     let current = self.page == page;
                     row()
                         .id(("nav", index))
-                        .h(px(if compact { 34. } else { 40. }))
+                        .h(px(if compact { 32. } else { 40. }))
                         .px_2()
                         .rounded(px(9.))
                         .cursor_pointer()
@@ -300,6 +323,32 @@ impl Desktop {
             ))
             .child(div().flex_1())
             .child(
+                row()
+                    .id("toggle-fullscreen")
+                    .h(px(if compact { 28. } else { 34. }))
+                    .px_2()
+                    .rounded(px(8.))
+                    .cursor_pointer()
+                    .text_size(px(13.))
+                    .hover(|el| el.bg(rgb(p.hover)))
+                    .active(|el| el.opacity(0.72))
+                    .child(icon(if fullscreen { "\u{e73f}" } else { "\u{e740}" }, 15.))
+                    .child(if fullscreen { "退出全屏" } else { "全屏" })
+                    .child(
+                        div()
+                            .ml_auto()
+                            .rounded(px(4.))
+                            .border_1()
+                            .border_color(rgb(p.line))
+                            .px_1()
+                            .text_size(px(11.))
+                            .text_color(rgb(p.secondary))
+                            .child("F11"),
+                    )
+                    .on_mouse_down(gpui::MouseButton::Left, |_, w, _| w.prevent_default())
+                    .on_click(|_, w, _| w.toggle_fullscreen()),
+            )
+            .child(
                 column()
                     .px_2()
                     .gap_1()
@@ -334,12 +383,19 @@ impl Render for Desktop {
         let p = self.appearance.palette(window.appearance());
         let size = window.viewport_size();
         let compact = size.width < px(800.) || size.height < px(570.);
+        let max_width = match self.page {
+            Page::Typing | Page::Memory | Page::Dictionaries | Page::Statistics | Page::Review => {
+                1280.
+            }
+            _ => 900.,
+        };
         let body = match self.page {
             Page::Typing => self.typing_panel(p, compact, cx),
             Page::Memory => self.memory_panel(p, cx),
             Page::Settings => self.settings_panel(p, cx),
             Page::Statistics => self.statistics_panel(p, cx),
             Page::Review => self.review_panel(p, cx),
+            Page::Sync => self.sync_panel(p, cx),
             Page::Dictionaries => self.dictionaries_panel(p, cx),
             Page::Appearance => self.appearance_panel(p, compact, window.appearance(), cx),
             Page::Updates => self.update_panel(p, cx),
@@ -359,7 +415,7 @@ impl Render for Desktop {
             .text_size(px(14.))
             .text_color(rgb(p.ink))
             .bg(rgb(p.canvas))
-            .child(self.sidebar(p, compact, cx))
+            .child(self.sidebar(p, compact, window.is_fullscreen(), cx))
             .child(
                 column()
                     .flex_1()
@@ -367,7 +423,26 @@ impl Render for Desktop {
                     .h_full()
                     .items_center()
                     .p(px(if compact { 20. } else { 30. }))
-                    .child(body.w_full().max_w(px(900.))),
+                    .child(body.w_full().max_w(px(max_width))),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fullscreen_shortcuts_respect_editing_and_modifiers() {
+        let toggle = |key: &str, fullscreen, editing| {
+            fullscreen_shortcut(&gpui::Keystroke::parse(key).unwrap(), fullscreen, editing)
+        };
+        assert!(toggle("f11", false, true));
+        assert!(toggle("f11", true, true));
+        assert!(!toggle("shift-f11", false, false));
+        assert!(!toggle("ctrl-f11", true, false));
+        assert!(toggle("escape", true, false));
+        assert!(!toggle("escape", true, true));
+        assert!(!toggle("escape", false, false));
     }
 }

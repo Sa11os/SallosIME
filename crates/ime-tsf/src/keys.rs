@@ -8,12 +8,12 @@ struct Modifiers {
     caps: bool,
 }
 
-pub(crate) fn action(key: usize, pending: bool) -> Option<Action> {
+pub(crate) fn action(key: usize, visible: Option<usize>) -> Option<Action> {
     let key = VIRTUAL_KEY(u16::try_from(key).ok()?);
     let down = |key: VIRTUAL_KEY| unsafe { GetKeyState(key.0 as i32) < 0 };
     map(
         key,
-        pending,
+        visible,
         Modifiers {
             shortcut: [VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN]
                 .into_iter()
@@ -24,7 +24,7 @@ pub(crate) fn action(key: usize, pending: bool) -> Option<Action> {
     )
 }
 
-fn map(key: VIRTUAL_KEY, pending: bool, mods: Modifiers) -> Option<Action> {
+fn map(key: VIRTUAL_KEY, visible: Option<usize>, mods: Modifiers) -> Option<Action> {
     use Action::*;
     if mods.shortcut || mods.caps {
         return None;
@@ -44,9 +44,10 @@ fn map(key: VIRTUAL_KEY, pending: bool, mods: Modifiers) -> Option<Action> {
             _ => return None,
         }));
     }
-    if pending {
-        if (VK_1.0..=VK_5.0).contains(&key.0) {
-            return Some(Choose((key.0 - VK_1.0) as usize));
+    if let Some(count) = visible {
+        if (VK_1.0..=VK_9.0).contains(&key.0) {
+            let index = usize::from(key.0 - VK_1.0);
+            return (index < count).then_some(Choose(index));
         }
         match key {
             VK_OEM_7 => return Some(Type('\'')),
@@ -92,39 +93,73 @@ mod tests {
                 ..Default::default()
             },
         ] {
-            assert_eq!(map(VK_A, true, mods), None);
+            assert_eq!(map(VK_A, Some(9), mods), None);
         }
         for vk in [
             VK_BACK, VK_DELETE, VK_RETURN, VK_SPACE, VK_1, VK_NEXT, VK_LEFT, VK_ESCAPE, VK_TAB,
         ] {
-            assert_eq!(map(vk, false, Modifiers::default()), None);
+            assert_eq!(map(vk, None, Modifiers::default()), None);
         }
     }
     #[test]
     fn active_composition_handles_numbers_and_navigation() {
+        let active = Some(5);
         for vk in [VK_BACK, VK_DELETE] {
-            assert_eq!(map(vk, true, Modifiers::default()), Some(Action::Erase));
+            assert_eq!(map(vk, active, Modifiers::default()), Some(Action::Erase));
         }
         assert_eq!(
-            map(VK_RETURN, true, Modifiers::default()),
+            map(VK_RETURN, active, Modifiers::default()),
             Some(Action::Raw)
         );
         assert_eq!(
-            map(VK_N, false, Modifiers::default()),
+            map(VK_N, None, Modifiers::default()),
             Some(Action::Type('n'))
         );
         assert_eq!(
-            map(VK_3, true, Modifiers::default()),
+            map(VK_3, active, Modifiers::default()),
             Some(Action::Choose(2))
         );
         assert_eq!(
-            map(VK_TAB, true, Modifiers::default()),
+            map(VK_TAB, active, Modifiers::default()),
             Some(Action::Singles)
         );
-        assert_eq!(map(VK_NEXT, true, Modifiers::default()), Some(Action::Next));
         assert_eq!(
-            map(VK_OEM_PERIOD, false, Modifiers::default()),
+            map(VK_NEXT, active, Modifiers::default()),
+            Some(Action::Next)
+        );
+        assert_eq!(
+            map(VK_OEM_PERIOD, None, Modifiers::default()),
             Some(Action::Punctuation('。'))
+        );
+    }
+
+    #[test]
+    fn only_visible_candidates_receive_digit_keys() {
+        for count in 0..=sallos_ime_ipc::MAX_PAGE_SIZE {
+            for digit in VK_1.0..=VK_9.0 {
+                let choice = usize::from(digit - VK_1.0);
+                assert_eq!(
+                    map(VIRTUAL_KEY(digit), Some(count), Modifiers::default()),
+                    (choice < count).then_some(Action::Choose(choice))
+                );
+            }
+        }
+        assert_eq!(map(VK_9, None, Modifiers::default()), None);
+        assert_eq!(map(VK_0, Some(9), Modifiers::default()), None);
+        assert_eq!(
+            map(VK_RETURN, Some(0), Modifiers::default()),
+            Some(Action::Raw)
+        );
+        assert_eq!(
+            map(
+                VK_9,
+                Some(9),
+                Modifiers {
+                    shift: true,
+                    ..Default::default()
+                }
+            ),
+            Some(Action::Punctuation('（'))
         );
     }
 }

@@ -4,6 +4,7 @@ use super::{
     icon,
     manage::{FileKind, Job},
     row, title,
+    word_filter::{SourceFilter, WordFilter, WordInfo, word_query},
 };
 use crate::hosts::KeyboardStatus;
 use gpui::{
@@ -12,6 +13,7 @@ use gpui::{
 use sallos_ime_server::{
     catalog::Meta,
     profile::{Change, Preferences, today},
+    review::{Kind, Record, Revision},
 };
 
 const PER_PAGE: usize = 20;
@@ -49,7 +51,7 @@ fn setting(p: Palette, label: &'static str, description: &'static str) -> Div {
         .child(p.detail(description))
 }
 
-fn switch(p: Palette, id: &'static str, on: bool) -> Stateful<Div> {
+pub(super) fn switch(p: Palette, id: &'static str, on: bool) -> Stateful<Div> {
     row()
         .id(id)
         .w(px(43.))
@@ -244,6 +246,7 @@ impl Desktop {
                                 .when(current == 0, |b| b.opacity(0.4))
                                 .on_click(cx.listener(move |app, _, _, cx| {
                                     app.manage.page = current.saturating_sub(1);
+                                    app.manage.classifying = None;
                                     app.manage.scroll.set_offset(gpui::Point::default());
                                     cx.notify();
                                 })),
@@ -254,6 +257,7 @@ impl Desktop {
                                 .when(current + 1 >= n, |b| b.opacity(0.4))
                                 .on_click(cx.listener(move |app, _, _, cx| {
                                     app.manage.page = (current + 1).min(n - 1);
+                                    app.manage.classifying = None;
                                     app.manage.scroll.set_offset(gpui::Point::default());
                                     cx.notify();
                                 })),
@@ -262,107 +266,215 @@ impl Desktop {
             })
     }
 
+    pub(super) fn word_filters(
+        &self,
+        p: Palette,
+        selected: WordFilter,
+        cx: &Context<Self>,
+        pick: fn(&mut Desktop, WordFilter),
+    ) -> Div {
+        row()
+            .flex_wrap()
+            .gap_1()
+            .children(
+                WordFilter::OPTIONS
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (filter, label))| {
+                        p.button(("word-filter", i), label)
+                            .px_2()
+                            .when(filter == selected, |b| {
+                                b.bg(rgb(p.tint))
+                                    .text_color(rgb(p.accent))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                            })
+                            .on_click(cx.listener(move |app, _, _, cx| {
+                                if filter != selected {
+                                    app.manage.classifying = None;
+                                    pick(app, filter);
+                                    cx.notify();
+                                }
+                            }))
+                    }),
+            )
+    }
+
+    fn word_label(
+        &self,
+        p: Palette,
+        i: usize,
+        record: &Record,
+        info: WordInfo,
+        cx: &Context<Self>,
+    ) -> Div {
+        let m = &self.manage;
+        if info.single
+            || m.data.profile.preferences.private
+            || !m.connected
+            || !m.warning.is_empty()
+        {
+            return p.detail(info.caption());
+        }
+        let record = record.clone();
+        let expanded = m.classifying.as_ref() == Some(&record);
+        row().child(
+            p.button(("word-label", i), info.caption())
+                .h(px(25.))
+                .gap_1()
+                .px_2()
+                .text_color(rgb(p.accent))
+                .child(icon(if expanded { "\u{e70e}" } else { "\u{e70d}" }, 10.))
+                .on_click(cx.listener(move |app, _, w, cx| {
+                    if !app.manage.busy && app.manage.pending.is_none() {
+                        w.focus(&app.focus);
+                        app.manage.classifying = (!expanded).then(|| record.clone());
+                        cx.notify();
+                    }
+                })),
+        )
+    }
+
+    fn label_choices(
+        &self,
+        p: Palette,
+        record: Record,
+        info: WordInfo,
+        cx: &Context<Self>,
+    ) -> Option<Div> {
+        let m = &self.manage;
+        if m.classifying.as_ref() != Some(&record) || m.data.profile.preferences.private {
+            return None;
+        }
+        Some(
+            row()
+                .flex_wrap()
+                .py_2()
+                .child(p.detail("标记为"))
+                .children(Kind::ALL.into_iter().enumerate().map(|(i, kind)| {
+                    let record = record.clone();
+                    let label = if kind == Kind::Name {
+                        "人名"
+                    } else {
+                        kind.label()
+                    };
+                    p.button(("set-kind", i), label)
+                        .px_2()
+                        .when(info.label == Some(kind), |b| {
+                            b.bg(rgb(p.tint)).text_color(rgb(p.accent))
+                        })
+                        .on_click(cx.listener(move |app, _, _, cx| {
+                            if info.label == Some(kind) {
+                                app.manage.classifying = None;
+                                cx.notify();
+                            } else {
+                                app.job(
+                                    Job::Label(Revision {
+                                        record: record.clone(),
+                                        before: info.label,
+                                        after: kind,
+                                    }),
+                                    cx,
+                                );
+                            }
+                        }))
+                }))
+                .child(p.button("cancel-kind", "取消").px_2().on_click(cx.listener(
+                    |app, _, _, cx| {
+                        app.manage.classifying = None;
+                        cx.notify();
+                    },
+                ))),
+        )
+    }
+
     pub(super) fn memory_panel(&self, p: Palette, cx: &Context<Self>) -> Div {
         let m = &self.manage;
-        let query = m
-            .query
-            .read(cx)
-            .text
-            .trim()
-            .to_lowercase()
-            .replace([' ', '\''], "")
-            .replace('ü', "v");
-        let words: Vec<_> = m
+        let query = word_query(&m.query.read(cx).text);
+        let words = m
             .lists
-            .words
-            .iter()
-            .filter_map(|(i, key)| {
-                let h = m.data.profile.words.get(*i)?;
-                ((!m.only_names
-                    || h.pinned
-                    || h.assembled
-                    || m.data
-                        .profile
-                        .labels
-                        .get(&sallos_ime_server::review::memory_key(&h.phrase))
-                        == Some(&sallos_ime_server::review::Kind::Name))
-                    && (query.is_empty() || key.contains(&query)))
-                .then_some(h)
-            })
-            .collect();
-        let count = words.len();
+            .memory(&m.data.profile, &query, m.memory_filter, m.source_filter);
+        let count = words.clone().count();
         let start = m.page.min(count.saturating_sub(1) / PER_PAGE) * PER_PAGE;
         let list = p
             .group()
             .children(
                 words
-                    .into_iter()
                     .skip(start)
                     .take(PER_PAGE)
                     .enumerate()
-                    .map(|(i, h)| {
+                    .map(|(i, (h, info))| {
                         let word = h.phrase.clone();
+                        let record = Record::Memory(word.clone());
                         let del = word.clone();
                         let edit = word.clone();
                         let pinned = h.pinned;
-                        let source = if pinned {
-                            "置顶"
-                        } else if h.assembled {
-                            "组词"
-                        } else {
-                            "学习"
+                        let usage = match (pinned, h.assembled, h.uses) {
+                            (true, _, 0) => "置顶".into(),
+                            (true, _, n) => format!("置顶 · 学习 {n} 次"),
+                            (_, true, n) => format!("组词 · 学习 {n} 次"),
+                            (_, _, n) => format!("学习 {n} 次"),
                         };
-                        row()
+                        column()
                             .px_3()
                             .py_2()
                             .border_b_1()
                             .border_color(rgb(p.line))
                             .child(
-                                column()
-                                    .flex_1()
+                                row()
                                     .child(
-                                        row()
+                                        column()
+                                            .flex_1()
                                             .child(
-                                                div()
-                                                    .font_weight(FontWeight::SEMIBOLD)
-                                                    .child(word.text.clone()),
+                                                row()
+                                                    .child(
+                                                        div()
+                                                            .min_w_0()
+                                                            .truncate()
+                                                            .font_weight(FontWeight::SEMIBOLD)
+                                                            .child(word.text.clone()),
+                                                    )
+                                                    .child(p.detail(usage).flex_shrink_0()),
                                             )
-                                            .child(p.detail(source).text_color(rgb(p.accent)))
-                                            .when_some(
-                                                m.data.profile.labels.get(
-                                                    &sallos_ime_server::review::memory_key(&word),
-                                                ),
-                                                |r, k| r.child(p.detail(k.label())),
+                                            .child(
+                                                p.detail(format!(
+                                                    "{}  ·  {}",
+                                                    word.pinyin,
+                                                    word.initials()
+                                                ))
+                                                .truncate(),
                                             ),
                                     )
-                                    .child(p.detail(format!(
-                                        "{}  ·  {}",
-                                        word.pinyin,
-                                        word.initials()
+                                    .child(self.word_label(p, i, &record, info, cx))
+                                    .child(p.button(("edit", i), "编辑").on_click(cx.listener(
+                                        move |app, _, w, cx| {
+                                            app.edit_word(Some(edit.clone()), w, cx)
+                                        },
+                                    )))
+                                    .child(
+                                        p.button(
+                                            ("pin", i),
+                                            if pinned { "取消置顶" } else { "置顶" },
+                                        )
+                                        .on_click(
+                                            cx.listener(move |app, _, _, cx| {
+                                                app.job(
+                                                    Job::Change(Change::Pin(word.clone(), !pinned)),
+                                                    cx,
+                                                );
+                                            }),
+                                        ),
+                                    )
+                                    .child(p.button(("forget", i), "忘记").on_click(cx.listener(
+                                        move |app, _, _, cx| {
+                                            app.confirm(
+                                                "移除此词的记忆与高频记录？",
+                                                Job::Change(Change::Forget(del.clone())),
+                                                cx,
+                                            )
+                                        },
                                     ))),
                             )
-                            .child(p.detail(format!("学习 {} 次", h.uses)))
-                            .child(p.button(("edit", i), "编辑").on_click(cx.listener(
-                                move |app, _, w, cx| app.edit_word(Some(edit.clone()), w, cx),
-                            )))
-                            .child(
-                                p.button(("pin", i), if pinned { "取消置顶" } else { "置顶" })
-                                    .on_click(cx.listener(move |app, _, _, cx| {
-                                        app.job(
-                                            Job::Change(Change::Pin(word.clone(), !pinned)),
-                                            cx,
-                                        );
-                                    })),
-                            )
-                            .child(p.button(("forget", i), "忘记").on_click(cx.listener(
-                                move |app, _, _, cx| {
-                                    app.confirm(
-                                        "移除此词的记忆与高频记录？",
-                                        Job::Change(Change::Forget(del.clone())),
-                                        cx,
-                                    )
-                                },
-                            )))
+                            .children(self.label_choices(p, record, info, cx))
                     }),
             )
             .when(count == 0, |g| {
@@ -370,14 +482,27 @@ impl Desktop {
                     column()
                         .p_5()
                         .gap_2()
-                        .child(section(if query.is_empty() {
+                        .child(section(if m.lists.words.is_empty() {
                             "尚无个人词条"
                         } else {
-                            "没有匹配的词语"
+                            "没有符合条件的词条"
                         }))
-                        .child(p.detail(
-                            "一次输入完整拼音，按 Tab 逐字选择。完成后下次可用首字母找回。",
-                        )),
+                        .child(p.detail(if m.lists.words.is_empty() {
+                            "一次输入完整拼音，按 Tab 逐字选择。完成后下次可用首字母找回。"
+                        } else {
+                            "试试其他关键词或筛选条件。点击多字词旁的类别可以手动标记人名。"
+                        }))
+                        .when(!m.lists.words.is_empty(), |g| {
+                            g.child(row().child(p.button("reset-memory", "清除筛选").on_click(
+                                cx.listener(|app, _, _, cx| {
+                                    let m = &mut app.manage;
+                                    m.memory_filter = WordFilter::All;
+                                    m.source_filter = SourceFilter::All;
+                                    m.query.update(cx, |f, cx| f.set(String::new(), cx));
+                                    cx.notify();
+                                }),
+                            )))
+                        }),
                 )
             });
         let body = column()
@@ -421,22 +546,31 @@ impl Desktop {
                     )),
             )
             .child(
-                row().child(field(&m.query, p)).child(
-                    p.button(
-                        "names",
-                        if m.only_names {
-                            "显示全部"
-                        } else {
-                            "姓名、组词与置顶"
-                        },
-                    )
-                    .on_click(cx.listener(|app, _, _, cx| {
-                        app.manage.only_names = !app.manage.only_names;
-                        app.manage.page = 0;
-                        cx.notify();
-                    })),
+                row().child(field(&m.query, p)).children(
+                    [
+                        (SourceFilter::Assembled, "逐字组词"),
+                        (SourceFilter::Pinned, "置顶"),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (source, label))| {
+                        let active = source == m.source_filter;
+                        p.button(("memory-source", i), label)
+                            .when(active, |b| b.bg(rgb(p.tint)).text_color(rgb(p.accent)))
+                            .on_click(cx.listener(move |app, _, _, cx| {
+                                app.manage.source_filter =
+                                    if active { SourceFilter::All } else { source };
+                                app.manage.page = 0;
+                                app.manage.classifying = None;
+                                cx.notify();
+                            }))
+                    }),
                 ),
             )
+            .child(self.word_filters(p, m.memory_filter, cx, |app, filter| {
+                app.manage.memory_filter = filter;
+                app.manage.page = 0;
+            }))
             .child(self.pages(p, count, cx))
             .child(list);
         self.panel(p, "姓名与记忆", body, cx)
@@ -706,8 +840,9 @@ impl Desktop {
         let profile = &self.manage.data.profile;
         let stats = &profile.stats;
         let total = &stats.all;
-        let words = &self.manage.lists.frequent;
-        let peak = words.first().map_or(1, |(_, n)| *n).max(1) as f32;
+        let filter = self.manage.frequent_filter;
+        let mut words = self.manage.lists.top(filter).peekable();
+        let peak = words.peek().map_or(1, |row| row.count).max(1) as f32;
         let day = today();
         let mut body = column().gap_3();
         if !profile.preferences.statistics || profile.preferences.private {
@@ -815,32 +950,48 @@ impl Desktop {
             p.group()
                 .p_4()
                 .gap_3()
-                .child(section("高频词"))
-                .when(words.is_empty(), |g| {
-                    g.child(p.detail("确认候选后，这里会显示常用词和选用次数。"))
-                })
-                .children(words.iter().take(30).enumerate().map(|(i, (s, n))| {
+                .child(
                     row()
-                        .child(p.detail(format!("{:02}", i + 1)).w(px(22.)))
-                        .child(div().w(px(142.)).truncate().child(s.to_owned()))
-                        .when_some(self.manage.data.profile.labels.get(s), |r, k| {
-                            r.child(p.detail(k.label()))
-                        })
+                        .justify_between()
+                        .child(section("高频词"))
+                        .child(p.detail("按确认次数显示前 30 条")),
+                )
+                .child(self.word_filters(p, filter, cx, |app, filter| {
+                    app.manage.frequent_filter = filter;
+                }))
+                .when(words.peek().is_none(), |g| {
+                    g.child(p.detail(if self.manage.lists.frequent.is_empty() {
+                        "确认候选后，这里会显示常用词和选用次数。"
+                    } else {
+                        "当前分类没有记录，选择「全部」查看其他高频词。"
+                    }))
+                })
+                .children(words.enumerate().map(|(i, entry)| {
+                    let n = entry.count;
+                    let record = Record::Frequent(entry.text.clone());
+                    column()
                         .child(
-                            div()
-                                .flex_1()
-                                .rounded_full()
-                                .bg(rgb(p.inset))
-                                .h(px(7.))
+                            row()
+                                .child(p.detail(format!("{:02}", i + 1)).w(px(22.)))
+                                .child(div().w(px(142.)).truncate().child(entry.text.clone()))
+                                .child(self.word_label(p, i, &record, entry.info, cx).w(px(86.)))
                                 .child(
                                     div()
-                                        .h_full()
+                                        .flex_1()
                                         .rounded_full()
-                                        .bg(rgb(p.selected))
-                                        .w(relative(*n as f32 / peak)),
-                                ),
+                                        .bg(rgb(p.inset))
+                                        .h(px(7.))
+                                        .child(
+                                            div()
+                                                .h_full()
+                                                .rounded_full()
+                                                .bg(rgb(p.selected))
+                                                .w(relative(n as f32 / peak)),
+                                        ),
+                                )
+                                .child(p.detail(format!("{n} 次")).w(px(66.)).text_right()),
                         )
-                        .child(p.detail(format!("{n} 次")).w(px(66.)).text_right())
+                        .children(self.label_choices(p, record, entry.info, cx))
                 })),
         );
         self.panel(p, "输入统计", body, cx)
@@ -978,6 +1129,10 @@ impl Desktop {
                     .child(
                         p.button("recover", "还原前副本")
                             .on_click(cx.listener(|app, _, _, cx| app.job(Job::Previous, cx))),
+                    )
+                    .child(
+                        p.button("recover-sync", "同步前副本")
+                            .on_click(cx.listener(|app, _, _, cx| app.job(Job::BeforeSync, cx))),
                     ),
             )
             .child(
@@ -1030,6 +1185,7 @@ impl Desktop {
                         .child(icon("\u{e765}", 16.))
                         .child(p.detail(self.manage.keyboard_status.label()).flex_1()),
                 )
+                .child(self.candidate_settings(p, cx))
                 .child(controls)
                 .child(backup)
                 .child(reset),
