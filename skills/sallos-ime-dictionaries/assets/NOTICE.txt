@@ -4,8 +4,25 @@ SallosIME • 内嵌拼音数据第三方声明 / Third-party dictionary notices
 The embedded lexicon combines and reindexes the following data with local phrases and ranking adjustments.
 
 syllables.txt 为 pypinyin 单字读音规范化并去重得到的音节表，核心和配套词库维护工具共用下列许可声明。
-另附的 robotics 和 software 示例词库由 SallosIME 独立选词、注音和设定权重，按 CC0-1.0 提供。
+另附的 robotics 和 software 词库由 SallosIME 独立选词和设定权重，按 CC0-1.0 提供。
 https://creativecommons.org/publicdomain/zero/1.0/
+
+Minecraft 我的世界扩展词库（minecraft）为非官方词库，由 SallosIME 根据中文 Minecraft Wiki 贡献者的名称列表整理、去重、转写、补词、注音和赋权。
+该词库适用 CC BY-NC-SA 3.0（署名、非商业性使用、相同方式共享）。此项授权限于该扩展词库。
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+https://zh.minecraft.wiki/w/Java版数据值
+https://zh.minecraft.wiki/w/基岩版数据值
+https://zh.minecraft.wiki/w/方块
+https://zh.minecraft.wiki/w/物品
+各页修订版与修改说明见源仓库 dictionaries/coverage/minecraft-1.0.0.md。
+
+鸣潮 Wuthering Waves 扩展词库（wuthering-waves）为非官方词库，署名鸣潮 BWIKI 贡献者、SallosIME。
+SallosIME 整理公开中文名称，核对图鉴和版本，去重、转写、补词、注音和赋权。
+该扩展词库适用 CC BY-NC-SA 4.0（署名、非商业性使用、相同方式共享），不涵盖游戏本身或其他软件。
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+https://wiki.biligame.com/wutheringwaves/首页
+https://yuanaruru.com/wuwa-wiki/zh-cn/
+词库来源、修订号与修改说明见源仓库 dictionaries/SOURCES.md 和 dictionaries/versions/wuthering-waves/。
 
 jieba 0.42.1 (jieba/dict.txt)
 https://github.com/fxsjy/jieba

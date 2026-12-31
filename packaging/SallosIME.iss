@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.3.0"
+  #define AppVersion "0.3.1"
 #endif
 #ifndef AppSource
   #define AppSource "..\target\release\sallos-ime.exe"
@@ -59,6 +59,10 @@ OutputBaseFilename=SallosIME-Setup-{#AppVersion}-x64
 Name: "zhcn"; MessagesFile: "compiler:Default.isl,ChineseSimplified.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[Messages]
+zhcn.FinishedRestartLabel=更新已准备好。请重启 Windows 并登录，以完成文件替换和输入法注册。重启前请勿重复安装或卸载。%n%n现在重启电脑吗？
+en.FinishedRestartLabel=The update is staged. Restart Windows and sign back in to finish replacing files and registering the input method. Do not reinstall or uninstall before restarting.%n%nRestart now?
+
 [CustomMessages]
 zhcn.LaunchApp=立即启动 Sallos的输入法
 en.LaunchApp=Launch SallosIME now
@@ -69,8 +73,8 @@ zhcn.BadPath=请使用默认的 Program Files 安装目录。
 en.BadPath=Use the default Program Files installation directory.
 zhcn.UpgradeTitle=更新或修复 Sallos的输入法
 en.UpgradeTitle=Update or repair SallosIME
-zhcn.UpdateBody=继续将更新现有安装，保留键盘选择、外观和更新设置。%n%n请切换到其他键盘并退出占用输入法的应用，释放后直接覆盖升级，无需重启 Windows。
-en.UpdateBody=Setup will update the current installation and keep your keyboard, appearance and update settings. Switch keyboards and exit apps using SallosIME before updating. No Windows restart is required.
+zhcn.UpdateBody=继续将更新现有安装，保留键盘选择、外观和更新设置。%n%n请切换到其他键盘并退出占用输入法的应用。如果仍有文件被占用，可选择重启后完成安装。
+en.UpdateBody=Setup will update the current installation and keep your keyboard, appearance and update settings. Switch keyboards and exit apps using SallosIME before updating. If files remain in use, you can finish the update on restart.
 zhcn.AdoptBody=检测到开发版或 ZIP 安装的输入法。继续将自动切换到安装版，保留键盘选择和个性化设置。%n%n请切换到其他键盘并退出占用输入法的应用。升级成功后会清理旧开发版文件。
 en.AdoptBody=Setup will migrate the development or ZIP input service and keep your keyboard and preferences. Switch keyboards and exit apps using SallosIME. Old development files are removed after migration.
 zhcn.UpdateButton=立即更新(&U)
@@ -82,6 +86,18 @@ en.UnsafeTarget=A reparse point was detected. Check the SallosIME folder under P
 
 zhcn.Busy=旧版文件正在使用或无法写入。%n%1%n%n请切换到其他键盘，保存工作并退出相关应用（含 Sallos 托盘的“退出输入服务”），然后点“重试”。可在新版桌面程序的“软件更新 → 查看占用”中查询。安装程序会保留正在运行的应用。
 en.Busy=This file is busy or unavailable for writing.%n%1%n%nSwitch keyboards, save your work, exit affected apps (including the Sallos input service in the system tray), then click Retry. See Software Update in the latest SallosIME desktop app to identify apps using the files.
+zhcn.Locked=输入法文件正在使用
+en.Locked=An input method file is in use
+zhcn.LockInfo=%1%n%n保存工作并切换键盘，或让 Windows 在下次重启时完成更新。安装程序不会关闭其他应用。
+en.LockInfo=%1%n%nSave your work and switch keyboards, or let Windows finish the update on the next restart. Setup will keep other applications open.
+zhcn.TryAgain=重试%n退出占用文件的应用后，再次检查。
+en.TryAgain=Retry%nCheck again after exiting the affected apps.
+zhcn.Later=重启后完成安装%n先安装可写入的文件。完成页可以选择立即重启或稍后重启。
+en.Later=Finish installation on restart%nUpdate available files now. Choose when to restart on the final page.
+zhcn.AbortUpgrade=取消安装
+en.AbortUpgrade=Cancel installation
+zhcn.AlreadyQueued=已有输入法更新等待重启。请先重启 Windows 并登录，再检查安装版本。
+en.AlreadyQueued=An update is already pending. Restart Windows and sign back in before checking the installed version.
 zhcn.Pending=检测到来源未知的文件替换操作。请检查已排队的 SallosIME 更新。
 en.Pending=An unknown file operation is pending. Check pending SallosIME updates.
 zhcn.VerifyFailed=输入法文件或注册路径校验失败，请重新运行安装向导修复。
@@ -90,10 +106,13 @@ zhcn.CleanupFailed=新版已安装，以下旧文件仍需清理。请退出占�
 en.CleanupFailed=Setup finished, but this old file needs cleanup. Exit the app using it and run Setup again.%n%1
 
 [Files]
-Source: "{#EngineSource}"; DestDir: "{app}"; DestName: "sallos-ime-server.exe"; Flags: ignoreversion
-Source: "{#AppSource}"; DestDir: "{app}"; DestName: "sallos-ime.exe"; Flags: ignoreversion uninsrestartdelete
-; Inno pairs DllRegisterServer with DllUnregisterServer during removal.
-Source: "{#TsfSource}"; DestDir: "{app}"; DestName: "sallos_ime_tsf.dll"; Flags: 64bit ignoreversion regserver uninsrestartdelete; Check: InstallServer; BeforeInstall: VerifyServerIsFree
+; Only the interactive, explicitly approved branch may use restartreplace.
+Source: "{#EngineSource}"; DestDir: "{app}"; DestName: "sallos-ime-server.exe"; Flags: ignoreversion; Check: InstallNow
+Source: "{#AppSource}"; DestDir: "{app}"; DestName: "sallos-ime.exe"; Flags: ignoreversion uninsrestartdelete; Check: InstallNow
+Source: "{#TsfSource}"; DestDir: "{app}"; DestName: "sallos_ime_tsf.dll"; Flags: 64bit ignoreversion regserver uninsrestartdelete; Check: InstallNow; BeforeInstall: VerifyServerIsFree
+Source: "{#EngineSource}"; DestDir: "{app}"; DestName: "sallos-ime-server.exe"; Flags: ignoreversion restartreplace; Check: InstallOnRestart
+Source: "{#AppSource}"; DestDir: "{app}"; DestName: "sallos-ime.exe"; Flags: ignoreversion restartreplace uninsrestartdelete; Check: InstallOnRestart
+Source: "{#TsfSource}"; DestDir: "{app}"; DestName: "sallos_ime_tsf.dll"; Flags: 64bit ignoreversion restartreplace regserver uninsrestartdelete; Check: InstallOnRestart
 Source: "{#NoticeSource}"; DestDir: "{app}"; DestName: "NOTICE.txt"; Flags: ignoreversion
 Source: "{#ManagerSource}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Usage.md"; DestDir: "{app}"; Flags: ignoreversion
@@ -115,7 +134,8 @@ const
   ServerFile = '\sallos_ime_tsf.dll';
 
 var
-  Updating, Installing: Boolean;
+  Updating, Installing, AllowRestart, PendingVerified: Boolean;
+  QueuedFiles: Integer;
   DevHandle, BackupHandle, DevEngine, DevApp: THandle;
 
 function WinOpenFile(FileName: String; Access, Share, Security, Creation, Flags, Template: Cardinal): THandle;
@@ -186,16 +206,23 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
+  if (CurPageID = wpFinished) and PendingVerified then begin
+    WizardForm.YesRadio.Checked := False;
+    WizardForm.NoRadio.Checked := True;
+  end;
   if Updating and (CurPageID = wpReady) then
     WizardForm.NextButton.Caption := CustomMessage('UpdateButton');
 end;
 
-{ Only the TSF DLL has a dedicated pending-operation check below. Inno's
-  general scan runs before PrepareToInstall and cannot distinguish an old
-  SallosIME temporary file from an unrelated pending operation. }
-function InstallServer: Boolean;
+{ Check pending operations ourselves before enabling either set of entries. }
+function InstallNow: Boolean;
 begin
-  Result := Installing;
+  Result := Installing and not AllowRestart;
+end;
+
+function InstallOnRestart: Boolean;
+begin
+  Result := Installing and AllowRestart and not WizardSilent;
 end;
 
 function PopEntry(var Entries: String): String;
@@ -231,35 +258,91 @@ begin
   Result := not IsReparsePoint(FileName) and not DirExists(FileName);
 end;
 
-function CheckPending(const ValueName: String; Clean: Boolean): String;
+function ComponentBit(const Path: String): Integer;
+begin
+  Result := 0;
+  if CompareText(Path, InstallDir + ServerFile) = 0 then Result := 1
+  else if CompareText(Path, InstallDir + EngineFile) = 0 then Result := 2
+  else if CompareText(Path, InstallDir + DesktopFile) = 0 then Result := 4;
+end;
+
+function ExpectedHash(Bit: Integer): String;
+begin
+  case Bit of
+    1: Result := '{#TsfHash}';
+    2: Result := '{#EngineHash}';
+    4: Result := '{#DesktopHash}';
+  else
+    Result := '';
+  end;
+end;
+
+function CheckQueue(Entries: String; AcceptStaged: Boolean): String;
 var
-  Entries, Source, Dest, Target: String;
+  Source, Dest: String;
+  Bit: Integer;
 begin
   Result := '';
-  if not RegValueExists(HKLM64, SessionKey, ValueName) then
-    Exit;
-  if not RegQueryMultiStringValue(HKLM64, SessionKey, ValueName, Entries) then begin
-    Result := CustomMessage('Pending');
-    Exit;
-  end;
-  Target := InstallDir + ServerFile;
   while Entries <> '' do begin
     Source := PopEntry(Entries);
     Dest := PopEntry(Entries);
-    if (CompareText(Source, Target) = 0) or
-       ((CompareText(Dest, Target) = 0) and not IsOldSetupTemp(Source)) then begin
+    Bit := ComponentBit(Dest);
+    if ComponentBit(Source) <> 0 then begin
       Result := CustomMessage('Pending');
       Exit;
     end;
-    { Retire only the old setup's exact source after successful registration.
-      Never rewrite the system-wide queue or touch another product's files. }
-    if Clean and (CompareText(Dest, Target) = 0) and FileExists(Source) then begin
-      if not DeleteFile(Source) then begin
-        Result := FmtMessage(CustomMessage('CleanupFailed'), [Source]);
+    if Bit <> 0 then begin
+      { Never trust an arbitrary source path or delete a live replacement. }
+      if (CompareText(ExtractFileDir(Source), InstallDir) <> 0)
+        or (CompareText(ExtractFileExt(Source), '.tmp') <> 0)
+        or (Pos(':', ExtractFileName(Source)) <> 0)
+        or IsReparsePoint(Source) or DirExists(Source) then begin
+        Result := CustomMessage('Pending');
         Exit;
+      end;
+      if not FileExists(Source) then begin
+        { Older installers removed obsolete temporary files but left the pair. }
+        if not IsOldSetupTemp(Source) then begin
+          Result := CustomMessage('Pending');
+          Exit;
+        end;
+      end else begin
+        if not AcceptStaged then begin
+          Result := CustomMessage('AlreadyQueued');
+          Exit;
+        end;
+        if ((QueuedFiles and Bit) <> 0)
+          or (CompareText(GetSHA256OfFile(Source), ExpectedHash(Bit)) <> 0) then begin
+          Result := CustomMessage('VerifyFailed');
+          Exit;
+        end;
+        QueuedFiles := QueuedFiles or Bit;
       end;
     end;
   end;
+end;
+
+function CheckPending(const ValueName: String): String;
+var
+  Entries: String;
+begin
+  Result := '';
+  if not RegValueExists(HKLM64, SessionKey, ValueName) then Exit;
+  if not RegQueryMultiStringValue(HKLM64, SessionKey, ValueName, Entries) then
+    Result := CustomMessage('Pending')
+  else
+    Result := CheckQueue(Entries, InstallOnRestart);
+end;
+
+function VerifiedComponent(const Path: String): Boolean;
+var
+  Bit: Integer;
+begin
+  Bit := ComponentBit(Path);
+  Result := (Bit <> 0) and ((QueuedFiles and Bit) <> 0);
+  if not Result then
+    Result := (Bit <> 0) and FileExists(Path)
+      and (CompareText(GetSHA256OfFile(Path), ExpectedHash(Bit)) = 0);
 end;
 
 function CheckPaths: String;
@@ -267,6 +350,7 @@ var
   Registered, Target, Dev: String;
 begin
   Result := '';
+  QueuedFiles := 0;
   Target := InstallDir;
   Dev := ExtractFileDir(DevelopmentServer);
   if CompareText(ExpandConstant('{app}'), Target) <> 0 then
@@ -286,9 +370,9 @@ begin
       Result := FmtMessage(CustomMessage('UnexpectedOwner'), [Registered]);
   end;
   if Result = '' then
-    Result := CheckPending('PendingFileRenameOperations', False);
+    Result := CheckPending('PendingFileRenameOperations');
   if Result = '' then
-    Result := CheckPending('PendingFileRenameOperations2', False);
+    Result := CheckPending('PendingFileRenameOperations2');
 end;
 
 procedure ReleaseFile(var Handle: THandle);
@@ -325,15 +409,17 @@ var
 begin
   ReleaseDevelopment;
   Handle := 0;
-  Result := InstallDir + EngineFile;
-  if not TryExclusive(Result, Handle) then Exit;
-  ReleaseFile(Handle);
-  Result := InstallDir + ServerFile;
-  if not TryExclusive(Result, Handle) then Exit;
-  ReleaseFile(Handle);
-  Result := InstallDir + '\sallos-ime.exe';
-  if not TryExclusive(Result, Handle) then Exit;
-  ReleaseFile(Handle);
+  if not AllowRestart then begin
+    Result := InstallDir + EngineFile;
+    if not TryExclusive(Result, Handle) then Exit;
+    ReleaseFile(Handle);
+    Result := InstallDir + ServerFile;
+    if not TryExclusive(Result, Handle) then Exit;
+    ReleaseFile(Handle);
+    Result := InstallDir + '\sallos-ime.exe';
+    if not TryExclusive(Result, Handle) then Exit;
+    ReleaseFile(Handle);
+  end;
   { Keep unmapped developer builds locked until the machine registration
     points to the new DLL, closing the reactivation window during migration. }
   Result := ExtractFileDir(DevelopmentServer) + EngineFile;
@@ -347,10 +433,26 @@ begin
   Result := '';
 end;
 
+function CanDefer(const Busy: String): Boolean;
+var
+  Registered: String;
+  Attr: Cardinal;
+begin
+  { In-place repair only. A development migration still needs to change COM
+    ownership before its old files can be safely removed. }
+  Attr := WinFileAttributes(Busy);
+  Result := not WizardSilent and not AllowRestart and (ComponentBit(Busy) <> 0)
+    and (Attr <> $FFFFFFFF) and ((Attr and $411) = 0)
+    and RegQueryStringValue(HKLM64, ServerKey, '', Registered)
+    and (CompareText(Registered, InstallDir + ServerFile) = 0);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Busy: String;
+  Choice: Integer;
 begin
+  AllowRestart := False;
   repeat
     ReleaseDevelopment;
     Result := CheckPaths;
@@ -360,7 +462,17 @@ begin
     ReleaseDevelopment;
     Result := FmtMessage(CustomMessage('Busy'), [Busy]);
     if WizardSilent then Exit;
-  until MsgBox(Result, mbError, MB_RETRYCANCEL) <> IDRETRY;
+    if CanDefer(Busy) then begin
+      Choice := TaskDialogMsgBox(CustomMessage('Locked'),
+        FmtMessage(CustomMessage('LockInfo'), [Busy]), mbConfirmation,
+        MB_YESNOCANCEL, [CustomMessage('TryAgain'), CustomMessage('Later'),
+        CustomMessage('AbortUpgrade')], 0);
+      if Choice = IDNO then begin
+        AllowRestart := True;
+        Log('SallosIME: user allowed replacement of locked files at restart.');
+      end else if Choice <> IDYES then Exit;
+    end else if MsgBox(Result, mbError, MB_RETRYCANCEL) <> IDRETRY then Exit;
+  until False;
 end;
 
 procedure VerifyServerIsFree;
@@ -408,14 +520,13 @@ begin
   if Problem <> '' then RaiseException(Problem);
   if not RegQueryStringValue(HKLM64, ServerKey, '', Registered)
     or (CompareText(Registered, Target) <> 0)
-    or (CompareText(GetSHA256OfFile(InstallDir + DesktopFile), '{#DesktopHash}') <> 0)
-    or (CompareText(GetSHA256OfFile(InstallDir + EngineFile), '{#EngineHash}') <> 0)
-    or (CompareText(GetSHA256OfFile(Target), '{#TsfHash}') <> 0) then
+    or not VerifiedComponent(InstallDir + DesktopFile)
+    or not VerifiedComponent(InstallDir + EngineFile)
+    or not VerifiedComponent(Target) then
     RaiseException(CustomMessage('VerifyFailed'));
-  Problem := CheckPending('PendingFileRenameOperations', True);
-  if Problem = '' then
-    Problem := CheckPending('PendingFileRenameOperations2', True);
-  if Problem <> '' then RaiseException(Problem);
+  PendingVerified := QueuedFiles <> 0;
+  if PendingVerified then
+    Log('SallosIME: verified staged files. Restart and sign in to complete the update.');
   CleanPair('.previous');
   CleanPair('');
   RemoveDir(ExtractFileDir(DevelopmentServer));

@@ -4,11 +4,19 @@
 
 ## 使用
 
+[鸣潮 Wuthering Waves 1.0.0](packs/wuthering-waves-1.0.0.json) 收录 4,730 条，参考游戏 **4.x 系列的 4.0「归于暮乡的旧痂」**。可搜索「鸣潮」、`WuWa`、`4.x` 或 `4.0`。试打「共鸣解放」可用 `gongmingjiefang`、`gmjf` 或 `gongmingjf`。按 CC BY-NC-SA 4.0 提供，仅限非商业使用。查看[分组词条](sources/wuthering-waves.tsv)、[逐版新增清单](versions/wuthering-waves/1.0.0.json)或[覆盖范围和升级示例](coverage/wuthering-waves-1.0.0.md)。
+
+[Minecraft 我的世界 1.0.1](packs/minecraft-1.0.1.json) 收录 4,463 条，分别参考 [Java 版 26.4.1](versions/minecraft/java/26.4.1.json) 和[基岩版 26.71](versions/minecraft/bedrock/26.71.json)。共用一个安装包，可搜索 `MC`、`Java版 26.4.1` 或 `基岩版 26.71`。支持全拼、首字母和混拼，例如「红石中继器」可用 `hongshizhongjiqi`、`hszjq` 或 `hongshizjq`。此包采用 CC BY-NC-SA 3.0，仅限非商业使用。详见[分版维护步骤](coverage/minecraft-1.0.1.md)、[Wiki 覆盖清单与例外](coverage/minecraft-1.0.0.md)和[分组词条](sources/minecraft.tsv)。
+
+[软件工程与编程 1.1.0](packs/software-1.1.0.json) 收录 1,802 条中文术语。可在精选中搜索 `Rust` 或 `Java`。已有 1.0.0 的用户可直接更新或导入新包，保留启用状态。英文标签用于查找词库。查看[分组词条、注音与权重](sources/software.tsv)或[版本记录与来源](SOURCES.md)。
+
 在「词库管理」里打开「精选」即可离线添加样例。也可直接选择「导入词库」，从 [packs](packs/) 选取单个 JSON 文件。首次安装默认停用，在「已安装」点击「启用」。同 ID 升级会保留原开关，只接受更高正式版。按词库名称、作者、描述、ID 或标签搜索，多个关键词以空格分隔，需要全部匹配。
 
 单个词库可从「已安装」导出。要连同启用状态整体迁移，请到「输入设置」使用「仅导出词库」和「还原词库集合」。还原集合会替换所有已安装扩展，允许回退到备份中的版本。启停、删除词库不会自动清理已经记住的个人词。
 
 ## 维护者工作流
+
+新建和更新游戏词库**必须记录参考游戏版本**。标签包含“游戏”、系列号和具体版本，描述标明各平台的具体版本及已知标题。按[词库维护 Skill](../skills/sallos-ime-dictionaries/SKILL.md#游戏词库必须记录参考游戏版本)在 `versions/<id>/<词库版本>.json` 归档来源、核对日期和包信息。单条更新线参考[鸣潮](versions/wuthering-waves/1.0.0.json)，独立更新的平台按 [Minecraft](versions/minecraft/1.0.1.json) 分开记录。游戏版本用字符串保留末尾零。仅更新参考信息递增词库 PATCH。客户端仍按词库 SemVer 升级，导入时选择 `packs/` 中的文件。
 
 1. 先查 [来源与许可](SOURCES.md)。在 `sources/` 中为每个主题维护同名的 `<id>.json` 和 `<id>.tsv`。使用 UTF-8、LF 换行和实际 Tab 分隔列。收词时按公开来源核对含义、读音和再分发条件。
 2. 更正注音或调整权重递增 PATCH，扩充条目递增 MINOR，破坏已有约定时递增 MAJOR。旧版包保留，禁止改写已存在的版本。新包可以从 `1.0.0` 起步。
@@ -16,11 +24,13 @@
 
 ```powershell
 python -X utf8 skills/sallos-ime-dictionaries/scripts/catalog.py --root dictionaries
+# 游戏词库先按 index.json 补齐版本清单中的条数和 SHA-256
 python -X utf8 skills/sallos-ime-dictionaries/scripts/catalog.py --root dictionaries --check
 cargo test --locked -p sallos-ime-server --test catalog
 ```
 
-4. 检查 `index.json`、新包和来源变更。使用桌面端导入，抽测同音词、全拼、首字母、混拼和启停，再将经过审核的公开数据放到目标 GitHub 仓库的默认分支。独立仓库也需保留顶层 `dictionaries/` 路径，生成器可以从已安装的 [Skill](../skills/sallos-ime-dictionaries/SKILL.md) 运行。公开内容不得包含个人备份、使用记录、姓名簿或用户的私有词库。
+4. 检查 `index.json`、新包和来源变更。更新桌面精选词库时，同步修改 [SAMPLES](../src/dictionaries.rs) 指向的版本，运行 `cargo test --locked -p sallos-ime dictionaries::tests::scoped_urls_and_embedded_packs` 核对内嵌包和目录。
+5. 使用桌面端导入，抽测同音词、全拼、首字母、混拼和启停，再将经过审核的公开数据放到目标 GitHub 仓库的默认分支。独立仓库也需保留顶层 `dictionaries/` 路径，生成器可以从已安装的 [Skill](../skills/sallos-ime-dictionaries/SKILL.md) 运行。公开内容不得包含个人备份、使用记录、姓名簿或用户的私有词库。
 
 ## 文件规范 v1
 

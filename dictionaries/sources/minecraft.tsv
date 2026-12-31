@@ -1,0 +1,4582 @@
+# 方块 · Java 版
+红石中继器	hong shi zhong ji qi	895
+附魔台	fu mo tai	890
+黑曜石	hei yao shi	890
+红石比较器	hong shi bi jiao qi	890
+红石火把	hong shi huo ba	890
+活塞	huo sai	890
+哭泣的黑曜石	ku qi de hei yao shi	890
+漏斗	lou dou	890
+命令方块	ming ling fang kuai	890
+末地传送门	mo di chuan song men	890
+远古残骸	yuan gu can hai	890
+侦测器	zhen ce qi	890
+钻石矿石	zuan shi kuang shi	890
+黏性活塞	nian xing huo sai	885
+高炉	gao lu	880
+工作台	gong zuo tai	880
+熔炉	rong lu	880
+烟熏炉	yan xun lu	880
+结构方块	jie gou fang kuai	865
+连锁型命令方块	lian suo xing ming ling fang kuai	865
+拼图方块	pin tu fang kuai	865
+循环型命令方块	xun huan xing ming ling fang kuai	865
+发射器	fa she qi	840
+黏液块	nian ye kuai	840
+白桦木板	bai hua mu ban	835
+白桦原木	bai hua yuan mu	835
+苍白橡木木板	cang bai xiang mu mu ban	835
+苍白橡木原木	cang bai xiang mu yuan mu	835
+丛林木板	cong lin mu ban	835
+丛林原木	cong lin yuan mu	835
+锻造台	duan zao tai	835
+绯红菌柄	fei hong jun bing	835
+绯红木板	fei hong mu ban	835
+诡异菌柄	gui yi jun bing	835
+诡异木板	gui yi mu ban	835
+红树木板	hong shu mu ban	835
+红树原木	hong shu yuan mu	835
+金合欢木板	jin he huan mu ban	835
+金合欢原木	jin he huan yuan mu	835
+末影箱	mo ying xiang	835
+潜影盒	qian ying he	835
+砂轮	sha lun	835
+深色橡木木板	shen se xiang mu mu ban	835
+深色橡木原木	shen se xiang mu yuan mu	835
+铁砧	tie zhen	835
+橡木木板	xiang mu mu ban	835
+橡木原木	xiang mu yuan mu	835
+樱花木板	ying hua mu ban	835
+樱花原木	ying hua yuan mu	835
+云杉木板	yun shan mu ban	835
+云杉原木	yun shan yuan mu	835
+竹板	zhu ban	835
+红石块	hong shi kuai	825
+灵魂火	ling hun huo	825
+绊线	ban xian	820
+绊线钩	ban xian gou	820
+避雷针	bi lei zhen	820
+标靶	biao ba	820
+唱片机	chang pian ji	820
+潮涌核心	chao yong he xin	820
+动力铁轨	dong li tie gui	820
+堆肥桶	dui fei tong	820
+方解石	fang jie shi	820
+红石灯	hong shi deng	820
+红石矿石	hong shi kuang shi	820
+红石线	hong shi xian	820
+活塞头	huo sai tou	820
+激活铁轨	ji huo tie gui	820
+金块	jin kuai	820
+金矿石	jin kuang shi	820
+拉杆	la gan	820
+炼药锅	lian yao guo	820
+灵魂沙	ling hun sha	820
+灵魂土	ling hun tu	820
+绿宝石块	lv bao shi kuai	820
+绿宝石矿石	lv bao shi kuang shi	820
+煤矿石	mei kuang shi	820
+煤炭块	mei tan kuai	820
+末地石	mo di shi	820
+木桶	mu tong	820
+凝灰岩	ning hui yan	820
+切石机	qie shi ji	820
+青金石块	qing jin shi kuai	820
+青金石矿石	qing jin shi kuang shi	820
+深板岩	shen ban yan	820
+深板岩圆石	shen ban yan yuan shi	820
+深层红石矿石	shen ceng hong shi kuang shi	820
+深层金矿石	shen ceng jin kuang shi	820
+深层绿宝石矿石	shen ceng lv bao shi kuang shi	820
+深层煤矿石	shen ceng mei kuang shi	820
+深层青金石矿石	shen ceng qing jin shi kuang shi	820
+深层铁矿石	shen ceng tie kuang shi	820
+深层铜矿石	shen ceng tong kuang shi	820
+深层钻石矿石	shen ceng zuan shi kuang shi	820
+石英块	shi ying kuai	820
+探测铁轨	tan ce tie gui	820
+铁轨	tie gui	820
+铁块	tie kuai	820
+铁矿石	tie kuang shi	820
+铜灯	tong deng	820
+铜火把	tong huo ba	820
+铜块	tong kuai	820
+铜矿石	tong kuang shi	820
+投掷器	tou zhi qi	820
+下界合金块	xia jie he jin kuai	820
+下界金矿石	xia jie jin kuang shi	820
+下界石英矿石	xia jie shi ying kuang shi	820
+下界岩	xia jie yan	820
+陷阱箱	xian jing xiang	820
+箱子	xiang zi	820
+信标	xin biao	820
+岩浆块	yan jiang kuai	820
+阳光探测器	yang guang tan ce qi	820
+音符盒	yin fu he	820
+织布机	zhi bu ji	820
+制箭台	zhi jian tai	820
+制图台	zhi tu tai	820
+紫水晶簇	zi shui jing cu	820
+紫水晶块	zi shui jing kuai	820
+紫水晶母岩	zi shui jing mu yan	820
+钻石块	zuan shi kuai	820
+末地传送门框架	mo di chuan song men kuang jia	815
+末地折跃门	mo di zhe yue men	815
+刷怪笼	shua guai long	815
+下界传送门	xia jie chuan song men	815
+玻璃板	bo li ban	785
+重生锚	chong sheng mao	785
+蛋糕	dan gao	785
+灯笼	deng long	785
+雕纹书架	diao wen shu jia	785
+蜂蜜块	feng mi kuai	785
+干草捆	gan cao kun	785
+骨块	gu kuai	785
+花盆	hua pen	785
+火把	huo ba	785
+脚手架	jiao shou jia	785
+蜡烛	la zhu	785
+灵魂灯笼	ling hun deng long	785
+灵魂火把	ling hun huo ba	785
+灵魂营火	ling hun ying huo	785
+蜜脾块	mi pi kuai	785
+末地烛	mo di zhu	785
+南瓜灯	nan gua deng	785
+饰纹陶罐	shi wen tao guan	785
+书架	shu jia	785
+陶瓦	tao wa	785
+梯子	ti zi	785
+铁活板门	tie huo ban men	785
+铁门	tie men	785
+橡木门	xiang mu men	785
+营火	ying huo	785
+遮光玻璃	zhe guang bo li	785
+宝库	bao ku	780
+沉重核心	chen zhong he xin	780
+嘎枝之心	ga zhi zhi xin	780
+校频幽匿感测体	jiao pin you ni gan ce ti	780
+结构空位	jie gou kong wei	780
+可疑的沙砾	ke yi de sha li	780
+可疑的沙子	ke yi de sha zi	780
+强化深板岩	qiang hua shen ban yan	780
+试炼刷怪笼	shi lian shua guai long	780
+树脂块	shu zhi kuai	780
+树脂团	shu zhi tuan	780
+幽匿催发体	you ni cui fa ti	780
+幽匿感测体	you ni gan ce ti	780
+幽匿尖啸体	you ni jian xiao ti	780
+幽匿块	you ni kuai	780
+幽匿脉络	you ni mai luo	780
+沙砾	sha li	765
+酿造台	niang zao tai	760
+气泡柱	qi pao zhu	750
+白桦木	bai hua mu	745
+白桦木告示牌	bai hua mu gao shi pai	745
+白桦木门	bai hua mu men	745
+白桦树苗	bai hua shu miao	745
+孢子花	bao zi hua	745
+闭合的眼眸花	bi he de yan mou hua	745
+苍白垂须	cang bai chui xu	745
+苍白苔藓块	cang bai tai xian kuai	745
+苍白橡木	cang bai xiang mu	745
+苍白橡木告示牌	cang bai xiang mu gao shi pai	745
+苍白橡树树苗	cang bai xiang shu shu miao	745
+层孔菇	ceng kong gu	745
+缠怨藤	chan yuan teng	745
+垂根	chui gen	745
+垂泪藤	chui lei teng	745
+丛林木	cong lin mu	745
+丛林木告示牌	cong lin mu gao shi pai	745
+丛林木门	cong lin mu men	745
+丛林树苗	cong lin shu miao	745
+大型垂滴叶	da xing chui di ye	745
+洞穴藤蔓	dong xue teng wan	745
+杜鹃花丛	du juan hua cong	745
+绯红菌	fei hong jun	745
+绯红木告示牌	fei hong mu gao shi pai	745
+绯红木门	fei hong mu men	745
+粉红色花簇	fen hong se hua cu	745
+高草丛	gao cao cong	745
+光源方块	guang yuan fang kuai	745
+诡异菌	gui yi jun	745
+诡异木告示牌	gui yi mu gao shi pai	745
+诡异木门	gui yi mu men	745
+红灌木	hong guan mu	745
+红树根	hong shu gen	745
+红树木	hong shu mu	745
+红树木告示牌	hong shu mu gao shi pai	745
+红树木门	hong shu mu men	745
+红树胎生苗	hong shu tai sheng miao	745
+火把花种子	huo ba hua zhong zi	745
+金合欢木	jin he huan mu	745
+金合欢木告示牌	jin he huan mu gao shi pai	745
+金合欢木门	jin he huan mu men	745
+金合欢树苗	jin he huan shu miao	745
+马铃薯	ma ling shu	745
+麦秆床	mai gan chuang	745
+瓶子草荚果	ping zi cao jia guo	745
+去皮白桦原木	qu pi bai hua yuan mu	745
+去皮深色橡木原木	qu pi shen se xiang mu yuan mu	745
+去皮橡木原木	qu pi xiang mu yuan mu	745
+去皮云杉原木	qu pi yun shan yuan mu	745
+深色橡木	shen se xiang mu	745
+深色橡木告示牌	shen se xiang mu gao shi pai	745
+深色橡木门	shen se xiang mu men	745
+深色橡树树苗	shen se xiang shu shu miao	745
+盛开的杜鹃花丛	sheng kai de du juan hua cong	745
+甜菜根	tian cai gen	745
+下界苗	xia jie miao	745
+下界疣	xia jie you	745
+橡木	xiang mu	745
+橡木告示牌	xiang mu gao shi pai	745
+橡树树苗	xiang shu shu miao	745
+橡树树叶	xiang shu shu ye	745
+小型垂滴叶	xiao xing chui di ye	745
+杨木告示牌	yang mu gao shi pai	745
+移动的活塞	yi dong de huo sai	745
+樱花木	ying hua mu	745
+樱花木告示牌	ying hua mu gao shi pai	745
+樱花树苗	ying hua shu miao	745
+樱花树叶	ying hua shu ye	745
+云杉木	yun shan mu	745
+云杉木告示牌	yun shan mu gao shi pai	745
+云杉木门	yun shan mu men	745
+云杉树苗	yun shan shu miao	745
+竹告示牌	zhu gao shi pai	745
+竹块	zhu kuai	745
+竹马赛克	zhu ma sai ke	745
+安山岩	an shan yan	740
+草方块	cao fang kuai	740
+缠根泥土	chan gen ni tu	740
+粗金块	cu jin kuai	740
+粗铁块	cu tie kuai	740
+粗铜块	cu tong kuai	740
+滴水石块	di shui shi kuai	740
+滴水石锥	di shui shi zhui	740
+绯红菌岩	fei hong jun yan	740
+浮冰	fu bing	740
+耕地	geng di	740
+诡异菌岩	gui yi jun yan	740
+诡异疣块	gui yi you kuai	740
+海草	hai cao	740
+海带	hai dai	740
+海晶灯	hai jing deng	740
+海晶石	hai jing shi	740
+海绵	hai mian	740
+海泡菜	hai pao cai	740
+黑石	hei shi	740
+红色下界砖块	hong se xia jie zhuan kuai	740
+红沙	hong sha	740
+红砂岩	hong sha yan	740
+花岗岩	hua gang yan	740
+灰化土	hui hua tu	740
+基岩	ji yan	740
+菌光体	jun guang ti	740
+菌丝体	jun si ti	740
+蓝冰	lan bing	740
+龙蛋	long dan	740
+末地石砖	mo di shi zhuan	740
+泥巴	ni ba	740
+泥坯	ni pi	740
+泥土	ni tu	740
+黏土	nian tu	740
+平滑石头	ping hua shi tou	740
+平滑玄武岩	ping hua xuan wu yan	740
+熔岩	rong yan	740
+砂土	sha tu	740
+砂岩	sha yan	740
+沙子	sha zi	740
+闪长岩	shan chang yan	740
+湿海绵	shi hai mian	740
+石头	shi tou	740
+苔石	tai shi	740
+苔藓块	tai xian kuai	740
+土径	tu jing	740
+细雪	xi xue	740
+下界疣块	xia jie you kuai	740
+下界砖块	xia jie zhuan kuai	740
+玄武岩	xuan wu yan	740
+雪块	xue kuai	740
+荧石	ying shi	740
+圆石	yuan shi	740
+紫珀块	zi po kuai	740
+紫珀柱	zi po zhu	740
+暗海晶石	an hai jing shi	720
+雕纹砂岩	diao wen sha yan	720
+雕纹石砖	diao wen shi zhuan	720
+海晶石砖	hai jing shi zhuan	720
+红砖块	hong zhuan kuai	720
+裂纹石砖	lie wen shi zhuan	720
+磨制安山岩	mo zhi an shan yan	720
+磨制黑石	mo zhi hei shi	720
+磨制黑石砖	mo zhi hei shi zhuan	720
+磨制花岗岩	mo zhi hua gang yan	720
+磨制闪长岩	mo zhi shan chang yan	720
+磨制深板岩	mo zhi shen ban yan	720
+平滑砂岩	ping hua sha yan	720
+平滑石英块	ping hua shi ying kuai	720
+切制砂岩	qie zhi sha yan	720
+切制铜块	qie zhi tong kuai	720
+深板岩瓦	shen ban yan wa	720
+深板岩砖	shen ban yan zhuan	720
+石英柱	shi ying zhu	720
+石英砖	shi ying zhuan	720
+石砖楼梯	shi zhuan lou ti	720
+石砖墙	shi zhuan qiang	720
+石砖台阶	shi zhuan tai jie	720
+树脂砖块	shu zhi zhuan kuai	720
+苔石砖	tai shi zhuan	720
+铜格栅	tong ge shan	720
+铜活板门	tong huo ban men	720
+橡木楼梯	xiang mu lou ti	720
+橡木台阶	xiang mu tai jie	720
+橡木栅栏	xiang mu zha lan	720
+圆石楼梯	yuan shi lou ti	720
+圆石墙	yuan shi qiang	720
+圆石台阶	yuan shi tai jie	720
+云杉木楼梯	yun shan mu lou ti	720
+云杉木台阶	yun shan mu tai jie	720
+云杉木栅栏	yun shan mu zha lan	720
+矮草丛	ai cao cong	705
+矮枯草丛	ai ku cao cong	705
+暗海晶石楼梯	an hai jing shi lou ti	705
+暗海晶石台阶	an hai jing shi tai jie	705
+安山岩楼梯	an shan yan lou ti	705
+安山岩墙	an shan yan qiang	705
+安山岩台阶	an shan yan tai jie	705
+白桦木按钮	bai hua mu an niu	705
+白桦木活板门	bai hua mu huo ban men	705
+白桦木楼梯	bai hua mu lou ti	705
+白桦木台阶	bai hua mu tai jie	705
+白桦木压力板	bai hua mu ya li ban	705
+白桦木栅栏	bai hua mu zha lan	705
+白桦木栅栏门	bai hua mu zha lan men	705
+白桦木展示架	bai hua mu zhan shi jia	705
+白桦树叶	bai hua shu ye	705
+白色床	bai se chuang	705
+白色带釉陶瓦	bai se dai you tao wa	705
+白色地毯	bai se di tan	705
+白色混凝土	bai se hun ning tu	705
+白色混凝土粉末	bai se hun ning tu fen mo	705
+白色混凝土楼梯	bai se hun ning tu lou ti	705
+白色混凝土台阶	bai se hun ning tu tai jie	705
+白色蜡烛	bai se la zhu	705
+白色旗帜	bai se qi zhi	705
+白色潜影盒	bai se qian ying he	705
+白色染色玻璃	bai se ran se bo li	705
+白色染色玻璃板	bai se ran se bo li ban	705
+白色陶瓦	bai se tao wa	705
+白色羊毛	bai se yang mao	705
+白色羊毛楼梯	bai se yang mao lou ti	705
+白色羊毛台阶	bai se yang mao tai jie	705
+白色郁金香	bai se yu jin xiang	705
+斑驳的避雷针	ban bo de bi lei zhen	705
+斑驳的雕纹铜块	ban bo de diao wen tong kuai	705
+斑驳的切制铜块	ban bo de qie zhi tong kuai	705
+斑驳的切制铜楼梯	ban bo de qie zhi tong lou ti	705
+斑驳的切制铜台阶	ban bo de qie zhi tong tai jie	705
+斑驳的铜灯	ban bo de tong deng	705
+斑驳的铜灯笼	ban bo de tong deng long	705
+斑驳的铜格栅	ban bo de tong ge shan	705
+斑驳的铜活板门	ban bo de tong huo ban men	705
+斑驳的铜块	ban bo de tong kuai	705
+斑驳的铜傀儡像	ban bo de tong kui lei xiang	705
+斑驳的铜栏杆	ban bo de tong lan gan	705
+斑驳的铜链	ban bo de tong lian	705
+斑驳的铜门	ban bo de tong men	705
+斑驳的铜箱子	ban bo de tong xiang zi	705
+苍白覆地苔藓	cang bai fu di tai xian	705
+苍白橡木按钮	cang bai xiang mu an niu	705
+苍白橡木活板门	cang bai xiang mu huo ban men	705
+苍白橡木楼梯	cang bai xiang mu lou ti	705
+苍白橡木门	cang bai xiang mu men	705
+苍白橡木台阶	cang bai xiang mu tai jie	705
+苍白橡木压力板	cang bai xiang mu ya li ban	705
+苍白橡木栅栏	cang bai xiang mu zha lan	705
+苍白橡木栅栏门	cang bai xiang mu zha lan men	705
+苍白橡木展示架	cang bai xiang mu zhan shi jia	705
+苍白橡树树叶	cang bai xiang shu shu ye	705
+测试方块	ce shi fang kuai	705
+测试实例方块	ce shi shi li fang kuai	705
+插上白色蜡烛的蛋糕	cha shang bai se la zhu de dan gao	705
+插上橙色蜡烛的蛋糕	cha shang cheng se la zhu de dan gao	705
+插上淡灰色蜡烛的蛋糕	cha shang dan hui se la zhu de dan gao	705
+插上淡蓝色蜡烛的蛋糕	cha shang dan lan se la zhu de dan gao	705
+插上粉红色蜡烛的蛋糕	cha shang fen hong se la zhu de dan gao	705
+插上黑色蜡烛的蛋糕	cha shang hei se la zhu de dan gao	705
+插上红色蜡烛的蛋糕	cha shang hong se la zhu de dan gao	705
+插上黄绿色蜡烛的蛋糕	cha shang huang lv se la zhu de dan gao	705
+插上黄色蜡烛的蛋糕	cha shang huang se la zhu de dan gao	705
+插上灰色蜡烛的蛋糕	cha shang hui se la zhu de dan gao	705
+插上蜡烛的蛋糕	cha shang la zhu de dan gao	705
+插上蓝色蜡烛的蛋糕	cha shang lan se la zhu de dan gao	705
+插上绿色蜡烛的蛋糕	cha shang lv se la zhu de dan gao	705
+插上品红色蜡烛的蛋糕	cha shang pin hong se la zhu de dan gao	705
+插上青色蜡烛的蛋糕	cha shang qing se la zhu de dan gao	705
+插上紫色蜡烛的蛋糕	cha shang zi se la zhu de dan gao	705
+插上棕色蜡烛的蛋糕	cha shang zong se la zhu de dan gao	705
+缠怨藤植株	chan yuan teng zhi zhu	705
+橙色床	cheng se chuang	705
+橙色带釉陶瓦	cheng se dai you tao wa	705
+橙色地毯	cheng se di tan	705
+橙色混凝土	cheng se hun ning tu	705
+橙色混凝土粉末	cheng se hun ning tu fen mo	705
+橙色混凝土楼梯	cheng se hun ning tu lou ti	705
+橙色混凝土台阶	cheng se hun ning tu tai jie	705
+橙色蜡烛	cheng se la zhu	705
+橙色旗帜	cheng se qi zhi	705
+橙色潜影盒	cheng se qian ying he	705
+橙色染色玻璃	cheng se ran se bo li	705
+橙色染色玻璃板	cheng se ran se bo li ban	705
+橙色陶瓦	cheng se tao wa	705
+橙色羊毛	cheng se yang mao	705
+橙色羊毛楼梯	cheng se yang mao lou ti	705
+橙色羊毛台阶	cheng se yang mao tai jie	705
+橙色杨树树叶	cheng se yang shu shu ye	705
+橙色郁金香	cheng se yu jin xiang	705
+虫蚀雕纹石砖	chong shi diao wen shi zhuan	705
+虫蚀裂纹石砖	chong shi lie wen shi zhuan	705
+虫蚀深板岩	chong shi shen ban yan	705
+虫蚀石头	chong shi shi tou	705
+虫蚀石砖	chong shi shi zhuan	705
+虫蚀苔石砖	chong shi tai shi zhuan	705
+虫蚀圆石	chong shi yuan shi	705
+垂泪藤植株	chui lei teng zhi zhu	705
+丛林木按钮	cong lin mu an niu	705
+丛林木活板门	cong lin mu huo ban men	705
+丛林木楼梯	cong lin mu lou ti	705
+丛林木台阶	cong lin mu tai jie	705
+丛林木压力板	cong lin mu ya li ban	705
+丛林木栅栏	cong lin mu zha lan	705
+丛林木栅栏门	cong lin mu zha lan men	705
+丛林木展示架	cong lin mu zhan shi jia	705
+丛林树叶	cong lin shu ye	705
+大型垂滴叶茎	da xing chui di ye jing	705
+大型蕨	da xing jue	705
+大型紫晶芽	da xing zi jing ya	705
+淡灰色床	dan hui se chuang	705
+淡灰色带釉陶瓦	dan hui se dai you tao wa	705
+淡灰色地毯	dan hui se di tan	705
+淡灰色混凝土	dan hui se hun ning tu	705
+淡灰色混凝土粉末	dan hui se hun ning tu fen mo	705
+淡灰色混凝土楼梯	dan hui se hun ning tu lou ti	705
+淡灰色混凝土台阶	dan hui se hun ning tu tai jie	705
+淡灰色蜡烛	dan hui se la zhu	705
+淡灰色旗帜	dan hui se qi zhi	705
+淡灰色潜影盒	dan hui se qian ying he	705
+淡灰色染色玻璃	dan hui se ran se bo li	705
+淡灰色染色玻璃板	dan hui se ran se bo li ban	705
+淡灰色陶瓦	dan hui se tao wa	705
+淡灰色羊毛	dan hui se yang mao	705
+淡灰色羊毛楼梯	dan hui se yang mao lou ti	705
+淡灰色羊毛台阶	dan hui se yang mao tai jie	705
+淡蓝色床	dan lan se chuang	705
+淡蓝色带釉陶瓦	dan lan se dai you tao wa	705
+淡蓝色地毯	dan lan se di tan	705
+淡蓝色混凝土	dan lan se hun ning tu	705
+淡蓝色混凝土粉末	dan lan se hun ning tu fen mo	705
+淡蓝色混凝土楼梯	dan lan se hun ning tu lou ti	705
+淡蓝色混凝土台阶	dan lan se hun ning tu tai jie	705
+淡蓝色蜡烛	dan lan se la zhu	705
+淡蓝色旗帜	dan lan se qi zhi	705
+淡蓝色潜影盒	dan lan se qian ying he	705
+淡蓝色染色玻璃	dan lan se ran se bo li	705
+淡蓝色染色玻璃板	dan lan se ran se bo li ban	705
+淡蓝色陶瓦	dan lan se tao wa	705
+淡蓝色羊毛	dan lan se yang mao	705
+淡蓝色羊毛楼梯	dan lan se yang mao lou ti	705
+淡蓝色羊毛台阶	dan lan se yang mao tai jie	705
+雕刻南瓜	diao ke nan gua	705
+凋灵骷髅头颅	diao ling ku lou tou lu	705
+凋灵玫瑰	diao ling mei gui	705
+雕纹浮冰	diao wen fu bing	705
+雕纹红砂岩	diao wen hong sha yan	705
+雕纹灵魂页岩	diao wen ling hun ye yan	705
+雕纹硫黄	diao wen liu huang	705
+雕纹磨制黑石	diao wen mo zhi hei shi	705
+雕纹凝灰岩	diao wen ning hui yan	705
+雕纹凝灰岩砖	diao wen ning hui yan zhuan	705
+雕纹深板岩	diao wen shen ban yan	705
+雕纹石英块	diao wen shi ying kuai	705
+雕纹树脂砖块	diao wen shu zhi zhuan kuai	705
+雕纹铜块	diao wen tong kuai	705
+雕纹下界砖块	diao wen xia jie zhuan kuai	705
+雕纹朱砂	diao wen zhu sha	705
+洞穴空气	dong xue kong qi	705
+洞穴藤蔓植株	dong xue teng wan zhi zhu	705
+杜鹃树叶	du juan shu ye	705
+发光地衣	fa guang di yi	705
+方解石楼梯	fang jie shi lou ti	705
+方解石墙	fang jie shi qiang	705
+方解石台阶	fang jie shi tai jie	705
+方解石柱	fang jie shi zhu	705
+绯红菌核	fei hong jun he	705
+绯红菌索	fei hong jun suo	705
+绯红木按钮	fei hong mu an niu	705
+绯红木活板门	fei hong mu huo ban men	705
+绯红木楼梯	fei hong mu lou ti	705
+绯红木台阶	fei hong mu tai jie	705
+绯红木压力板	fei hong mu ya li ban	705
+绯红木栅栏	fei hong mu zha lan	705
+绯红木栅栏门	fei hong mu zha lan men	705
+绯红木展示架	fei hong mu zhan shi jia	705
+粉红色床	fen hong se chuang	705
+粉红色带釉陶瓦	fen hong se dai you tao wa	705
+粉红色地毯	fen hong se di tan	705
+粉红色混凝土	fen hong se hun ning tu	705
+粉红色混凝土粉末	fen hong se hun ning tu fen mo	705
+粉红色蜡烛	fen hong se la zhu	705
+粉红色旗帜	fen hong se qi zhi	705
+粉红色潜影盒	fen hong se qian ying he	705
+粉红色染色玻璃	fen hong se ran se bo li	705
+粉红色染色玻璃板	fen hong se ran se bo li ban	705
+粉红色陶瓦	fen hong se tao wa	705
+粉红色羊毛	fen hong se yang mao	705
+粉红色羊毛楼梯	fen hong se yang mao lou ti	705
+粉红色羊毛台阶	fen hong se yang mao tai jie	705
+粉红色郁金香	fen hong se yu jin xiang	705
+粉色混凝土楼梯	fen se hun ning tu lou ti	705
+粉色混凝土台阶	fen se hun ning tu tai jie	705
+浮冰砖	fu bing zhuan	705
+浮冰砖楼梯	fu bing zhuan lou ti	705
+浮冰砖墙	fu bing zhuan qiang	705
+浮冰砖台阶	fu bing zhuan tai jie	705
+覆地苔藓	fu di tai xian	705
+干海带块	gan hai dai kuai	705
+高海草	gao hai cao	705
+高枯草丛	gao ku cao cong	705
+灌木丛	guan mu cong	705
+管珊瑚	guan shan hu	705
+管珊瑚块	guan shan hu kuai	705
+管珊瑚扇	guan shan hu shan	705
+诡异菌核	gui yi jun he	705
+诡异菌索	gui yi jun suo	705
+诡异木按钮	gui yi mu an niu	705
+诡异木活板门	gui yi mu huo ban men	705
+诡异木楼梯	gui yi mu lou ti	705
+诡异木台阶	gui yi mu tai jie	705
+诡异木压力板	gui yi mu ya li ban	705
+诡异木栅栏	gui yi mu zha lan	705
+诡异木栅栏门	gui yi mu zha lan men	705
+诡异木展示架	gui yi mu zhan shi jia	705
+海带植株	hai dai zhi zhu	705
+海龟蛋	hai gui dan	705
+海晶石楼梯	hai jing shi lou ti	705
+海晶石墙	hai jing shi qiang	705
+海晶石台阶	hai jing shi tai jie	705
+海晶石砖楼梯	hai jing shi zhuan lou ti	705
+海晶石砖台阶	hai jing shi zhuan tai jie	705
+合成器	he cheng qi	705
+黑色床	hei se chuang	705
+黑色带釉陶瓦	hei se dai you tao wa	705
+黑色地毯	hei se di tan	705
+黑色混凝土	hei se hun ning tu	705
+黑色混凝土粉末	hei se hun ning tu fen mo	705
+黑色混凝土楼梯	hei se hun ning tu lou ti	705
+黑色混凝土台阶	hei se hun ning tu tai jie	705
+黑色蜡烛	hei se la zhu	705
+黑色旗帜	hei se qi zhi	705
+黑色潜影盒	hei se qian ying he	705
+黑色染色玻璃	hei se ran se bo li	705
+黑色染色玻璃板	hei se ran se bo li ban	705
+黑色陶瓦	hei se tao wa	705
+黑色羊毛	hei se yang mao	705
+黑色羊毛楼梯	hei se yang mao lou ti	705
+黑色羊毛台阶	hei se yang mao tai jie	705
+黑石楼梯	hei shi lou ti	705
+黑石墙	hei shi qiang	705
+黑石台阶	hei shi tai jie	705
+红色床	hong se chuang	705
+红色带釉陶瓦	hong se dai you tao wa	705
+红色地毯	hong se di tan	705
+红色混凝土	hong se hun ning tu	705
+红色混凝土粉末	hong se hun ning tu fen mo	705
+红色混凝土楼梯	hong se hun ning tu lou ti	705
+红色混凝土台阶	hong se hun ning tu tai jie	705
+红色蜡烛	hong se la zhu	705
+红色蘑菇	hong se mo gu	705
+红色蘑菇方块	hong se mo gu fang kuai	705
+红色旗帜	hong se qi zhi	705
+红色潜影盒	hong se qian ying he	705
+红色染色玻璃	hong se ran se bo li	705
+红色染色玻璃板	hong se ran se bo li ban	705
+红色陶瓦	hong se tao wa	705
+红色下界砖楼梯	hong se xia jie zhuan lou ti	705
+红色下界砖墙	hong se xia jie zhuan qiang	705
+红色下界砖台阶	hong se xia jie zhuan tai jie	705
+红色羊毛	hong se yang mao	705
+红色羊毛楼梯	hong se yang mao lou ti	705
+红色羊毛台阶	hong se yang mao tai jie	705
+红色杨树树叶	hong se yang shu shu ye	705
+红色郁金香	hong se yu jin xiang	705
+红砂岩楼梯	hong sha yan lou ti	705
+红砂岩墙	hong sha yan qiang	705
+红砂岩台阶	hong sha yan tai jie	705
+红树木按钮	hong shu mu an niu	705
+红树木活板门	hong shu mu huo ban men	705
+红树木楼梯	hong shu mu lou ti	705
+红树木台阶	hong shu mu tai jie	705
+红树木压力板	hong shu mu ya li ban	705
+红树木栅栏	hong shu mu zha lan	705
+红树木栅栏门	hong shu mu zha lan men	705
+红树木展示架	hong shu mu zhan shi jia	705
+红树树叶	hong shu shu ye	705
+红砖楼梯	hong zhuan lou ti	705
+红砖墙	hong zhuan qiang	705
+红砖台阶	hong zhuan tai jie	705
+花岗岩楼梯	hua gang yan lou ti	705
+花岗岩墙	hua gang yan qiang	705
+花岗岩台阶	hua gang yan tai jie	705
+黄绿色床	huang lv se chuang	705
+黄绿色带釉陶瓦	huang lv se dai you tao wa	705
+黄绿色地毯	huang lv se di tan	705
+黄绿色混凝土	huang lv se hun ning tu	705
+黄绿色混凝土粉末	huang lv se hun ning tu fen mo	705
+黄绿色混凝土楼梯	huang lv se hun ning tu lou ti	705
+黄绿色混凝土台阶	huang lv se hun ning tu tai jie	705
+黄绿色蜡烛	huang lv se la zhu	705
+黄绿色旗帜	huang lv se qi zhi	705
+黄绿色潜影盒	huang lv se qian ying he	705
+黄绿色染色玻璃	huang lv se ran se bo li	705
+黄绿色染色玻璃板	huang lv se ran se bo li ban	705
+黄绿色陶瓦	huang lv se tao wa	705
+黄绿色羊毛	huang lv se yang mao	705
+黄绿色羊毛楼梯	huang lv se yang mao lou ti	705
+黄绿色羊毛台阶	huang lv se yang mao tai jie	705
+黄色床	huang se chuang	705
+黄色带釉陶瓦	huang se dai you tao wa	705
+黄色地毯	huang se di tan	705
+黄色混凝土	huang se hun ning tu	705
+黄色混凝土粉末	huang se hun ning tu fen mo	705
+黄色混凝土楼梯	huang se hun ning tu lou ti	705
+黄色混凝土台阶	huang se hun ning tu tai jie	705
+黄色蜡烛	huang se la zhu	705
+黄色旗帜	huang se qi zhi	705
+黄色潜影盒	huang se qian ying he	705
+黄色染色玻璃	huang se ran se bo li	705
+黄色染色玻璃板	huang se ran se bo li ban	705
+黄色陶瓦	huang se tao wa	705
+黄色羊毛	huang se yang mao	705
+黄色羊毛楼梯	huang se yang mao lou ti	705
+黄色羊毛台阶	huang se yang mao tai jie	705
+黄色杨树树叶	huang se yang shu shu ye	705
+灰色床	hui se chuang	705
+灰色带釉陶瓦	hui se dai you tao wa	705
+灰色地毯	hui se di tan	705
+灰色混凝土	hui se hun ning tu	705
+灰色混凝土粉末	hui se hun ning tu fen mo	705
+灰色混凝土楼梯	hui se hun ning tu lou ti	705
+灰色混凝土台阶	hui se hun ning tu tai jie	705
+灰色蜡烛	hui se la zhu	705
+灰色旗帜	hui se qi zhi	705
+灰色潜影盒	hui se qian ying he	705
+灰色染色玻璃	hui se ran se bo li	705
+灰色染色玻璃板	hui se ran se bo li ban	705
+灰色陶瓦	hui se tao wa	705
+灰色羊毛	hui se yang mao	705
+灰色羊毛楼梯	hui se yang mao lou ti	705
+灰色羊毛台阶	hui se yang mao tai jie	705
+火把花	huo ba hua	705
+火珊瑚	huo shan hu	705
+火珊瑚块	huo shan hu kuai	705
+火珊瑚扇	huo shan hu shan	705
+僵尸的头	jiang shi de tou	705
+结果的南瓜茎	jie guo de nan gua jing	705
+结果的西瓜茎	jie guo de xi gua jing	705
+金合欢木按钮	jin he huan mu an niu	705
+金合欢木活板门	jin he huan mu huo ban men	705
+金合欢木楼梯	jin he huan mu lou ti	705
+金合欢木台阶	jin he huan mu tai jie	705
+金合欢木压力板	jin he huan mu ya li ban	705
+金合欢木栅栏	jin he huan mu zha lan	705
+金合欢木栅栏门	jin he huan mu zha lan men	705
+金合欢木展示架	jin he huan mu zhan shi jia	705
+金合欢树叶	jin he huan shu ye	705
+金蒲公英	jin pu gong ying	705
+开裂的铁砧	kai lie de tie zhen	705
+可可果	ke ke guo	705
+苦力怕的头	ku li pa de tou	705
+骷髅头颅	ku lou tou lu	705
+枯萎的灌木	ku wei de guan mu	705
+枯叶堆	ku ye dui	705
+蓝花美耳草	lan hua mei er cao	705
+蓝色床	lan se chuang	705
+蓝色带釉陶瓦	lan se dai you tao wa	705
+蓝色地毯	lan se di tan	705
+蓝色混凝土	lan se hun ning tu	705
+蓝色混凝土粉末	lan se hun ning tu fen mo	705
+蓝色混凝土楼梯	lan se hun ning tu lou ti	705
+蓝色混凝土台阶	lan se hun ning tu tai jie	705
+蓝色蜡烛	lan se la zhu	705
+蓝色旗帜	lan se qi zhi	705
+蓝色潜影盒	lan se qian ying he	705
+蓝色染色玻璃	lan se ran se bo li	705
+蓝色染色玻璃板	lan se ran se bo li ban	705
+蓝色陶瓦	lan se tao wa	705
+蓝色羊毛	lan se yang mao	705
+蓝色羊毛楼梯	lan se yang mao lou ti	705
+蓝色羊毛台阶	lan se yang mao tai jie	705
+裂纹磨制黑石砖	lie wen mo zhi hei shi zhuan	705
+裂纹深板岩瓦	lie wen shen ban yan wa	705
+裂纹深板岩砖	lie wen shen ban yan zhuan	705
+裂纹下界砖块	lie wen xia jie zhuan kuai	705
+烈性硫黄	lie xing liu huang	705
+硫黄尖锥	liu huang jian zhui	705
+硫黄楼梯	liu huang lou ti	705
+硫黄墙	liu huang qiang	705
+硫黄台阶	liu huang tai jie	705
+硫黄砖	liu huang zhuan	705
+硫黄砖楼梯	liu huang zhuan lou ti	705
+硫黄砖墙	liu huang zhuan qiang	705
+硫黄砖台阶	liu huang zhuan tai jie	705
+鹿角珊瑚	lu jiao shan hu	705
+鹿角珊瑚块	lu jiao shan hu kuai	705
+鹿角珊瑚扇	lu jiao shan hu shan	705
+绿色床	lv se chuang	705
+绿色带釉陶瓦	lv se dai you tao wa	705
+绿色地毯	lv se di tan	705
+绿色混凝土	lv se hun ning tu	705
+绿色混凝土粉末	lv se hun ning tu fen mo	705
+绿色混凝土楼梯	lv se hun ning tu lou ti	705
+绿色混凝土台阶	lv se hun ning tu tai jie	705
+绿色蜡烛	lv se la zhu	705
+绿色旗帜	lv se qi zhi	705
+绿色潜影盒	lv se qian ying he	705
+绿色染色玻璃	lv se ran se bo li	705
+绿色染色玻璃板	lv se ran se bo li ban	705
+绿色陶瓦	lv se tao wa	705
+绿色羊毛	lv se yang mao	705
+绿色羊毛楼梯	lv se yang mao lou ti	705
+绿色羊毛台阶	lv se yang mao tai jie	705
+玫瑰丛	mei gui cong	705
+末地石砖楼梯	mo di shi zhuan lou ti	705
+末地石砖墙	mo di shi zhuan qiang	705
+末地石砖台阶	mo di shi zhuan tai jie	705
+蘑菇柄	mo gu bing	705
+磨制安山岩楼梯	mo zhi an shan yan lou ti	705
+磨制安山岩台阶	mo zhi an shan yan tai jie	705
+磨制方解石	mo zhi fang jie shi	705
+磨制方解石楼梯	mo zhi fang jie shi lou ti	705
+磨制方解石墙	mo zhi fang jie shi qiang	705
+磨制方解石台阶	mo zhi fang jie shi tai jie	705
+磨制方解石砖	mo zhi fang jie shi zhuan	705
+磨制方解石砖楼梯	mo zhi fang jie shi zhuan lou ti	705
+磨制方解石砖墙	mo zhi fang jie shi zhuan qiang	705
+磨制方解石砖台阶	mo zhi fang jie shi zhuan tai jie	705
+磨制黑石按钮	mo zhi hei shi an niu	705
+磨制黑石楼梯	mo zhi hei shi lou ti	705
+磨制黑石墙	mo zhi hei shi qiang	705
+磨制黑石台阶	mo zhi hei shi tai jie	705
+磨制黑石压力板	mo zhi hei shi ya li ban	705
+磨制黑石砖楼梯	mo zhi hei shi zhuan lou ti	705
+磨制黑石砖墙	mo zhi hei shi zhuan qiang	705
+磨制黑石砖台阶	mo zhi hei shi zhuan tai jie	705
+磨制花岗岩楼梯	mo zhi hua gang yan lou ti	705
+磨制花岗岩台阶	mo zhi hua gang yan tai jie	705
+磨制硫黄	mo zhi liu huang	705
+磨制硫黄楼梯	mo zhi liu huang lou ti	705
+磨制硫黄墙	mo zhi liu huang qiang	705
+磨制硫黄台阶	mo zhi liu huang tai jie	705
+磨制凝灰岩	mo zhi ning hui yan	705
+磨制凝灰岩楼梯	mo zhi ning hui yan lou ti	705
+磨制凝灰岩墙	mo zhi ning hui yan qiang	705
+磨制凝灰岩台阶	mo zhi ning hui yan tai jie	705
+磨制闪长岩楼梯	mo zhi shan chang yan lou ti	705
+磨制闪长岩台阶	mo zhi shan chang yan tai jie	705
+磨制深板岩楼梯	mo zhi shen ban yan lou ti	705
+磨制深板岩墙	mo zhi shen ban yan qiang	705
+磨制深板岩台阶	mo zhi shen ban yan tai jie	705
+磨制玄武岩	mo zhi xuan wu yan	705
+磨制朱砂	mo zhi zhu sha	705
+磨制朱砂楼梯	mo zhi zhu sha lou ti	705
+磨制朱砂墙	mo zhi zhu sha qiang	705
+磨制朱砂台阶	mo zhi zhu sha tai jie	705
+南瓜茎	nan gua jing	705
+脑纹珊瑚	nao wen shan hu	705
+脑纹珊瑚块	nao wen shan hu kuai	705
+脑纹珊瑚扇	nao wen shan hu shan	705
+泥砖楼梯	ni zhuan lou ti	705
+泥砖墙	ni zhuan qiang	705
+泥砖台阶	ni zhuan tai jie	705
+凝灰岩楼梯	ning hui yan lou ti	705
+凝灰岩墙	ning hui yan qiang	705
+凝灰岩台阶	ning hui yan tai jie	705
+凝灰岩砖块	ning hui yan zhuan kuai	705
+凝灰岩砖楼梯	ning hui yan zhuan lou ti	705
+凝灰岩砖墙	ning hui yan zhuan qiang	705
+凝灰岩砖台阶	ning hui yan zhuan tai jie	705
+品红色床	pin hong se chuang	705
+品红色带釉陶瓦	pin hong se dai you tao wa	705
+品红色地毯	pin hong se di tan	705
+品红色混凝土	pin hong se hun ning tu	705
+品红色混凝土粉末	pin hong se hun ning tu fen mo	705
+品红色混凝土楼梯	pin hong se hun ning tu lou ti	705
+品红色混凝土台阶	pin hong se hun ning tu tai jie	705
+品红色蜡烛	pin hong se la zhu	705
+品红色旗帜	pin hong se qi zhi	705
+品红色潜影盒	pin hong se qian ying he	705
+品红色染色玻璃	pin hong se ran se bo li	705
+品红色染色玻璃板	pin hong se ran se bo li ban	705
+品红色陶瓦	pin hong se tao wa	705
+品红色羊毛	pin hong se yang mao	705
+品红色羊毛楼梯	pin hong se yang mao lou ti	705
+品红色羊毛台阶	pin hong se yang mao tai jie	705
+平滑红砂岩	ping hua hong sha yan	705
+平滑红砂岩楼梯	ping hua hong sha yan lou ti	705
+平滑红砂岩台阶	ping hua hong sha yan tai jie	705
+平滑砂岩楼梯	ping hua sha yan lou ti	705
+平滑砂岩台阶	ping hua sha yan tai jie	705
+平滑石头台阶	ping hua shi tou tai jie	705
+平滑石英楼梯	ping hua shi ying lou ti	705
+平滑石英台阶	ping hua shi ying tai jie	705
+瓶子草	ping zi cao	705
+蒲公英	pu gong ying	705
+气泡珊瑚	qi pao shan hu	705
+气泡珊瑚块	qi pao shan hu kuai	705
+气泡珊瑚扇	qi pao shan hu shan	705
+切制红砂岩	qie zhi hong sha yan	705
+切制红砂岩台阶	qie zhi hong sha yan tai jie	705
+切制砂岩台阶	qie zhi sha yan tai jie	705
+切制铜楼梯	qie zhi tong lou ti	705
+切制铜台阶	qie zhi tong tai jie	705
+青翠蛙明灯	qing cui wa ming deng	705
+青色床	qing se chuang	705
+青色带釉陶瓦	qing se dai you tao wa	705
+青色地毯	qing se di tan	705
+青色混凝土	qing se hun ning tu	705
+青色混凝土粉末	qing se hun ning tu fen mo	705
+青色混凝土楼梯	qing se hun ning tu lou ti	705
+青色混凝土台阶	qing se hun ning tu tai jie	705
+青色蜡烛	qing se la zhu	705
+青色旗帜	qing se qi zhi	705
+青色潜影盒	qing se qian ying he	705
+青色染色玻璃	qing se ran se bo li	705
+青色染色玻璃板	qing se ran se bo li ban	705
+青色陶瓦	qing se tao wa	705
+青色羊毛	qing se yang mao	705
+青色羊毛楼梯	qing se yang mao lou ti	705
+青色羊毛台阶	qing se yang mao tai jie	705
+青蛙卵	qing wa luan	705
+轻质测重压力板	qing zhi ce zhong ya li ban	705
+去皮白桦木	qu pi bai hua mu	705
+去皮苍白橡木	qu pi cang bai xiang mu	705
+去皮苍白橡木原木	qu pi cang bai xiang mu yuan mu	705
+去皮丛林木	qu pi cong lin mu	705
+去皮丛林原木	qu pi cong lin yuan mu	705
+去皮绯红菌柄	qu pi fei hong jun bing	705
+去皮绯红菌核	qu pi fei hong jun he	705
+去皮诡异菌柄	qu pi gui yi jun bing	705
+去皮诡异菌核	qu pi gui yi jun he	705
+去皮红树木	qu pi hong shu mu	705
+去皮红树原木	qu pi hong shu yuan mu	705
+去皮金合欢木	qu pi jin he huan mu	705
+去皮金合欢原木	qu pi jin he huan yuan mu	705
+去皮深色橡木	qu pi shen se xiang mu	705
+去皮橡木	qu pi xiang mu	705
+去皮杨木	qu pi yang mu	705
+去皮杨木原木	qu pi yang mu yuan mu	705
+去皮樱花木	qu pi ying hua mu	705
+去皮樱花原木	qu pi ying hua yuan mu	705
+去皮云杉木	qu pi yun shan mu	705
+去皮竹块	qu pi zhu kuai	705
+绒球葱	rong qiu cong	705
+砂岩楼梯	sha yan lou ti	705
+砂岩墙	sha yan qiang	705
+砂岩台阶	sha yan tai jie	705
+闪长岩楼梯	shan chang yan lou ti	705
+闪长岩墙	shan chang yan qiang	705
+闪长岩台阶	shan chang yan tai jie	705
+深板岩瓦楼梯	shen ban yan wa lou ti	705
+深板岩瓦墙	shen ban yan wa qiang	705
+深板岩瓦台阶	shen ban yan wa tai jie	705
+深板岩圆石楼梯	shen ban yan yuan shi lou ti	705
+深板岩圆石墙	shen ban yan yuan shi qiang	705
+深板岩圆石台阶	shen ban yan yuan shi tai jie	705
+深板岩砖楼梯	shen ban yan zhuan lou ti	705
+深板岩砖墙	shen ban yan zhuan qiang	705
+深板岩砖台阶	shen ban yan zhuan tai jie	705
+深色橡木按钮	shen se xiang mu an niu	705
+深色橡木活板门	shen se xiang mu huo ban men	705
+深色橡木楼梯	shen se xiang mu lou ti	705
+深色橡木台阶	shen se xiang mu tai jie	705
+深色橡木压力板	shen se xiang mu ya li ban	705
+深色橡木栅栏	shen se xiang mu zha lan	705
+深色橡木栅栏门	shen se xiang mu zha lan men	705
+深色橡木展示架	shen se xiang mu zhan shi jia	705
+深色橡树树叶	shen se xiang shu shu ye	705
+盛开的杜鹃树叶	sheng kai de du juan shu ye	705
+矢车菊	shi che ju	705
+石化橡木台阶	shi hua xiang mu tai jie	705
+失活的管珊瑚	shi huo de guan shan hu	705
+失活的管珊瑚块	shi huo de guan shan hu kuai	705
+失活的管珊瑚扇	shi huo de guan shan hu shan	705
+失活的火珊瑚	shi huo de huo shan hu	705
+失活的火珊瑚块	shi huo de huo shan hu kuai	705
+失活的火珊瑚扇	shi huo de huo shan hu shan	705
+失活的鹿角珊瑚	shi huo de lu jiao shan hu	705
+失活的鹿角珊瑚块	shi huo de lu jiao shan hu kuai	705
+失活的鹿角珊瑚扇	shi huo de lu jiao shan hu shan	705
+失活的脑纹珊瑚	shi huo de nao wen shan hu	705
+失活的脑纹珊瑚块	shi huo de nao wen shan hu kuai	705
+失活的脑纹珊瑚扇	shi huo de nao wen shan hu shan	705
+失活的气泡珊瑚	shi huo de qi pao shan hu	705
+失活的气泡珊瑚块	shi huo de qi pao shan hu kuai	705
+失活的气泡珊瑚扇	shi huo de qi pao shan hu shan	705
+失水恶魂	shi shui e hun	705
+石头按钮	shi tou an niu	705
+石头楼梯	shi tou lou ti	705
+石头台阶	shi tou tai jie	705
+石头压力板	shi tou ya li ban	705
+石英楼梯	shi ying lou ti	705
+石英台阶	shi ying tai jie	705
+树脂砖楼梯	shu zhi zhuan lou ti	705
+树脂砖墙	shu zhi zhuan qiang	705
+树脂砖台阶	shu zhi zhuan tai jie	705
+损坏的铁砧	sun huai de tie zhen	705
+苔石楼梯	tai shi lou ti	705
+苔石墙	tai shi qiang	705
+苔石台阶	tai shi tai jie	705
+苔石砖楼梯	tai shi zhuan lou ti	705
+苔石砖墙	tai shi zhuan qiang	705
+苔石砖台阶	tai shi zhuan tai jie	705
+甜浆果丛	tian jiang guo cong	705
+铁栏杆	tie lan gan	705
+铜灯笼	tong deng long	705
+铜傀儡像	tong kui lei xiang	705
+铜栏杆	tong lan gan	705
+铜箱子	tong xiang zi	705
+玩家的头	wan jia de tou	705
+西瓜茎	xi gua jing	705
+下界砖楼梯	xia jie zhuan lou ti	705
+下界砖墙	xia jie zhuan qiang	705
+下界砖台阶	xia jie zhuan tai jie	705
+下界砖栅栏	xia jie zhuan zha lan	705
+仙人掌	xian ren zhang	705
+仙人掌花	xian ren zhang hua	705
+镶金黑石	xiang jin hei shi	705
+橡木按钮	xiang mu an niu	705
+橡木活板门	xiang mu huo ban men	705
+橡木压力板	xiang mu ya li ban	705
+橡木栅栏门	xiang mu zha lan men	705
+橡木展示架	xiang mu zhan shi jia	705
+向日葵	xiang ri kui	705
+小麦植株	xiao mai zhi zhu	705
+小型紫晶芽	xiao xing zi jing ya	705
+锈蚀的避雷针	xiu shi de bi lei zhen	705
+锈蚀的雕纹铜块	xiu shi de diao wen tong kuai	705
+锈蚀的切制铜块	xiu shi de qie zhi tong kuai	705
+锈蚀的切制铜楼梯	xiu shi de qie zhi tong lou ti	705
+锈蚀的切制铜台阶	xiu shi de qie zhi tong tai jie	705
+锈蚀的铜灯	xiu shi de tong deng	705
+锈蚀的铜灯笼	xiu shi de tong deng long	705
+锈蚀的铜格栅	xiu shi de tong ge shan	705
+锈蚀的铜活板门	xiu shi de tong huo ban men	705
+锈蚀的铜块	xiu shi de tong kuai	705
+锈蚀的铜傀儡像	xiu shi de tong kui lei xiang	705
+锈蚀的铜栏杆	xiu shi de tong lan gan	705
+锈蚀的铜链	xiu shi de tong lian	705
+锈蚀的铜门	xiu shi de tong men	705
+锈蚀的铜箱子	xiu shi de tong xiang zi	705
+嗅探兽蛋	xiu tan shou dan	705
+虚空空气	xu kong kong qi	705
+悬挂式白桦木告示牌	xuan gua shi bai hua mu gao shi pai	705
+悬挂式苍白橡木告示牌	xuan gua shi cang bai xiang mu gao shi pai	705
+悬挂式丛林木告示牌	xuan gua shi cong lin mu gao shi pai	705
+悬挂式绯红木告示牌	xuan gua shi fei hong mu gao shi pai	705
+悬挂式诡异木告示牌	xuan gua shi gui yi mu gao shi pai	705
+悬挂式红树木告示牌	xuan gua shi hong shu mu gao shi pai	705
+悬挂式金合欢木告示牌	xuan gua shi jin he huan mu gao shi pai	705
+悬挂式深色橡木告示牌	xuan gua shi shen se xiang mu gao shi pai	705
+悬挂式橡木告示牌	xuan gua shi xiang mu gao shi pai	705
+悬挂式杨木告示牌	xuan gua shi yang mu gao shi pai	705
+悬挂式樱花木告示牌	xuan gua shi ying hua mu gao shi pai	705
+悬挂式云杉木告示牌	xuan gua shi yun shan mu gao shi pai	705
+悬挂式竹告示牌	xuan gua shi zhu gao shi pai	705
+雪砖楼梯	xue zhuan lou ti	705
+雪砖墙	xue zhuan qiang	705
+雪砖台阶	xue zhuan tai jie	705
+氧化的避雷针	yang hua de bi lei zhen	705
+氧化的雕纹铜块	yang hua de diao wen tong kuai	705
+氧化的切制铜块	yang hua de qie zhi tong kuai	705
+氧化的切制铜楼梯	yang hua de qie zhi tong lou ti	705
+氧化的切制铜台阶	yang hua de qie zhi tong tai jie	705
+氧化的铜灯	yang hua de tong deng	705
+氧化的铜灯笼	yang hua de tong deng long	705
+氧化的铜格栅	yang hua de tong ge shan	705
+氧化的铜活板门	yang hua de tong huo ban men	705
+氧化的铜块	yang hua de tong kuai	705
+氧化的铜傀儡像	yang hua de tong kui lei xiang	705
+氧化的铜栏杆	yang hua de tong lan gan	705
+氧化的铜链	yang hua de tong lian	705
+氧化的铜门	yang hua de tong men	705
+氧化的铜箱子	yang hua de tong xiang zi	705
+杨木按钮	yang mu an niu	705
+杨木活板门	yang mu huo ban men	705
+杨木楼梯	yang mu lou ti	705
+杨木门	yang mu men	705
+杨木木板	yang mu mu ban	705
+杨木台阶	yang mu tai jie	705
+杨木压力板	yang mu ya li ban	705
+杨木原木	yang mu yuan mu	705
+杨木栅栏	yang mu zha lan	705
+杨木栅栏门	yang mu zha lan men	705
+杨木展示架	yang mu zhan shi jia	705
+杨树树苗	yang shu shu miao	705
+野花簇	ye hua cu	705
+樱花木按钮	ying hua mu an niu	705
+樱花木活板门	ying hua mu huo ban men	705
+樱花木楼梯	ying hua mu lou ti	705
+樱花木门	ying hua mu men	705
+樱花木台阶	ying hua mu tai jie	705
+樱花木压力板	ying hua mu ya li ban	705
+樱花木栅栏	ying hua mu zha lan	705
+樱花木栅栏门	ying hua mu zha lan men	705
+樱花木展示架	ying hua mu zhan shi jia	705
+萤火虫灌木丛	ying huo chong guan mu cong	705
+虞美人	yu mei ren	705
+云杉木按钮	yun shan mu an niu	705
+云杉木活板门	yun shan mu huo ban men	705
+云杉木压力板	yun shan mu ya li ban	705
+云杉木栅栏门	yun shan mu zha lan men	705
+云杉木展示架	yun shan mu zhan shi jia	705
+云杉树叶	yun shan shu ye	705
+沾泥的红树根	zhan ni de hong shu gen	705
+张开的眼眸花	zhang kai de yan mou hua	705
+赭黄蛙明灯	zhe huang wa ming deng	705
+蜘蛛网	zhi zhu wang	705
+中型紫晶芽	zhong xing zi jing ya	705
+重质测重压力板	zhong zhi ce zhong ya li ban	705
+竹按钮	zhu an niu	705
+珠光蛙明灯	zhu guang wa ming deng	705
+竹活板门	zhu huo ban men	705
+猪灵的头	zhu ling de tou	705
+竹楼梯	zhu lou ti	705
+竹马赛克楼梯	zhu ma sai ke lou ti	705
+竹马赛克台阶	zhu ma sai ke tai jie	705
+朱砂楼梯	zhu sha lou ti	705
+朱砂墙	zhu sha qiang	705
+朱砂台阶	zhu sha tai jie	705
+朱砂砖	zhu sha zhuan	705
+朱砂砖楼梯	zhu sha zhuan lou ti	705
+朱砂砖墙	zhu sha zhuan qiang	705
+朱砂砖台阶	zhu sha zhuan tai jie	705
+竹台阶	zhu tai jie	705
+竹压力板	zhu ya li ban	705
+竹栅栏	zhu zha lan	705
+竹栅栏门	zhu zha lan men	705
+竹展示架	zhu zhan shi jia	705
+装有熔岩的炼药锅	zhuang you rong yan de lian yao guo	705
+装有水的炼药锅	zhuang you shui de lian yao guo	705
+装有细雪的炼药锅	zhuang you xi xue de lian yao guo	705
+紫珀楼梯	zi po lou ti	705
+紫珀台阶	zi po tai jie	705
+紫色床	zi se chuang	705
+紫色带釉陶瓦	zi se dai you tao wa	705
+紫色地毯	zi se di tan	705
+紫色混凝土	zi se hun ning tu	705
+紫色混凝土粉末	zi se hun ning tu fen mo	705
+紫色混凝土楼梯	zi se hun ning tu lou ti	705
+紫色混凝土台阶	zi se hun ning tu tai jie	705
+紫色蜡烛	zi se la zhu	705
+紫色旗帜	zi se qi zhi	705
+紫色潜影盒	zi se qian ying he	705
+紫色染色玻璃	zi se ran se bo li	705
+紫色染色玻璃板	zi se ran se bo li ban	705
+紫色陶瓦	zi se tao wa	705
+紫色羊毛	zi se yang mao	705
+紫色羊毛楼梯	zi se yang mao lou ti	705
+紫色羊毛台阶	zi se yang mao tai jie	705
+紫颂花	zi song hua	705
+紫颂植株	zi song zhi zhu	705
+棕色床	zong se chuang	705
+棕色带釉陶瓦	zong se dai you tao wa	705
+棕色地毯	zong se di tan	705
+棕色混凝土	zong se hun ning tu	705
+棕色混凝土粉末	zong se hun ning tu fen mo	705
+棕色混凝土楼梯	zong se hun ning tu lou ti	705
+棕色混凝土台阶	zong se hun ning tu tai jie	705
+棕色蜡烛	zong se la zhu	705
+棕色蘑菇	zong se mo gu	705
+棕色蘑菇方块	zong se mo gu fang kuai	705
+棕色旗帜	zong se qi zhi	705
+棕色潜影盒	zong se qian ying he	705
+棕色染色玻璃	zong se ran se bo li	705
+棕色染色玻璃板	zong se ran se bo li ban	705
+棕色陶瓦	zong se tao wa	705
+棕色羊毛	zong se yang mao	705
+棕色羊毛楼梯	zong se yang mao lou ti	705
+棕色羊毛台阶	zong se yang mao tai jie	705
+胡萝卜	hu luo bo	615
+白桦树苗盆栽	bai hua shu miao pen zai	605
+白色郁金香盆栽	bai se yu jin xiang pen zai	605
+闭合的眼眸花盆栽	bi he de yan mou hua pen zai	605
+滨菊盆栽	bin ju pen zai	605
+苍白橡树树苗盆栽	cang bai xiang shu shu miao pen zai	605
+橙色郁金香盆栽	cheng se yu jin xiang pen zai	605
+丛林树苗盆栽	cong lin shu miao pen zai	605
+凋灵玫瑰盆栽	diao ling mei gui pen zai	605
+杜鹃花丛盆栽	du juan hua cong pen zai	605
+绯红菌盆栽	fei hong jun pen zai	605
+绯红菌索盆栽	fei hong jun suo pen zai	605
+粉红色郁金香盆栽	fen hong se yu jin xiang pen zai	605
+诡异菌盆栽	gui yi jun pen zai	605
+诡异菌索盆栽	gui yi jun suo pen zai	605
+红色蘑菇盆栽	hong se mo gu pen zai	605
+红色郁金香盆栽	hong se yu jin xiang pen zai	605
+红树胎生苗盆栽	hong shu tai sheng miao pen zai	605
+火把花盆栽	huo ba hua pen zai	605
+金合欢树苗盆栽	jin he huan shu miao pen zai	605
+金蒲公英盆栽	jin pu gong ying pen zai	605
+蕨盆栽	jue pen zai	605
+枯萎的灌木盆栽	ku wei de guan mu pen zai	605
+蓝花美耳草盆栽	lan hua mei er cao pen zai	605
+兰花盆栽	lan hua pen zai	605
+铃兰盆栽	ling lan pen zai	605
+蒲公英盆栽	pu gong ying pen zai	605
+墙上的白桦木告示牌	qiang shang de bai hua mu gao shi pai	605
+墙上的白色旗帜	qiang shang de bai se qi zhi	605
+墙上的苍白橡木告示牌	qiang shang de cang bai xiang mu gao shi pai	605
+墙上的橙色旗帜	qiang shang de cheng se qi zhi	605
+墙上的丛林木告示牌	qiang shang de cong lin mu gao shi pai	605
+墙上的淡灰色旗帜	qiang shang de dan hui se qi zhi	605
+墙上的淡蓝色旗帜	qiang shang de dan lan se qi zhi	605
+墙上的凋灵骷髅头颅	qiang shang de diao ling ku lou tou lu	605
+墙上的绯红木告示牌	qiang shang de fei hong mu gao shi pai	605
+墙上的粉红色旗帜	qiang shang de fen hong se qi zhi	605
+墙上的管珊瑚扇	qiang shang de guan shan hu shan	605
+墙上的诡异木告示牌	qiang shang de gui yi mu gao shi pai	605
+墙上的黑色旗帜	qiang shang de hei se qi zhi	605
+墙上的红色旗帜	qiang shang de hong se qi zhi	605
+墙上的红石火把	qiang shang de hong shi huo ba	605
+墙上的红树木告示牌	qiang shang de hong shu mu gao shi pai	605
+墙上的黄绿色旗帜	qiang shang de huang lv se qi zhi	605
+墙上的黄色旗帜	qiang shang de huang se qi zhi	605
+墙上的灰色旗帜	qiang shang de hui se qi zhi	605
+墙上的火把	qiang shang de huo ba	605
+墙上的火珊瑚扇	qiang shang de huo shan hu shan	605
+墙上的僵尸的头	qiang shang de jiang shi de tou	605
+墙上的金合欢木告示牌	qiang shang de jin he huan mu gao shi pai	605
+墙上的苦力怕的头	qiang shang de ku li pa de tou	605
+墙上的骷髅头颅	qiang shang de ku lou tou lu	605
+墙上的蓝色旗帜	qiang shang de lan se qi zhi	605
+墙上的灵魂火把	qiang shang de ling hun huo ba	605
+墙上的龙首	qiang shang de long shou	605
+墙上的鹿角珊瑚扇	qiang shang de lu jiao shan hu shan	605
+墙上的绿色旗帜	qiang shang de lv se qi zhi	605
+墙上的脑纹珊瑚扇	qiang shang de nao wen shan hu shan	605
+墙上的品红色旗帜	qiang shang de pin hong se qi zhi	605
+墙上的气泡珊瑚扇	qiang shang de qi pao shan hu shan	605
+墙上的青色旗帜	qiang shang de qing se qi zhi	605
+墙上的深色橡木告示牌	qiang shang de shen se xiang mu gao shi pai	605
+墙上的失活管珊瑚扇	qiang shang de shi huo guan shan hu shan	605
+墙上的失活火珊瑚扇	qiang shang de shi huo huo shan hu shan	605
+墙上的失活鹿角珊瑚扇	qiang shang de shi huo lu jiao shan hu shan	605
+墙上的失活脑纹珊瑚扇	qiang shang de shi huo nao wen shan hu shan	605
+墙上的失活气泡珊瑚扇	qiang shang de shi huo qi pao shan hu shan	605
+墙上的铜火把	qiang shang de tong huo ba	605
+墙上的玩家的头	qiang shang de wan jia de tou	605
+墙上的橡木告示牌	qiang shang de xiang mu gao shi pai	605
+墙上的悬挂式白桦木告示牌	qiang shang de xuan gua shi bai hua mu gao shi pai	605
+墙上的悬挂式丛林木告示牌	qiang shang de xuan gua shi cong lin mu gao shi pai	605
+墙上的悬挂式绯红木告示牌	qiang shang de xuan gua shi fei hong mu gao shi pai	605
+墙上的悬挂式诡异木告示牌	qiang shang de xuan gua shi gui yi mu gao shi pai	605
+墙上的悬挂式红树木告示牌	qiang shang de xuan gua shi hong shu mu gao shi pai	605
+墙上的悬挂式橡木告示牌	qiang shang de xuan gua shi xiang mu gao shi pai	605
+墙上的悬挂式杨木告示牌	qiang shang de xuan gua shi yang mu gao shi pai	605
+墙上的悬挂式樱花木告示牌	qiang shang de xuan gua shi ying hua mu gao shi pai	605
+墙上的悬挂式云杉木告示牌	qiang shang de xuan gua shi yun shan mu gao shi pai	605
+墙上的悬挂式竹告示牌	qiang shang de xuan gua shi zhu gao shi pai	605
+墙上的杨木告示牌	qiang shang de yang mu gao shi pai	605
+墙上的樱花木告示牌	qiang shang de ying hua mu gao shi pai	605
+墙上的云杉木告示牌	qiang shang de yun shan mu gao shi pai	605
+墙上的竹告示牌	qiang shang de zhu gao shi pai	605
+墙上的猪灵的头	qiang shang de zhu ling de tou	605
+墙上的紫色旗帜	qiang shang de zi se qi zhi	605
+墙上的棕色旗帜	qiang shang de zong se qi zhi	605
+墙上悬挂式苍白橡木告示牌	qiang shang xuan gua shi cang bai xiang mu gao shi pai	605
+墙上悬挂式金合欢木告示牌	qiang shang xuan gua shi jin he huan mu gao shi pai	605
+墙上悬挂式深色橡木告示牌	qiang shang xuan gua shi shen se xiang mu gao shi pai	605
+绒球葱盆栽	rong qiu cong pen zai	605
+深色橡树树苗盆栽	shen se xiang shu shu miao pen zai	605
+盛开的杜鹃花丛盆栽	sheng kai de du juan hua cong pen zai	605
+矢车菊盆栽	shi che ju pen zai	605
+涂蜡的斑驳避雷针	tu la de ban bo bi lei zhen	605
+涂蜡的斑驳雕纹铜块	tu la de ban bo diao wen tong kuai	605
+涂蜡的斑驳切制铜块	tu la de ban bo qie zhi tong kuai	605
+涂蜡的斑驳切制铜楼梯	tu la de ban bo qie zhi tong lou ti	605
+涂蜡的斑驳切制铜台阶	tu la de ban bo qie zhi tong tai jie	605
+涂蜡的斑驳铜灯	tu la de ban bo tong deng	605
+涂蜡的斑驳铜灯笼	tu la de ban bo tong deng long	605
+涂蜡的斑驳铜格栅	tu la de ban bo tong ge shan	605
+涂蜡的斑驳铜活板门	tu la de ban bo tong huo ban men	605
+涂蜡的斑驳铜块	tu la de ban bo tong kuai	605
+涂蜡的斑驳铜傀儡像	tu la de ban bo tong kui lei xiang	605
+涂蜡的斑驳铜栏杆	tu la de ban bo tong lan gan	605
+涂蜡的斑驳铜链	tu la de ban bo tong lian	605
+涂蜡的斑驳铜门	tu la de ban bo tong men	605
+涂蜡的斑驳铜箱子	tu la de ban bo tong xiang zi	605
+涂蜡的避雷针	tu la de bi lei zhen	605
+涂蜡的雕纹铜块	tu la de diao wen tong kuai	605
+涂蜡的切制铜块	tu la de qie zhi tong kuai	605
+涂蜡的切制铜楼梯	tu la de qie zhi tong lou ti	605
+涂蜡的切制铜台阶	tu la de qie zhi tong tai jie	605
+涂蜡的铜灯	tu la de tong deng	605
+涂蜡的铜灯笼	tu la de tong deng long	605
+涂蜡的铜格栅	tu la de tong ge shan	605
+涂蜡的铜活板门	tu la de tong huo ban men	605
+涂蜡的铜块	tu la de tong kuai	605
+涂蜡的铜傀儡像	tu la de tong kui lei xiang	605
+涂蜡的铜栏杆	tu la de tong lan gan	605
+涂蜡的铜链	tu la de tong lian	605
+涂蜡的铜门	tu la de tong men	605
+涂蜡的铜箱子	tu la de tong xiang zi	605
+涂蜡的锈蚀避雷针	tu la de xiu shi bi lei zhen	605
+涂蜡的锈蚀雕纹铜块	tu la de xiu shi diao wen tong kuai	605
+涂蜡的锈蚀切制铜块	tu la de xiu shi qie zhi tong kuai	605
+涂蜡的锈蚀切制铜楼梯	tu la de xiu shi qie zhi tong lou ti	605
+涂蜡的锈蚀切制铜台阶	tu la de xiu shi qie zhi tong tai jie	605
+涂蜡的锈蚀铜灯	tu la de xiu shi tong deng	605
+涂蜡的锈蚀铜灯笼	tu la de xiu shi tong deng long	605
+涂蜡的锈蚀铜格栅	tu la de xiu shi tong ge shan	605
+涂蜡的锈蚀铜活板门	tu la de xiu shi tong huo ban men	605
+涂蜡的锈蚀铜块	tu la de xiu shi tong kuai	605
+涂蜡的锈蚀铜傀儡像	tu la de xiu shi tong kui lei xiang	605
+涂蜡的锈蚀铜栏杆	tu la de xiu shi tong lan gan	605
+涂蜡的锈蚀铜链	tu la de xiu shi tong lian	605
+涂蜡的锈蚀铜门	tu la de xiu shi tong men	605
+涂蜡的锈蚀铜箱子	tu la de xiu shi tong xiang zi	605
+涂蜡的氧化避雷针	tu la de yang hua bi lei zhen	605
+涂蜡的氧化雕纹铜块	tu la de yang hua diao wen tong kuai	605
+涂蜡的氧化切制铜块	tu la de yang hua qie zhi tong kuai	605
+涂蜡的氧化切制铜楼梯	tu la de yang hua qie zhi tong lou ti	605
+涂蜡的氧化切制铜台阶	tu la de yang hua qie zhi tong tai jie	605
+涂蜡的氧化铜灯	tu la de yang hua tong deng	605
+涂蜡的氧化铜灯笼	tu la de yang hua tong deng long	605
+涂蜡的氧化铜格栅	tu la de yang hua tong ge shan	605
+涂蜡的氧化铜活板门	tu la de yang hua tong huo ban men	605
+涂蜡的氧化铜块	tu la de yang hua tong kuai	605
+涂蜡的氧化铜傀儡像	tu la de yang hua tong kui lei xiang	605
+涂蜡的氧化铜栏杆	tu la de yang hua tong lan gan	605
+涂蜡的氧化铜链	tu la de yang hua tong lian	605
+涂蜡的氧化铜门	tu la de yang hua tong men	605
+涂蜡的氧化铜箱子	tu la de yang hua tong xiang zi	605
+仙人掌盆栽	xian ren zhang pen zai	605
+橡树树苗盆栽	xiang shu shu miao pen zai	605
+杨树树苗盆栽	yang shu shu miao pen zai	605
+樱花树苗盆栽	ying hua shu miao pen zai	605
+虞美人盆栽	yu mei ren pen zai	605
+云杉树苗盆栽	yun shan shu miao pen zai	605
+张开的眼眸花盆栽	zhang kai de yan mou hua pen zai	605
+竹子盆栽	zhu zi pen zai	605
+棕色蘑菇盆栽	zong se mo gu pen zai	605
+滨菊	bin ju	560
+冰晶	bing jing	560
+冰锥	bing zhui	560
+玻璃	bo li	560
+磁石	ci shi	560
+脆冰	cui bing	560
+丁香	ding xiang	560
+蜂巢	feng chao	560
+蜂箱	feng xiang	560
+甘蔗	gan zhe	560
+讲台	jiang tai	560
+空气	kong qi	560
+兰花	lan hua	560
+铃兰	ling lan	560
+硫黄	liu huang	560
+龙首	long shou	560
+牡丹	mu dan	560
+南瓜	nan gua	560
+泥砖	ni zhuan	560
+屏障	ping zhang	560
+石砖	shi zhuan	560
+霜冰	shuang bing	560
+睡莲	shui lian	560
+藤蔓	teng wan	560
+铁链	tie lian	560
+铜链	tong lian	560
+铜门	tong men	560
+西瓜	xi gua	560
+雪砖	xue zhuan	560
+杨木	yang mu	560
+炸药	zha yao	560
+竹门	zhu men	560
+朱砂	zhu sha	560
+竹笋	zhu sun	560
+竹子	zhu zi	560
+冰	bing	55
+火	huo	55
+蕨	jue	55
+水	shui	55
+雪	xue	55
+钟	zhong	55
+
+# 物品 · Java 版
+末影珍珠	mo ying zhen zhu	895
+不死图腾	bu si tu teng	890
+附魔金苹果	fu mo jin ping guo	890
+附魔之瓶	fu mo zhi ping	890
+漏斗矿车	lou dou kuang che	890
+绿宝石	lv bao shi	890
+末影之眼	mo ying zhi yan	890
+鞘翅	qiao chi	890
+青金石	qing jin shi	890
+三叉戟	san cha ji	890
+下界合金锭	xia jie he jin ding	890
+下界合金镐	xia jie he jin gao	890
+下界合金剑	xia jie he jin jian	890
+下界合金升级	xia jie he jin sheng ji	890
+钻石镐	zuan shi gao	890
+钻石剑	zuan shi jian	890
+附魔书	fu mo shu	880
+钓鱼竿	diao yu gan	835
+金镐	jin gao	835
+金胡萝卜	jin hu luo bo	835
+金苹果	jin ping guo	835
+命令方块矿车	ming ling fang kuai kuang che	835
+末地水晶	mo di shui jing	835
+木镐	mu gao	835
+石镐	shi gao	835
+收纳袋	shou na dai	835
+铁镐	tie gao	835
+望远镜	wang yuan jing	835
+烟花火箭	yan hua huo jian	835
+药水	yao shui	835
+重锤	zhong chui	835
+钻石锄	zuan shi chu	835
+钻石斧	zuan shi fu	835
+钻石护腿	zuan shi hu tui	835
+钻石锹	zuan shi qiao	835
+钻石头盔	zuan shi tou kui	835
+钻石胸甲	zuan shi xiong jia	835
+钻石靴子	zuan shi xue zi	835
+骨粉	gu fen	825
+火药	huo yao	825
+烈焰棒	lie yan bang	825
+烈焰粉	lie yan fen	825
+下界之星	xia jie zhi xing	825
+橡木船	xiang mu chuan	825
+粗金	cu jin	820
+粗铁	cu tie	820
+粗铜	cu tong	820
+动力矿车	dong li kuang che	820
+金锭	jin ding	820
+金粒	jin li	820
+矿车	kuang che	820
+铁锭	tie ding	820
+铁粒	tie li	820
+铜锭	tong ding	820
+下界合金碎片	xia jie he jin sui pian	820
+下界石英	xia jie shi ying	820
+运输矿车	yun shu kuang che	820
+紫水晶碎片	zi shui jing sui pian	820
+钻石	zuan shi	820
+盾牌	dun pai	790
+拴绳	shuan sheng	790
+玻璃瓶	bo li ping	785
+盔甲架	kui jia jia	785
+物品展示框	wu pin zhan shi kuang	785
+荧光物品展示框	ying guang wu pin zhan shi kuang	785
+不祥试炼钥匙	bu xiang shi lian yao shi	780
+风弹	feng dan	780
+回响碎片	hui xiang sui pian	780
+试炼钥匙	shi lian yao shi	780
+树脂砖	shu zhi zhuan	780
+旋风棒	xuan feng bang	780
+黏液球	nian ye qiu	775
+河豚	he tun	765
+热带鱼	re dai yu	765
+火焰弹	huo yan dan	760
+金剑	jin jian	760
+龙息	long xi	760
+木剑	mu jian	760
+喷溅药水	pen jian yao shui	760
+石剑	shi jian	760
+铁剑	tie jian	760
+滞留药水	zhi liu yao shui	760
+烟火之星	yan huo zhi xing	750
+爱心纹样陶片	ai xin wen yang tao pian	745
+白桦木船	bai hua mu chuan	745
+白桦木运输船	bai hua mu yun shu chuan	745
+白色染料	bai se ran liao	745
+白色收纳袋	bai se shou na dai	745
+白色挽具	bai se wan ju	745
+白色坐垫	bai se zuo dian	745
+爆裂紫颂果	bao lie zi song guo	745
+悲恸纹样陶片	bei tong wen yang tao pian	745
+波纹边旗帜图案	bo wen bian qi zhi tu an	745
+不祥之瓶	bu xiang zhi ping	745
+采矿纹样陶片	cai kuang wen yang tao pian	745
+苍白橡木船	cang bai xiang mu chuan	745
+苍白橡木运输船	cang bai xiang mu yun shu chuan	745
+藏宝图	cang bao tu	745
+唱片残片	chang pian can pian	745
+潮汐盔甲纹饰	chao xi kui jia wen shi	745
+橙色染料	cheng se ran liao	745
+橙色收纳袋	cheng se shou na dai	745
+橙色挽具	cheng se wan ju	745
+橙色坐垫	cheng se zuo dian	745
+垂钓纹样陶片	chui diao wen yang tao pian	745
+丛林木船	cong lin mu chuan	745
+丛林木运输船	cong lin mu yun shu chuan	745
+丛林神庙地图	cong lin shen miao di tu	745
+打火石	da huo shi	745
+淡灰色染料	dan hui se ran liao	745
+淡灰色收纳袋	dan hui se shou na dai	745
+淡灰色挽具	dan hui se wan ju	745
+淡灰色坐垫	dan hui se zuo dian	745
+淡蓝色染料	dan lan se ran liao	745
+淡蓝色收纳袋	dan lan se shou na dai	745
+淡蓝色挽具	dan lan se wan ju	745
+淡蓝色坐垫	dan lan se zuo dian	745
+地球旗帜图案	di qiu qi zhi tu an	745
+毒马铃薯	du ma ling shu	745
+恶魂之泪	e hun zhi lei	745
+发酵蛛眼	fa jiao zhu yan	745
+废弃营地地图	fei qi ying di di tu	745
+粉红色染料	fen hong se ran liao	745
+粉红色收纳袋	fen hong se shou na dai	745
+粉红色挽具	fen hong se wan ju	745
+粉红色坐垫	fen hong se zuo dian	745
+蜂蜜瓶	feng mi ping	745
+富饶纹样陶片	fu rao wen yang tao pian	745
+干海带	gan hai dai	745
+弓箭纹样陶片	gong jian wen yang tao pian	745
+雇主盔甲纹饰	gu zhu kui jia wen shi	745
+刮削纹样陶片	gua xue wen yang tao pian	745
+光灵箭	guang ling jian	745
+诡异菌钓竿	gui yi jun diao gan	745
+鲑鱼桶	gui yu tong	745
+海岸盔甲纹饰	hai an kui jia wen shi	745
+海底神殿地图	hai di shen dian di tu	745
+海龟壳	hai gui ke	745
+海龟鳞甲	hai gui lin jia	745
+海晶砂粒	hai jing sha li	745
+海晶碎片	hai jing sui pian	745
+海洋之心	hai yang zhi xin	745
+河豚桶	he tun tong	745
+黑色染料	hei se ran liao	745
+黑色收纳袋	hei se shou na dai	745
+黑色挽具	hei se wan ju	745
+黑色坐垫	hei se zuo dian	745
+红色染料	hong se ran liao	745
+红色收纳袋	hong se shou na dai	745
+红色挽具	hong se wan ju	745
+红色坐垫	hong se zuo dian	745
+红树木船	hong shu mu chuan	745
+红树木运输船	hong shu mu yun shu chuan	745
+胡萝卜钓竿	hu luo bo diao gan	745
+花朵盾徽旗帜图案	hua duo dun hui qi zhi tu an	745
+幻翼膜	huan yi mo	745
+黄绿色染料	huang lv se ran liao	745
+黄绿色收纳袋	huang lv se shou na dai	745
+黄绿色挽具	huang lv se wan ju	745
+黄绿色坐垫	huang lv se zuo dian	745
+黄色染料	huang se ran liao	745
+黄色收纳袋	huang se shou na dai	745
+黄色挽具	huang se wan ju	745
+黄色坐垫	huang se zuo dian	745
+荒野盔甲纹饰	huang ye kui jia wen shi	745
+徽标旗帜图案	hui biao qi zhi tu an	745
+灰色染料	hui se ran liao	745
+灰色收纳袋	hui se shou na dai	745
+灰色挽具	hui se wan ju	745
+灰色坐垫	hui se zuo dian	745
+佳酿纹样陶片	jia niang wen yang tao pian	745
+监守盔甲纹饰	jian shou kui jia wen shi	745
+尖塔盔甲纹饰	jian ta kui jia wen shi	745
+金合欢木船	jin he huan mu chuan	745
+金合欢木运输船	jin he huan mu yun shu chuan	745
+金护腿	jin hu tui	745
+金马铠	jin ma kai	745
+金头盔	jin tou kui	745
+金胸甲	jin xiong jia	745
+金靴子	jin xue zi	745
+金鹦鹉螺铠	jin ying wu luo kai	745
+举臂纹样陶片	ju bi wen yang tao pian	745
+烤马铃薯	kao ma ling shu	745
+蝌蚪桶	ke dou tong	745
+空地图	kong di tu	745
+苦力怕盾徽旗帜图案	ku li pa dun hui qi zhi tu an	745
+蓝色鸡蛋	lan se ji dan	745
+蓝色染料	lan se ran liao	745
+蓝色收纳袋	lan se shou na dai	745
+蓝色挽具	lan se wan ju	745
+蓝色坐垫	lan se zuo dian	745
+狼嚎纹样陶片	lang hao wen yang tao pian	745
+肋骨盔甲纹饰	lei gu kui jia wen shi	745
+利刃纹样陶片	li ren wen yang tao pian	745
+烈焰纹样陶片	lie yan wen yang tao pian	745
+林地府邸地图	lin di fu di di tu	745
+硫方怪桶	liu fang guai tong	745
+绿色染料	lv se ran liao	745
+绿色收纳袋	lv se shou na dai	745
+绿色挽具	lv se wan ju	745
+绿色坐垫	lv se zuo dian	745
+埋藏的废弃矿井地图	mai cang de fei qi kuang jing di tu	745
+埋藏的试炼密室地图	mai cang de shi lian mi shi di tu	745
+埋藏的远古城市地图	mai cang de yuan gu cheng shi di tu	745
+麦捆纹样陶片	mai kun wen yang tao pian	745
+美西螈桶	mei xi yuan tong	745
+谜之炖菜	mi zhi dun cai	745
+命名牌	ming ming pai	745
+蘑菇煲	mo gu bao	745
+牧民盔甲纹饰	mu min kui jia wen shi	745
+南瓜派	nan gua pai	745
+恼鬼盔甲纹饰	nao gui kui jia wen shi	745
+黏土球	nian tu qiu	745
+暖水海底废墟地图	nuan shui hai di fei xu di tu	745
+皮革裤子	pi ge ku zi	745
+皮革马铠	pi ge ma kai	745
+皮革帽子	pi ge mao zi	745
+皮革外套	pi ge wai tao	745
+皮革靴子	pi ge xue zi	745
+品红色染料	pin hong se ran liao	745
+品红色收纳袋	pin hong se shou na dai	745
+品红色挽具	pin hong se wan ju	745
+品红色坐垫	pin hong se zuo dian	745
+平原村庄地图	ping yuan cun zhuang di tu	745
+潜影壳	qian ying ke	745
+青色染料	qing se ran liao	745
+青色收纳袋	qing se shou na dai	745
+青色挽具	qing se wan ju	745
+青色坐垫	qing se zuo dian	745
+犰狳鳞甲	qiu yu lin jia	745
+热带草原村庄地图	re dai cao yuan cun zhuang di tu	745
+热带鱼桶	re dai yu tong	745
+熔岩桶	rong yan tong	745
+沙漠村庄地图	sha mo cun zhuang di tu	745
+沙漠神殿地图	sha mo shen dian di tu	745
+沙丘盔甲纹饰	sha qiu kui jia wen shi	745
+闪烁的西瓜片	shan shuo de xi gua pian	745
+山羊角	shan yang jiao	745
+哨兵盔甲纹饰	shao bing kui jia wen shi	745
+深色橡木船	shen se xiang mu chuan	745
+深色橡木运输船	shen se xiang mu yun shu chuan	745
+生鲑鱼	sheng gui yu	745
+生鸡肉	sheng ji rou	745
+生牛肉	sheng niu rou	745
+生兔肉	sheng tu rou	745
+生鳕鱼	sheng xue yu	745
+生羊肉	sheng yang rou	745
+生猪排	sheng zhu pai	745
+熟鲑鱼	shu gui yu	745
+熟鸡肉	shu ji rou	745
+熟兔肉	shu tu rou	745
+熟鳕鱼	shu xue yu	745
+熟羊肉	shu yang rou	745
+树荫纹样陶片	shu yin wen yang tao pian	745
+书与笔	shu yu bi	745
+熟猪排	shu zhu pai	745
+塑造盔甲纹饰	su zao kui jia wen shi	745
+锁链护腿	suo lian hu tui	745
+锁链头盔	suo lian tou kui	745
+锁链胸甲	suo lian xiong jia	745
+锁链靴子	suo lian xue zi	745
+探险纹样陶片	tan xian wen yang tao pian	745
+甜菜汤	tian cai tang	745
+调试棒	tiao shi bang	745
+铁护腿	tie hu tui	745
+铁马铠	tie ma kai	745
+铁头盔	tie tou kui	745
+铁胸甲	tie xiong jia	745
+铁靴子	tie xue zi	745
+铁鹦鹉螺铠	tie ying wu luo kai	745
+铜护腿	tong hu tui	745
+铜马铠	tong ma kai	745
+铜头盔	tong tou kui	745
+铜胸甲	tong xiong jia	745
+铜靴子	tong xue zi	745
+铜鹦鹉螺铠	tong ying wu luo kai	745
+头颅盾徽旗帜图案	tou lu dun hui qi zhi tu an	745
+头颅纹样陶片	tou lu wen yang tao pian	745
+兔肉煲	tu rou bao	745
+兔子脚	tu zi jiao	745
+兔子皮	tu zi pi	745
+危机纹样陶片	wei ji wen yang tao pian	745
+涡流盔甲纹饰	wo liu kui jia wen shi	745
+涡流旗帜图案	wo liu qi zhi tu an	745
+涡流纹样陶片	wo liu wen yang tao pian	745
+西瓜片	xi gua pian	745
+细雪桶	xi xue tong	745
+下界合金锄	xia jie he jin chu	745
+下界合金斧	xia jie he jin fu	745
+下界合金护腿	xia jie he jin hu tui	745
+下界合金马铠	xia jie he jin ma kai	745
+下界合金矛	xia jie he jin mao	745
+下界合金锹	xia jie he jin qiao	745
+下界合金头盔	xia jie he jin tou kui	745
+下界合金胸甲	xia jie he jin xiong jia	745
+下界合金靴子	xia jie he jin xue zi	745
+下界合金鹦鹉螺铠	xia jie he jin ying wu luo kai	745
+下界砖	xia jie zhuan	745
+向导盔甲纹饰	xiang dao kui jia wen shi	745
+镶铆盔甲纹饰	xiang mao kui jia wen shi	745
+橡木运输船	xiang mu yun shu chuan	745
+心碎纹样陶片	xin sui wen yang tao pian	745
+嗅探纹样陶片	xiu tan wen yang tao pian	745
+旋风旗帜图案	xuan feng qi zhi tu an	745
+旋风纹样陶片	xuan feng wen yang tao pian	745
+鳕鱼桶	xue yu tong	745
+雪原村庄地图	xue yuan cun zhuang di tu	745
+岩浆膏	yan jiang gao	745
+眼眸盔甲纹饰	yan mou kui jia wen shi	745
+杨木船	yang mu chuan	745
+杨木运输船	yang mu yun shu chuan	745
+音乐唱片	yin yue chang pian	745
+荧光墨囊	ying guang mo nang	745
+樱花木船	ying hua mu chuan	745
+樱花木运输船	ying hua mu yun shu chuan	745
+鹦鹉螺壳	ying wu luo ke	745
+幽静盔甲纹饰	you jing kui jia wen shi	745
+云杉木船	yun shan mu chuan	745
+云杉木运输船	yun shan mu yun shu chuan	745
+运输竹筏	yun shu zhu fa	745
+炸药矿车	zha yao kuang che	745
+沼泽小屋地图	zhao ze xiao wu di tu	745
+珍宝纹样陶片	zhen bao wen yang tao pian	745
+针叶林村庄地图	zhen ye lin cun zhuang di tu	745
+指南针	zhi nan zhen	745
+知识之书	zhi shi zhi shu	745
+挚友纹样陶片	zhi you wen yang tao pian	745
+蜘蛛眼	zhi zhu yan	745
+猪鼻盔甲纹饰	zhu bi kui jia wen shi	745
+猪鼻旗帜图案	zhu bi qi zhi tu an	745
+砖纹旗帜图案	zhuan wen qi zhi tu an	745
+追溯指针	zhui su zhi zhen	745
+紫色染料	zi se ran liao	745
+紫色收纳袋	zi se shou na dai	745
+紫色挽具	zi se wan ju	745
+紫色坐垫	zi se zuo dian	745
+紫颂果	zi song guo	745
+棕色鸡蛋	zong se ji dan	745
+棕色染料	zong se ran liao	745
+棕色收纳袋	zong se shou na dai	745
+棕色挽具	zong se wan ju	745
+棕色坐垫	zong se zuo dian	745
+钻石马铠	zuan shi ma kai	745
+钻石矛	zuan shi mao	745
+钻石鹦鹉螺铠	zuan shi ying wu luo kai	745
+煤炭	mei tan	740
+木炭	mu tan	740
+燧石	sui shi	740
+豹猫刷怪蛋	bao mao shua guai dan	705
+北极熊刷怪蛋	bei ji xiong shua guai dan	705
+蝙蝠刷怪蛋	bian fu shua guai dan	705
+炽足兽刷怪蛋	chi zu shou shua guai dan	705
+村民刷怪蛋	cun min shua guai dan	705
+凋灵骷髅刷怪蛋	diao ling ku lou shua guai dan	705
+凋灵刷怪蛋	diao ling shua guai dan	705
+冻尸刷怪蛋	dong shi shua guai dan	705
+洞穴蜘蛛刷怪蛋	dong xue zhi zhu shua guai dan	705
+蠹虫刷怪蛋	du chong shua guai dan	705
+恶魂刷怪蛋	e hun shua guai dan	705
+发光鱿鱼刷怪蛋	fa guang you yu shua guai dan	705
+嘎枝刷怪蛋	ga zhi shua guai dan	705
+鲑鱼刷怪蛋	gui yu shua guai dan	705
+海龟刷怪蛋	hai gui shua guai dan	705
+海豚刷怪蛋	hai tun shua guai dan	705
+河豚刷怪蛋	he tun shua guai dan	705
+狐狸刷怪蛋	hu li shua guai dan	705
+唤魔者刷怪蛋	huan mo zhe shua guai dan	705
+幻翼刷怪蛋	huan yi shua guai dan	705
+鸡刷怪蛋	ji shua guai dan	705
+监守者刷怪蛋	jian shou zhe shua guai dan	705
+僵尸村民刷怪蛋	jiang shi cun min shua guai dan	705
+僵尸马刷怪蛋	jiang shi ma shua guai dan	705
+僵尸刷怪蛋	jiang shi shua guai dan	705
+僵尸鹦鹉螺刷怪蛋	jiang shi ying wu luo shua guai dan	705
+僵尸疣猪兽刷怪蛋	jiang shi you zhu shou shua guai dan	705
+僵尸猪灵刷怪蛋	jiang shi zhu ling shua guai dan	705
+焦骸刷怪蛋	jiao hai shua guai dan	705
+劫掠兽刷怪蛋	jie lve shou shua guai dan	705
+蝌蚪刷怪蛋	ke dou shua guai dan	705
+苦力怕刷怪蛋	ku li pa shua guai dan	705
+骷髅马刷怪蛋	ku lou ma shua guai dan	705
+骷髅刷怪蛋	ku lou shua guai dan	705
+快乐恶魂刷怪蛋	kuai le e hun shua guai dan	705
+狼刷怪蛋	lang shua guai dan	705
+烈焰人刷怪蛋	lie yan ren shua guai dan	705
+硫方怪刷怪蛋	liu fang guai shua guai dan	705
+流浪商人刷怪蛋	liu lang shang ren shua guai dan	705
+流浪者刷怪蛋	liu lang zhe shua guai dan	705
+骡刷怪蛋	luo shua guai dan	705
+骆驼尸壳刷怪蛋	luo tuo shi ke shua guai dan	705
+骆驼刷怪蛋	luo tuo shua guai dan	705
+驴刷怪蛋	lv shua guai dan	705
+掠夺者刷怪蛋	lve duo zhe shua guai dan	705
+马刷怪蛋	ma shua guai dan	705
+猫刷怪蛋	mao shua guai dan	705
+美西螈刷怪蛋	mei xi yuan shua guai dan	705
+蜜蜂刷怪蛋	mi feng shua guai dan	705
+绵羊刷怪蛋	mian yang shua guai dan	705
+末影龙刷怪蛋	mo ying long shua guai dan	705
+末影螨刷怪蛋	mo ying man shua guai dan	705
+末影人刷怪蛋	mo ying ren shua guai dan	705
+哞菇刷怪蛋	mou gu shua guai dan	705
+恼鬼刷怪蛋	nao gui shua guai dan	705
+溺尸刷怪蛋	ni shi shua guai dan	705
+牛刷怪蛋	niu shua guai dan	705
+女巫刷怪蛋	nv wu shua guai dan	705
+潜影贝刷怪蛋	qian ying bei shua guai dan	705
+青蛙刷怪蛋	qing wa shua guai dan	705
+犰狳刷怪蛋	qiu yu shua guai dan	705
+热带鱼刷怪蛋	re dai yu shua guai dan	705
+山羊刷怪蛋	shan yang shua guai dan	705
+尸壳刷怪蛋	shi ke shua guai dan	705
+史莱姆刷怪蛋	shi lai mu shua guai dan	705
+守卫者刷怪蛋	shou wei zhe shua guai dan	705
+铁傀儡刷怪蛋	tie kui lei shua guai dan	705
+铜傀儡刷怪蛋	tong kui lei shua guai dan	705
+兔子刷怪蛋	tu zi shua guai dan	705
+卫道士刷怪蛋	wei dao shi shua guai dan	705
+行商羊驼刷怪蛋	xing shang yang tuo shua guai dan	705
+熊猫刷怪蛋	xiong mao shua guai dan	705
+嗅探兽刷怪蛋	xiu tan shou shua guai dan	705
+旋风人刷怪蛋	xuan feng ren shua guai dan	705
+雪傀儡刷怪蛋	xue kui lei shua guai dan	705
+鳕鱼刷怪蛋	xue yu shua guai dan	705
+岩浆怪刷怪蛋	yan jiang guai shua guai dan	705
+羊驼刷怪蛋	yang tuo shua guai dan	705
+鹦鹉螺刷怪蛋	ying wu luo shua guai dan	705
+鹦鹉刷怪蛋	ying wu shua guai dan	705
+鱿鱼刷怪蛋	you yu shua guai dan	705
+疣猪兽刷怪蛋	you zhu shou shua guai dan	705
+远古守卫者刷怪蛋	yuan gu shou wei zhe shua guai dan	705
+悦灵刷怪蛋	yue ling shua guai dan	705
+沼骸刷怪蛋	zhao hai shua guai dan	705
+蜘蛛刷怪蛋	zhi zhu shua guai dan	705
+猪灵蛮兵刷怪蛋	zhu ling man bing shua guai dan	705
+猪灵刷怪蛋	zhu ling shua guai dan	705
+猪刷怪蛋	zhu shua guai dan	705
+金斧	jin fu	700
+水桶	shui tong	695
+荧石粉	ying shi fen	690
+冰球	bing qiu	560
+成书	cheng shu	560
+地图	di tu	560
+腐肉	fu rou	560
+骨头	gu tou	560
+红砖	hong zhuan	560
+鸡蛋	ji dan	560
+剪刀	jian dao	560
+金锄	jin chu	560
+金矛	jin mao	560
+金锹	jin qiao	560
+狼铠	lang kai	560
+蜜脾	mi pi	560
+面包	mian bao	560
+墨囊	mo nang	560
+木锄	mu chu	560
+木斧	mu fu	560
+木棍	mu gun	560
+木矛	mu mao	560
+木锹	mu qiao	560
+奶桶	nai tong	560
+牛排	niu pai	560
+皮革	pi ge	560
+苹果	ping guo	560
+曲奇	qu qi	560
+石锄	shi chu	560
+石斧	shi fu	560
+石矛	shi mao	560
+石锹	shi qiao	560
+时钟	shi zhong	560
+刷子	shua zi	560
+铁锄	tie chu	560
+铁斧	tie fu	560
+铁矛	tie mao	560
+铁锹	tie qiao	560
+铁桶	tie tong	560
+铜锄	tong chu	560
+铜斧	tong fu	560
+铜镐	tong gao	560
+铜剑	tong jian	560
+铜粒	tong li	560
+铜矛	tong mao	560
+铜锹	tong qiao	560
+小麦	xiao mai	560
+雪球	xue qiu	560
+药箭	yao jian	560
+羽毛	yu mao	560
+竹筏	zhu fa	560
+鞍	an	55
+弓	gong	55
+画	hua	55
+箭	jian	55
+弩	nu	55
+书	shu	55
+糖	tang	55
+碗	wan	55
+纸	zhi	55
+
+# 实体 · Java 版
+苦力怕	ku li pa	900
+末影龙	mo ying long	900
+末影人	mo ying ren	900
+监守者	jian shou zhe	895
+烈焰人	lie yan ren	895
+潜影贝	qian ying bei	895
+铁傀儡	tie kui lei	895
+猪灵	zhu ling	895
+凋灵	diao ling	890
+恶魂	e hun	885
+炽足兽	chi zu shou	845
+凋灵骷髅	diao ling ku lou	845
+洞穴蜘蛛	dong xue zhi zhu	845
+蠹虫	du chong	845
+嘎枝	ga zhi	845
+唤魔者	huan mo zhe	845
+幻翼	huan yi	845
+僵尸村民	jiang shi cun min	845
+僵尸疣猪兽	jiang shi you zhu shou	845
+僵尸猪灵	jiang shi zhu ling	845
+劫掠兽	jie lve shou	845
+快乐恶魂	kuai le e hun	845
+流浪商人	liu lang shang ren	845
+流浪者	liu lang zhe	845
+掠夺者	lve duo zhe	845
+美西螈	mei xi yuan	845
+末影螨	mo ying man	845
+恼鬼	nao gui	845
+溺尸	ni shi	845
+尸壳	shi ke	845
+史莱姆	shi lai mu	845
+守卫者	shou wei zhe	845
+铜傀儡	tong kui lei	845
+卫道士	wei dao shi	845
+嗅探兽	xiu tan shou	845
+旋风人	xuan feng ren	845
+雪傀儡	xue kui lei	845
+岩浆怪	yan jiang guai	845
+疣猪兽	you zhu shou	845
+远古守卫者	yuan gu shou wei zhe	845
+悦灵	yue ling	845
+沼骸	zhao hai	845
+猪灵蛮兵	zhu ling man bing	845
+村民	cun min	835
+经验球	jing yan qiu	835
+发光鱿鱼	fa guang you yu	800
+豹猫	bao mao	765
+北极熊	bei ji xiong	765
+蝙蝠	bian fu	765
+鲑鱼	gui yu	765
+海龟	hai gui	765
+海豚	hai tun	765
+狐狸	hu li	765
+唤魔者尖牙	huan mo zhe jian ya	765
+僵尸马	jiang shi ma	765
+蝌蚪	ke dou	765
+骷髅马	ku lou ma	765
+骆驼	luo tuo	765
+蜜蜂	mi feng	765
+末影龙火球	mo ying long huo qiu	765
+哞菇	mou gu	765
+青蛙	qing wa	765
+犰狳	qiu yu	765
+山羊	shan yang	765
+兔子	tu zi	765
+行商羊驼	xing shang yang tuo	765
+熊猫	xiong mao	765
+鳕鱼	xue yu	765
+羊驼	yang tuo	765
+鹦鹉	ying wu	765
+鱿鱼	you yu	765
+幻术师	huan shu shi	760
+僵尸鹦鹉螺	jiang shi ying wu luo	760
+硫方怪	liu fang guai	760
+骆驼尸壳	luo tuo shi ke	760
+玩家模型	wan jia mo xing	760
+鹦鹉螺	ying wu luo	760
+被激活的炸药	bei ji huo de zha yao	745
+不祥之物生成器	bu xiang zhi wu sheng cheng qi	745
+凋灵之首	diao ling zhi shou	745
+方块展示实体	fang kuai zhan shi shi ti	745
+交互实体	jiao hu shi ti	745
+潜影弹	qian ying dan	745
+区域效果云	qu yu xiao guo yun	745
+闪电束	shan dian shu	745
+刷怪笼矿车	shua guai long kuang che	745
+拴绳结	shuan sheng jie	745
+文本展示实体	wen ben zhan shi shi ti	745
+物品展示实体	wu pin zhan shi shi ti	745
+下落的方块	xia luo de fang kuai	745
+小火球	xiao huo qiu	745
+羊驼唾沫	yang tuo tuo mo	745
+掷出的附魔之瓶	zhi chu de fu mo zhi ping	745
+掷出的鸡蛋	zhi chu de ji dan	745
+掷出的末影之眼	zhi chu de mo ying zhi yan	745
+物品	wu pin	570
+标记	biao ji	560
+冻尸	dong shi	560
+浮漂	fu piao	560
+火球	huo qiu	560
+僵尸	jiang shi	560
+焦骸	jiao hai	560
+巨人	ju ren	560
+骷髅	ku lou	560
+绵羊	mian yang	560
+女巫	nv wu	560
+玩家	wan jia	560
+蜘蛛	zhi zhu	560
+坐垫	zuo dian	560
+鸡	ji	55
+狼	lang	55
+骡	luo	55
+驴	lv	55
+马	ma	55
+猫	mao	55
+牛	niu	55
+猪	zhu	55
+
+# 方块 · 基岩版补充
+脉冲型命令方块	mai chong xing ming ling fang kuai	865
+活塞臂	huo sai bi	820
+摄像机	she xiang ji	760
+荧光棒	ying guang bang	745
+水下炸药	shui xia zha yao	710
+隐形基岩	yin xing ji yan	710
+暗海晶石双层台阶	an hai jing shi shuang ceng tai jie	705
+安山岩双层台阶	an shan yan shuang ceng tai jie	705
+白桦木双层台阶	bai hua mu shuang ceng tai jie	705
+白色混凝土双层台阶	bai se hun ning tu shuang ceng tai jie	705
+白色强化玻璃	bai se qiang hua bo li	705
+白色强化玻璃板	bai se qiang hua bo li ban	705
+白色羊毛双层台阶	bai se yang mao shuang ceng tai jie	705
+斑驳的切制铜双层台阶	ban bo de qie zhi tong shuang ceng tai jie	705
+材料分解器	cai liao fen jie qi	705
+苍白橡木双层台阶	cang bai xiang mu shuang ceng tai jie	705
+唱片压制机	chang pian ya zhi ji	705
+橙色混凝土双层台阶	cheng se hun ning tu shuang ceng tai jie	705
+橙色强化玻璃	cheng se qiang hua bo li	705
+橙色强化玻璃板	cheng se qiang hua bo li ban	705
+橙色羊毛双层台阶	cheng se yang mao shuang ceng tai jie	705
+丛林木双层台阶	cong lin mu shuang ceng tai jie	705
+带插槽的神秘框架	dai cha cao de shen mi kuang jia	705
+带浆果的洞穴藤蔓	dai jiang guo de dong xue teng wan	705
+带浆果的洞穴藤蔓首部	dai jiang guo de dong xue teng wan shou bu	705
+淡灰色混凝土双层台阶	dan hui se hun ning tu shuang ceng tai jie	705
+淡灰色强化玻璃	dan hui se qiang hua bo li	705
+淡灰色强化玻璃板	dan hui se qiang hua bo li ban	705
+淡灰色羊毛双层台阶	dan hui se yang mao shuang ceng tai jie	705
+淡蓝色混凝土双层台阶	dan lan se hun ning tu shuang ceng tai jie	705
+淡蓝色强化玻璃	dan lan se qiang hua bo li	705
+淡蓝色强化玻璃板	dan lan se qiang hua bo li ban	705
+淡蓝色羊毛双层台阶	dan lan se yang mao shuang ceng tai jie	705
+点亮的红石灯	dian liang de hong shi deng	705
+雕纹紫珀块	diao wen zi po kuai	705
+发光的黑曜石	fa guang de hei yao shi	705
+发光的深层红石矿石	fa guang de shen ceng hong shi kuang shi	705
+反向阳光探测器	fan xiang yang guang tan ce qi	705
+方解石双层台阶	fang jie shi shuang ceng tai jie	705
+绯红木双层台阶	fei hong mu shuang ceng tai jie	705
+粉红色混凝土楼梯	fen hong se hun ning tu lou ti	705
+粉红色混凝土双层台阶	fen hong se hun ning tu shuang ceng tai jie	705
+粉红色混凝土台阶	fen hong se hun ning tu tai jie	705
+粉红色强化玻璃	fen hong se qiang hua bo li	705
+粉红色强化玻璃板	fen hong se qiang hua bo li ban	705
+粉红色羊毛双层台阶	fen hong se yang mao shuang ceng tai jie	705
+浮冰砖双层台阶	fu bing zhuan shuang ceng tai jie	705
+诡异木双层台阶	gui yi mu shuang ceng tai jie	705
+海晶石双层台阶	hai jing shi shuang ceng tai jie	705
+海晶石砖双层台阶	hai jing shi zhuan shuang ceng tai jie	705
+黑色混凝土双层台阶	hei se hun ning tu shuang ceng tai jie	705
+黑色强化玻璃	hei se qiang hua bo li	705
+黑色强化玻璃板	hei se qiang hua bo li ban	705
+黑色羊毛双层台阶	hei se yang mao shuang ceng tai jie	705
+黑石双层台阶	hei shi shuang ceng tai jie	705
+红色混凝土双层台阶	hong se hun ning tu shuang ceng tai jie	705
+红色火把	hong se huo ba	705
+红色强化玻璃	hong se qiang hua bo li	705
+红色强化玻璃板	hong se qiang hua bo li ban	705
+红色下界砖双层台阶	hong se xia jie zhuan shuang ceng tai jie	705
+红色羊毛双层台阶	hong se yang mao shuang ceng tai jie	705
+红砂岩双层台阶	hong sha yan shuang ceng tai jie	705
+红树木双层台阶	hong shu mu shuang ceng tai jie	705
+红砖双层台阶	hong zhuan shuang ceng tai jie	705
+花岗岩双层台阶	hua gang yan shuang ceng tai jie	705
+化合物创建器	hua he wu chuang jian qi	705
+黄绿色混凝土双层台阶	huang lv se hun ning tu shuang ceng tai jie	705
+黄绿色强化玻璃	huang lv se qiang hua bo li	705
+黄绿色强化玻璃板	huang lv se qiang hua bo li ban	705
+黄绿色羊毛双层台阶	huang lv se yang mao shuang ceng tai jie	705
+黄色混凝土双层台阶	huang se hun ning tu shuang ceng tai jie	705
+黄色强化玻璃	huang se qiang hua bo li	705
+黄色强化玻璃板	huang se qiang hua bo li ban	705
+黄色羊毛双层台阶	huang se yang mao shuang ceng tai jie	705
+灰色混凝土双层台阶	hui se hun ning tu shuang ceng tai jie	705
+灰色强化玻璃	hui se qiang hua bo li	705
+灰色强化玻璃板	hui se qiang hua bo li ban	705
+灰色羊毛双层台阶	hui se yang mao shuang ceng tai jie	705
+火把花植株	huo ba hua zhi zhu	705
+激活的红石比较器	ji huo de hong shi bi jiao qi	705
+激活的红石中继器	ji huo de hong shi zhong ji qi	705
+加热块	jia re kuai	705
+金合欢木双层台阶	jin he huan mu shuang ceng tai jie	705
+静态熔岩	jing tai rong yan	705
+静态水	jing tai shui	705
+拒绝方块	ju jue fang kuai	705
+客户端请求占位符方块	ke hu duan qing qiu zhan wei fu fang kuai	705
+蓝色混凝土双层台阶	lan se hun ning tu shuang ceng tai jie	705
+蓝色火把	lan se huo ba	705
+蓝色强化玻璃	lan se qiang hua bo li	705
+蓝色强化玻璃板	lan se qiang hua bo li ban	705
+蓝色羊毛双层台阶	lan se yang mao shuang ceng tai jie	705
+硫黄双层台阶	liu huang shuang ceng tai jie	705
+硫黄砖双层台阶	liu huang zhuan shuang ceng tai jie	705
+绿色混凝土双层台阶	lv se hun ning tu shuang ceng tai jie	705
+绿色火把	lv se huo ba	705
+绿色强化玻璃	lv se qiang hua bo li	705
+绿色强化玻璃板	lv se qiang hua bo li ban	705
+绿色羊毛双层台阶	lv se yang mao shuang ceng tai jie	705
+末地石砖双层台阶	mo di shi zhuan shuang ceng tai jie	705
+磨制安山岩双层台阶	mo zhi an shan yan shuang ceng tai jie	705
+磨制方解石双层台阶	mo zhi fang jie shi shuang ceng tai jie	705
+磨制方解石砖双层台阶	mo zhi fang jie shi zhuan shuang ceng tai jie	705
+磨制黑石双层台阶	mo zhi hei shi shuang ceng tai jie	705
+磨制黑石砖双层台阶	mo zhi hei shi zhuan shuang ceng tai jie	705
+磨制花岗岩双层台阶	mo zhi hua gang yan shuang ceng tai jie	705
+磨制硫黄双层台阶	mo zhi liu huang shuang ceng tai jie	705
+磨制凝灰岩双层台阶	mo zhi ning hui yan shuang ceng tai jie	705
+磨制闪长岩双层台阶	mo zhi shan chang yan shuang ceng tai jie	705
+磨制深板岩双层台阶	mo zhi shen ban yan shuang ceng tai jie	705
+磨制朱砂双层台阶	mo zhi zhu sha shuang ceng tai jie	705
+木质压力板	mu zhi ya li ban	705
+泥砖双层台阶	ni zhuan shuang ceng tai jie	705
+黏性活塞臂	nian xing huo sai bi	705
+凝灰岩双层台阶	ning hui yan shuang ceng tai jie	705
+凝灰岩砖	ning hui yan zhuan	705
+凝灰岩砖双层台阶	ning hui yan zhuan shuang ceng tai jie	705
+品红色混凝土双层台阶	pin hong se hun ning tu shuang ceng tai jie	705
+品红色强化玻璃	pin hong se qiang hua bo li	705
+品红色强化玻璃板	pin hong se qiang hua bo li ban	705
+品红色羊毛双层台阶	pin hong se yang mao shuang ceng tai jie	705
+平滑红砂岩双层台阶	ping hua hong sha yan shuang ceng tai jie	705
+平滑砂岩双层台阶	ping hua sha yan shuang ceng tai jie	705
+平滑石头双层台阶	ping hua shi tou shuang ceng tai jie	705
+平滑石英双层台阶	ping hua shi ying shuang ceng tai jie	705
+平滑紫珀块	ping hua zi po kuai	705
+瓶子草植株	ping zi cao zhi zhu	705
+破碎的铁砧	po sui de tie zhen	705
+强化玻璃	qiang hua bo li	705
+强化玻璃板	qiang hua bo li ban	705
+切制红砂岩双层台阶	qie zhi hong sha yan shuang ceng tai jie	705
+切制砂岩双层台阶	qie zhi sha yan shuang ceng tai jie	705
+切制铜双层台阶	qie zhi tong shuang ceng tai jie	705
+青色混凝土双层台阶	qing se hun ning tu shuang ceng tai jie	705
+青色强化玻璃	qing se qiang hua bo li	705
+青色强化玻璃板	qing se qiang hua bo li ban	705
+青色羊毛双层台阶	qing se yang mao shuang ceng tai jie	705
+燃烧中的高炉	ran shao zhong de gao lu	705
+燃烧中的熔炉	ran shao zhong de rong lu	705
+燃烧中的烟熏炉	ran shao zhong de yan xun lu	705
+砂岩双层台阶	sha yan shuang ceng tai jie	705
+闪长岩双层台阶	shan chang yan shuang ceng tai jie	705
+深板岩瓦双层台阶	shen ban yan wa shuang ceng tai jie	705
+深板岩圆石双层台阶	shen ban yan yuan shi shuang ceng tai jie	705
+深板岩砖双层台阶	shen ban yan zhuan shuang ceng tai jie	705
+深色橡木双层台阶	shen se xiang mu shuang ceng tai jie	705
+石化橡木双层台阶	shi hua xiang mu shuang ceng tai jie	705
+石头双层台阶	shi tou shuang ceng tai jie	705
+实验台	shi yan tai	705
+石英双层台阶	shi ying shuang ceng tai jie	705
+石砖双层台阶	shi zhuan shuang ceng tai jie	705
+数据更新方块	shu ju geng xin fang kuai	705
+树脂砖双层台阶	shu zhi zhuan shuang ceng tai jie	705
+水下火把	shui xia huo ba	705
+苔石双层台阶	tai shi shuang ceng tai jie	705
+苔石砖双层台阶	tai shi zhuan shuang ceng tai jie	705
+未染色的潜影盒	wei ran se de qian ying he	705
+未知元素	wei zhi yuan su	705
+熄灭的红石火把	xi mie de hong shi huo ba	705
+下界反应核	xia jie fan ying he	705
+下界砖双层台阶	xia jie zhuan shuang ceng tai jie	705
+橡木双层台阶	xiang mu shuang ceng tai jie	705
+锈蚀的切制铜双层台阶	xiu shi de qie zhi tong shuang ceng tai jie	705
+悬挂的红树胎生苗	xuan gua de hong shu tai sheng miao	705
+雪砖双层台阶	xue zhuan shuang ceng tai jie	705
+氧化的切制铜双层台阶	yang hua de qie zhi tong shuang ceng tai jie	705
+杨木双层台阶	yang mu shuang ceng tai jie	705
+移动的方块	yi dong de fang kuai	705
+樱花木双层台阶	ying hua mu shuang ceng tai jie	705
+圆石双层台阶	yuan shi shuang ceng tai jie	705
+元素构造器	yuan su gou zao qi	705
+云杉木双层台阶	yun shan mu shuang ceng tai jie	705
+允许方块	yun xu fang kuai	705
+站立的旗帜	zhan li de qi zhi	705
+竹马赛克双层台阶	zhu ma sai ke shuang ceng tai jie	705
+朱砂双层台阶	zhu sha shuang ceng tai jie	705
+朱砂砖双层台阶	zhu sha zhuan shuang ceng tai jie	705
+竹双层台阶	zhu shuang ceng tai jie	705
+紫珀双层台阶	zi po shuang ceng tai jie	705
+紫色混凝土双层台阶	zi se hun ning tu shuang ceng tai jie	705
+紫色火把	zi se huo ba	705
+紫色强化玻璃	zi se qiang hua bo li	705
+紫色强化玻璃板	zi se qiang hua bo li ban	705
+紫色羊毛双层台阶	zi se yang mao shuang ceng tai jie	705
+棕色混凝土双层台阶	zong se hun ning tu shuang ceng tai jie	705
+棕色强化玻璃	zong se qiang hua bo li	705
+棕色强化玻璃板	zong se qiang hua bo li ban	705
+棕色羊毛双层台阶	zong se yang mao shuang ceng tai jie	705
+墙上的旗帜	qiang shang de qi zhi	605
+涂蜡的斑驳切制铜双层台阶	tu la de ban bo qie zhi tong shuang ceng tai jie	605
+涂蜡的切制铜双层台阶	tu la de qie zhi tong shuang ceng tai jie	605
+涂蜡的锈蚀切制铜双层台阶	tu la de xiu shi qie zhi tong shuang ceng tai jie	605
+涂蜡的氧化切制铜双层台阶	tu la de yang hua qie zhi tong shuang ceng tai jie	605
+边界	bian jie	560
+黑板	hei ban	560
+锕	a	55
+砹	ai	55
+锿	ai	55
+鿫	ao	55
+钯	ba	55
+钡	bei	55
+铋	bi	55
+铂	bo	55
+𬭛	bo	55
+钚	bu	55
+床	chuang	55
+𫟼	da	55
+氮	dan	55
+锝	de	55
+碲	di	55
+镝	di	55
+碘	dian	55
+铥	diu	55
+氡	dong	55
+𬭊	du	55
+锇	e	55
+铒	er	55
+钒	fan	55
+钫	fang	55
+镄	fei	55
+氟	fu	55
+𫓧	fu	55
+钆	ga	55
+钙	gai	55
+锆	gao	55
+铬	ge	55
+镉	ge	55
+鿔	ge	55
+汞	gong	55
+钴	gu	55
+硅	gui	55
+铪	ha	55
+氦	hai	55
+𬭶	hei	55
+钬	huo	55
+钾	jia	55
+镓	jia	55
+金	jin	55
+锔	ju	55
+锎	kai	55
+钪	kang	55
+氪	ke	55
+铼	lai	55
+镧	lan	55
+铑	lao	55
+铹	lao	55
+镭	lei	55
+锂	li	55
+𫟷	li	55
+钌	liao	55
+磷	lin	55
+硫	liu	55
+镥	lu	55
+𬬻	lu	55
+𬬭	lun	55
+氯	lv	55
+铝	lv	55
+鿏	mai	55
+镁	mei	55
+镅	mei	55
+钔	men	55
+锰	meng	55
+镆	mo	55
+钼	mu	55
+钠	na	55
+镎	na	55
+氖	nai	55
+铌	ni	55
+鿭	ni	55
+镍	nie	55
+锘	nuo	55
+钕	nv	55
+锫	pei	55
+硼	peng	55
+铍	pi	55
+钋	po	55
+钷	po	55
+镤	pu	55
+镨	pu	55
+铅	qian	55
+氢	qing	55
+铷	ru	55
+铯	se	55
+钐	shan	55
+砷	shen	55
+铈	shi	55
+锶	si	55
+铊	ta	55
+钛	tai	55
+碳	tan	55
+钽	tan	55
+铽	te	55
+锑	ti	55
+鿬	tian	55
+铁	tie	55
+铜	tong	55
+钍	tu	55
+钨	wu	55
+硒	xi	55
+锡	xi	55
+𬭳	xi	55
+氙	xian	55
+锌	xin	55
+溴	xiu	55
+氩	ya	55
+氧	yang	55
+钇	yi	55
+铱	yi	55
+镱	yi	55
+铟	yin	55
+银	yin	55
+铀	you	55
+铕	you	55
+锗	zhe	55
+
+# 物品 · 基岩版补充
+红石粉	hong shi fen	890
+带釉陶瓦	dai you tao wa	785
+地毯	di tan	785
+混凝土	hun ning tu	785
+混凝土粉末	hun ning tu fen mo	785
+旗帜	qi zhi	785
+旗帜图案	qi zhi tu an	785
+染色玻璃	ran se bo li	785
+羊毛	yang mao	785
+栅栏	zha lan	785
+生物头颅	sheng wu tou lu	765
+白色便携式唱片机	bai se bian xie shi chang pian ji	745
+便携式唱片机	bian xie shi chang pian ji	745
+超级肥料	chao ji fei liao	745
+橙色便携式唱片机	cheng se bian xie shi chang pian ji	745
+虫蚀方块	chong shi fang kuai	745
+磁石指针	ci shi zhi zhen	745
+大型花	da xing hua	745
+淡灰色便携式唱片机	dan hui se bian xie shi chang pian ji	745
+淡蓝色便携式唱片机	dan lan se bian xie shi chang pian ji	745
+发光浆果	fa guang jiang guo	745
+粉红色便携式唱片机	fen hong se bian xie shi chang pian ji	745
+黑色便携式唱片机	hei se bian xie shi chang pian ji	745
+红色便携式唱片机	hong se bian xie shi chang pian ji	745
+红色和绿色火把	hong se he lv se huo ba	745
+化合物	hua he wu	745
+化学设备	hua xue she bei	745
+黄绿色便携式唱片机	huang lv se bian xie shi chang pian ji	745
+黄色便携式唱片机	huang se bian xie shi chang pian ji	745
+灰色便携式唱片机	hui se bian xie shi chang pian ji	745
+可可豆	ke ke dou	745
+空白唱片	kong bai chang pian	745
+蓝色便携式唱片机	lan se bian xie shi chang pian ji	745
+蓝色和紫色火把	lan se he zi se huo ba	745
+绿色便携式唱片机	lv se bian xie shi chang pian ji	745
+木质台阶	mu zhi tai jie	745
+南瓜种子	nan gua zhong zi	745
+漂白剂	piao bai ji	745
+品红色便携式唱片机	pin hong se bian xie shi chang pian ji	745
+青色便携式唱片机	qing se bian xie shi chang pian ji	745
+染色玻璃板	ran se bo li ban	745
+染色的潜影盒	ran se de qian ying he	745
+染色强化玻璃	ran se qiang hua bo li	745
+染色强化玻璃板	ran se qiang hua bo li ban	745
+珊瑚块	shan hu kuai	745
+珊瑚扇	shan hu shan	745
+失活的珊瑚扇	shi huo de shan hu shan	745
+石台阶	shi tai jie	745
+双石台阶	shuang shi tai jie	745
+甜菜种子	tian cai zhong zi	745
+甜浆果	tian jiang guo	745
+西瓜种子	xi gua zhong zi	745
+相片簿	xiang pian bu	745
+小型花	xiao xing hua	745
+烟花棒	yan hua bang	745
+音轨唱片	yin gui chang pian	745
+运输船	yun shu chuan	745
+紫色便携式唱片机	zi se bian xie shi chang pian ji	745
+棕色便携式唱片机	zong se bian xie shi chang pian ji	745
+非玩家角色刷怪蛋	fei wan jia jue se shua guai dan	705
+刷怪蛋	shua guai dan	705
+智能体刷怪蛋	zhi neng ti shua guai dan	705
+冰弹	bing dan	560
+木板	mu ban	560
+木头	mu tou	560
+气球	qi qiu	560
+染料	ran liao	560
+珊瑚	shan hu	560
+树苗	shu miao	560
+树叶	shu ye	560
+药物	yao wu	560
+原木	yuan mu	560
+照片	zhao pian	560
+种子	zhong zi	560
+船	chuan	55
+线	xian	55
+
+# 实体 · 基岩版补充
+掉落物	diao luo wu	820
+恶魂火球	e hun huo qiu	765
+流浪猫	liu lang mao	765
+非玩家角色	fei wan jia jue se	760
+智能体	zhi neng ti	760
+点燃的炸药	dian ran de zha yao	745
+旧版村民	jiu ban cun min	745
+旧版僵尸村民	jiu ban jiang shi cun min	745
+蓝色凋灵之首	lan se diao ling zhi shou	745
+扔出的附魔之瓶	reng chu de fu mo zhi ping	745
+扔出的鸡蛋	reng chu de ji dan	745
+扔出的末影珍珠	reng chu de mo ying zhen zhu	745
+扔出的末影之眼	reng chu de mo ying zhi yan	745
+扔出的喷溅药水	reng chu de pen jian yao shui	745
+扔出的雪球	reng chu de xue qiu	745
+扔出的滞留药水	reng chu de zhi liu yao shui	745
+射出的箭	she chu de jian	745
+旋风人风弹	xuan feng ren feng dan	745
+萤火虫	ying huo chong	745
+远古守卫者幽灵	yuan gu shou wei zhe you ling	745
+尖牙	jian ya	560
+闪电	shan dian	560
+
+# 方块列表
+不祥旗帜	bu xiang qi zhi	670
+
+# 技术性方块
+末地折跃门方块	mo di zhe yue men fang kuai	720
+末地传送门方块	mo di chuan song men fang kuai	670
+黏性活塞头	nian xing huo sai tou	670
+未知方块	wei zhi fang kuai	670
+下界传送门方块	xia jie chuan song men fang kuai	670
+
+# 教育版方块
+大黑板	da hei ban	670
+告示板	gao shi ban	670
+小黑板	xiao hei ban	670
+
+# 已移除的方块
+无限水源	wu xian shui yuan	820
+草灌木	cao guan mu	670
+平滑石砖	ping hua shi zhuan	670
+上锁的箱子	shang suo de xiang zi	670
+无缝石头台阶	wu feng shi tou tai jie	670
+无限熔岩源	wu xian rong yan yuan	670
+齿轮	chi lun	560
+灌木	guan mu	560
+
+# 产生方块、液体或实体的物品
+小麦种子	xiao mai zhong zi	670
+
+# 可交互物品
+地图及探险家地图	di tu ji tan xian jia di tu	670
+
+# 可间接使用的物品
+锻造模板	duan zao mu ban	835
+
+# 教育版独有的物品
+白色气球	bai se qi qiu	670
+白色荧光棒	bai se ying guang bang	670
+橙色气球	cheng se qi qiu	670
+橙色烟花棒	cheng se yan hua bang	670
+橙色荧光棒	cheng se ying guang bang	670
+淡灰色气球	dan hui se qi qiu	670
+淡蓝色气球	dan lan se qi qiu	670
+淡蓝色荧光棒	dan lan se ying guang bang	670
+粉红色气球	fen hong se qi qiu	670
+粉红色荧光棒	fen hong se ying guang bang	670
+黑色气球	hei se qi qiu	670
+红色气球	hong se qi qiu	670
+红色烟花棒	hong se yan hua bang	670
+红色荧光棒	hong se ying guang bang	670
+黄绿色气球	huang lv se qi qiu	670
+黄绿色荧光棒	huang lv se ying guang bang	670
+黄色气球	huang se qi qiu	670
+黄色荧光棒	huang se ying guang bang	670
+灰色气球	hui se qi qiu	670
+灰色荧光棒	hui se ying guang bang	670
+解毒剂	jie du ji	670
+蓝色气球	lan se qi qiu	670
+蓝色烟花棒	lan se yan hua bang	670
+蓝色荧光棒	lan se ying guang bang	670
+绿色气球	lv se qi qiu	670
+绿色烟花棒	lv se yan hua bang	670
+绿色荧光棒	lv se ying guang bang	670
+品红色气球	pin hong se qi qiu	670
+品红色荧光棒	pin hong se ying guang bang	670
+青色气球	qing se qi qiu	670
+青色荧光棒	qing se ying guang bang	670
+眼药水	yan yao shui	670
+紫色气球	zi se qi qiu	670
+紫色烟花棒	zi se yan hua bang	670
+紫色荧光棒	zi se ying guang bang	670
+棕色气球	zong se qi qiu	670
+棕色荧光棒	zong se ying guang bang	670
+补药	bu yao	560
+灵药	ling yao	560
+
+# 已移除的物品
+自定义刷怪蛋	zi ding yi shua guai dan	705
+还原药水	huan yuan yao shui	670
+皮革链护腿	pi ge lian hu tui	670
+皮革链头盔	pi ge lian tou kui	670
+皮革链胸甲	pi ge lian xiong jia	670
+皮革链靴子	pi ge lian xue zi	670
+铜制号角	tong zhi hao jiao	670
+箭袋	jian dai	560
+马鞍	ma an	560
+鱼	yu	55
+
+# 魔咒
+时运	shi yun	890
+经验修补	jing yan xiu bu	885
+精准采集	jing zhun cai ji	880
+冰霜行者	bing shuang xing zhe	835
+风爆	feng bao	835
+横扫之刃	heng sao zhi ren	835
+灵魂疾行	ling hun ji xing	835
+水下速掘	shui xia su jue	835
+迅捷潜行	xun jie qian xing	835
+绑定诅咒	bang ding zu zhou	830
+爆炸保护	bao zha bao hu	830
+多重射击	duo chong she ji	830
+海之眷顾	hai zhi juan gu	830
+火焰保护	huo yan bao hu	830
+火焰附加	huo yan fu jia	830
+节肢杀手	jie zhi sha shou	830
+快速装填	kuai su zhuang tian	830
+深海探索者	shen hai tan suo zhe	830
+摔落缓冲	shuai luo huan chong	830
+水下呼吸	shui xia hu xi	830
+弹射物保护	tan she wu bao hu	830
+亡灵杀手	wang ling sha shou	830
+消失诅咒	xiao shi zu zhou	830
+保护	bao hu	560
+冲击	chong ji	560
+穿刺	chuan ci	560
+穿透	chuan tou	560
+饵钓	er diao	560
+锋利	feng li	560
+火矢	huo shi	560
+激流	ji liu	560
+击退	ji tui	560
+荆棘	jing ji	560
+力量	li liang	560
+耐久	nai jiu	560
+破甲	po jia	560
+抢夺	qiang duo	560
+突进	tu jin	560
+无限	wu xian	560
+效率	xiao lv	560
+引雷	yin lei	560
+致密	zhi mi	560
+忠诚	zhong cheng	560
+
+# 生物群系
+末地	mo di	900
+繁茂洞穴	fan mao dong xue	875
+溶洞	rong dong	875
+冰刺之地	bing ci zhi di	815
+苍白之园	cang bai zhi yuan	815
+冻洋	dong yang	815
+恶地	e di	815
+绯红森林	fei hong sen lin	815
+诡异森林	gui yi sen lin	815
+黑森林	hei sen lin	815
+红树林沼泽	hong shu lin zhao ze	815
+灵魂沙峡谷	ling hun sha xia gu	815
+末地高地	mo di gao di	815
+末地小型岛屿	mo di xiao xing dao yu	815
+蘑菇岛	mo gu dao	815
+暖水海洋	nuan shui hai yang	815
+热带草原	re dai cao yuan	815
+深海	shen hai	815
+下界荒地	xia jie huang di	815
+玄武岩三角洲	xuan wu yan san jiao zhou	815
+樱花树林	ying hua shu lin	815
+针叶林	zhen ye lin	815
+竹林	zhu lin	815
+斑驳森林	ban bo sen lin	745
+冰冻深海	bing dong shen hai	745
+冰封洞穴	bing feng dong xue	745
+冰封山峰	bing feng shan feng	745
+繁花森林	fan hua sen lin	745
+风蚀恶地	feng shi e di	745
+风袭丘陵	feng xi qiu ling	745
+风袭热带草原	feng xi re dai cao yuan	745
+风袭森林	feng xi sen lin	745
+风袭沙砾丘陵	feng xi sha li qiu ling	745
+桦木森林	hua mu sen lin	745
+积雪沙滩	ji xue sha tan	745
+积雪山坡	ji xue shan po	745
+积雪针叶林	ji xue zhen ye lin	745
+尖峭山峰	jian qiao shan feng	745
+冷水海洋	leng shui hai yang	745
+冷水深海	leng shui shen hai	745
+硫黄洞穴	liu huang dong xue	745
+裸岩山峰	luo yan shan feng	745
+末地荒地	mo di huang di	745
+末地内陆	mo di nei lu	745
+热带高原	re dai gao yuan	745
+深暗之域	shen an zhi yu	745
+疏林恶地	shu lin e di	745
+温水海洋	wen shui hai yang	745
+温水深海	wen shui shen hai	745
+稀疏丛林	xi shu cong lin	745
+向日葵平原	xiang ri kui ping yuan	745
+原始桦木森林	yuan shi hua mu sen lin	745
+原始松木针叶林	yuan shi song mu zhen ye lin	745
+原始云杉针叶林	yuan shi yun shan zhen ye lin	745
+草甸	cao dian	560
+丛林	cong lin	560
+冻河	dong he	560
+海洋	hai yang	560
+河流	he liu	560
+平原	ping yuan	560
+森林	sen lin	560
+沙漠	sha mo	560
+沙滩	sha tan	560
+石岸	shi an	560
+虚空	xu kong	560
+雪林	xue lin	560
+雪原	xue yuan	560
+沼泽	zhao ze	560
+
+# 维度
+下界	xia jie	900
+主世界	zhu shi jie	900
+
+# 生成结构
+试炼密室	shi lian mi shi	885
+堡垒遗迹	bao lei yi ji	875
+废弃矿井	fei qi kuang jing	875
+海底神殿	hai di shen dian	875
+林地府邸	lin di fu di	875
+掠夺者前哨站	lve duo zhe qian shao zhan	875
+末地城	mo di cheng	875
+下界要塞	xia jie yao sai	875
+远古城市	yuan gu cheng shi	875
+丛林神庙	cong lin shen miao	825
+沉船	chen chuan	815
+废弃传送门	fei qi chuan song men	815
+古迹废墟	gu ji fei xu	815
+海底废墟	hai di fei xu	815
+埋藏的宝藏	mai cang de bao zang	815
+沙漠神殿	sha mo shen dian	815
+雪屋	xue wu	815
+沼泽小屋	zhao ze xiao wu	815
+废弃营地	fei qi ying di	800
+下界化石	xia jie hua shi	800
+村庄	cun zhuang	560
+要塞	yao sai	560
+
+# 村民种类
+丛林村民	cong lin cun min	670
+平原村民	ping yuan cun min	670
+热带草原村民	re dai cao yuan cun min	670
+沙漠村民	sha mo cun min	670
+雪原村民	xue yuan cun min	670
+沼泽村民	zhao ze cun min	670
+针叶林村民	zhen ye lin cun min	670
+
+# 村民职业
+工具匠	gong ju jiang	695
+盔甲匠	kui jia jiang	695
+牧羊人	mu yang ren	695
+傻子村民	sha zi cun min	695
+图书管理员	tu shu guan li yuan	695
+武器匠	wu qi jiang	695
+制箭师	zhi jian shi	695
+制图师	zhi tu shi	695
+失业村民	shi ye cun min	670
+牧师	mu shi	560
+农民	nong min	560
+皮匠	pi jiang	560
+石匠	shi jiang	560
+屠夫	tu fu	560
+渔夫	yu fu	560
+
+# 牛的变种
+寒带牛	han dai niu	670
+热带牛	re dai niu	670
+温带牛	wen dai niu	670
+
+# 猪的变种
+寒带猪	han dai zhu	670
+热带猪	re dai zhu	670
+温带猪	wen dai zhu	670
+
+# 鸡的变种
+寒带鸡	han dai ji	670
+热带鸡	re dai ji	670
+温带鸡	wen dai ji	670
+
+# 熊猫的变种
+好斗熊猫	hao dou xiong mao	670
+懒惰熊猫	lan duo xiong mao	670
+普通熊猫	pu tong xiong mao	670
+体弱熊猫	ti ruo xiong mao	670
+顽皮熊猫	wan pi xiong mao	670
+忧郁熊猫	you yu xiong mao	670
+棕色熊猫	zong se xiong mao	670
+
+# 美西螈的变种
+粉红色美西螈	fen hong se mei xi yuan	670
+金色美西螈	jin se mei xi yuan	670
+蓝色美西螈	lan se mei xi yuan	670
+青色美西螈	qing se mei xi yuan	670
+棕色美西螈	zong se mei xi yuan	670
+
+# 猫的变种
+波斯猫	bo si mao	670
+布偶猫	bu ou mao	670
+红虎斑猫	hong hu ban mao	670
+虎斑猫	hu ban mao	670
+西服猫	xi fu mao	670
+暹罗猫	xian luo mao	670
+英国短毛猫	ying guo duan mao mao	670
+白猫	bai mao	560
+黑猫	hei mao	560
+花猫	hua mao	560
+
+# 狐狸的变种
+白色狐狸	bai se hu li	670
+红色狐狸	hong se hu li	670
+
+# 青蛙的变种
+寒带青蛙	han dai qing wa	670
+热带青蛙	re dai qing wa	670
+温带青蛙	wen dai qing wa	670
+
+# 羊驼的变种
+白色羊驼	bai se yang tuo	670
+淡栗色羊驼	dan li se yang tuo	670
+褐色羊驼	he se yang tuo	670
+灰色羊驼	hui se yang tuo	670
+
+# 哞菇的变种
+棕色哞菇	zong se mou gu	765
+红色哞菇	hong se mou gu	670
+
+# 僵尸鹦鹉螺的变种
+普通僵尸鹦鹉螺	pu tong jiang shi ying wu luo	670
+珊瑚僵尸鹦鹉螺	shan hu jiang shi ying wu luo	670
+
+# 鹦鹉的变种
+红色鹦鹉	hong se ying wu	670
+灰色鹦鹉	hui se ying wu	670
+蓝色鹦鹉	lan se ying wu	670
+绿色鹦鹉	lv se ying wu	670
+青色鹦鹉	qing se ying wu	670
+
+# 兔子的变种
+白色兔子	bai se tu zi	670
+褐色兔子	he se tu zi	670
+黑白斑点兔子	hei bai ban dian tu zi	670
+黑色兔子	hei se tu zi	670
+金黄色兔子	jin huang se tu zi	670
+杀手兔	sha shou tu	670
+棕白色兔子	zong bai se tu zi	670
+
+# 鲑鱼的尺寸
+大型鲑鱼	da xing gui yu	670
+小型鲑鱼	xiao xing gui yu	670
+中型鲑鱼	zhong xing gui yu	670
+
+# 绵羊的颜色
+白色绵羊	bai se mian yang	670
+橙色绵羊	cheng se mian yang	670
+淡灰色绵羊	dan hui se mian yang	670
+淡蓝色绵羊	dan lan se mian yang	670
+粉红色绵羊	fen hong se mian yang	670
+黑色绵羊	hei se mian yang	670
+红色绵羊	hong se mian yang	670
+黄绿色绵羊	huang lv se mian yang	670
+黄色绵羊	huang se mian yang	670
+灰色绵羊	hui se mian yang	670
+蓝色绵羊	lan se mian yang	670
+绿色绵羊	lv se mian yang	670
+品红色绵羊	pin hong se mian yang	670
+青色绵羊	qing se mian yang	670
+紫色绵羊	zi se mian yang	670
+棕色绵羊	zong se mian yang	670
+
+# 潜影贝的颜色
+白色潜影贝	bai se qian ying bei	670
+橙色潜影贝	cheng se qian ying bei	670
+淡灰色潜影贝	dan hui se qian ying bei	670
+淡蓝色潜影贝	dan lan se qian ying bei	670
+粉红色潜影贝	fen hong se qian ying bei	670
+黑色潜影贝	hei se qian ying bei	670
+红色潜影贝	hong se qian ying bei	670
+黄绿色潜影贝	huang lv se qian ying bei	670
+黄色潜影贝	huang se qian ying bei	670
+灰色潜影贝	hui se qian ying bei	670
+蓝色潜影贝	lan se qian ying bei	670
+绿色潜影贝	lv se qian ying bei	670
+品红色潜影贝	pin hong se qian ying bei	670
+青色潜影贝	qing se qian ying bei	670
+紫色潜影贝	zi se qian ying bei	670
+棕色潜影贝	zong se qian ying bei	670
+
+# 狼的变种
+斑点狼	ban dian lang	670
+栗色狼	li se lang	670
+森林狼	sen lin lang	670
+条纹狼	tiao wen lang	670
+赭红狼	zhe hong lang	670
+苍狼	cang lang	560
+黑狼	hei lang	560
+灰狼	hui lang	560
+雪狼	xue lang	560
+
+# 生物
+蜘蛛骑士	zhi zhu qi shi	845
+鸡骑士	ji qi shi	810
+骷髅骑手	ku lou qi shou	765
+
+# 群系
+丛林边缘变种	cong lin bian yuan bian zhong	710
+丛林变种	cong lin bian zhong	710
+丛林丘陵	cong lin qiu ling	710
+恶地高原	e di gao yuan	710
+恶地高原变种	e di gao yuan bian zhong	710
+繁茂的恶地高原	fan mao de e di gao yuan	710
+繁茂的恶地高原变种	fan mao de e di gao yuan bian zhong	710
+繁茂的丘陵	fan mao de qiu ling	710
+高大桦木丘陵	gao da hua mu qiu ling	710
+黑森林丘陵	hei sen lin qiu ling	710
+桦木森林丘陵	hua mu sen lin qiu ling	710
+积雪的针叶林丘陵	ji xue de zhen ye lin qiu ling	710
+积雪的针叶林山地	ji xue de zhen ye lin shan di	710
+巨型云杉针叶林丘陵	ju xing yun shan zhen ye lin qiu ling	710
+巨型针叶林丘陵	ju xing zhen ye lin qiu ling	710
+蘑菇岛岸	mo gu dao an	710
+暖水深海	nuan shui shen hai	710
+破碎的热带高原	po sui de re dai gao yuan	710
+沙砾山地	sha li shan di	710
+沙漠湖泊	sha mo hu po	710
+沙漠丘陵	sha mo qiu ling	710
+山地边缘	shan di bian yuan	710
+沼泽丘陵	zhao ze qiu ling	710
+针叶林丘陵	zhen ye lin qiu ling	710
+针叶林山地	zhen ye lin shan di	710
+竹林丘陵	zhu lin qiu ling	710
+雪山	xue shan	560
+
+# 状态效果
+不祥之兆	bu xiang zhi zhao	815
+村庄英雄	cun zhuang ying xiong	815
+生命恢复	sheng ming hui fu	760
+潮涌能量	chao yong neng liang	700
+海豚的恩惠	hai tun de en hui	700
+抗性提升	kang xing ti sheng	700
+伤害吸收	shang hai xi shou	700
+生命提升	sheng ming ti sheng	700
+试炼之兆	shi lian zhi zhao	700
+瞬间伤害	shun jian shang hai	700
+瞬间治疗	shun jian zhi liao	700
+跳跃提升	tiao yue ti sheng	700
+挖掘疲劳	wa jue pi lao	700
+袭击之兆	xi ji zhi zhao	700
+鹦鹉螺之息	ying wu luo zhi xi	700
+致命中毒	zhi ming zhong du	700
+凋零	diao ling	650
+饱和	bao he	560
+冰冻	bing dong	560
+发光	fa guang	560
+反胃	fan wei	560
+黑暗	hei an	560
+缓降	huan jiang	560
+缓慢	huan man	560
+饥饿	ji e	560
+急迫	ji po	560
+寄生	ji sheng	560
+抗火	kang huo	560
+霉运	mei yun	560
+盘丝	pan si	560
+飘浮	piao fu	560
+渗浆	shen jiang	560
+失明	shi ming	560
+幸运	xing yun	560
+蓄风	xu feng	560
+虚弱	xu ruo	560
+迅捷	xun jie	560
+夜视	ye shi	560
+隐身	yin shen	560
+中毒	zhong du	560
+
+# 药水
+冰冻药水	bing dong yao shui	775
+不可合成的药水	bu ke he cheng de yao shui	775
+长久平凡药水	chang jiu ping fan yao shui	775
+迟缓药水	chi huan yao shui	775
+虫蚀药水	chong shi yao shui	775
+粗制的药水	cu zhi de yao shui	775
+缓降药水	huan jiang yao shui	775
+剧毒药水	ju du yao shui	775
+抗火药水	kang huo yao shui	775
+力量药水	li liang yao shui	775
+浓稠的药水	nong chou de yao shui	775
+盘丝药水	pan si yao shui	775
+平凡的药水	ping fan de yao shui	775
+伤害药水	shang hai yao shui	775
+神龟药水	shen gui yao shui	775
+渗浆药水	shen jiang yao shui	775
+衰变药水	shuai bian yao shui	775
+水肺药水	shui fei yao shui	775
+跳跃药水	tiao yue yao shui	775
+幸运药水	xing yun yao shui	775
+蓄风药水	xu feng yao shui	775
+虚弱药水	xu ruo yao shui	775
+迅捷药水	xun jie yao shui	775
+夜视药水	ye shi yao shui	775
+隐身药水	yin shen yao shui	775
+再生药水	zai sheng yao shui	775
+治疗药水	zhi liao yao shui	775
+水瓶	shui ping	560
+
+# 结构
+珊瑚礁	shan hu jiao	815
+
+# 地形特征
+地表层	di biao ceng	670
+含水层	han shui ceng	670
+黑曜石平台	hei yao shi ping tai	670
+末地盆地	mo di pen di	670
+熔岩海	rong yan hai	670
+熔岩湖	rong yan hu	670
+深水大坑	shen shui da keng	670
+外部岛屿	wai bu dao yu	670
+下界盆地	xia jie pen di	670
+中央岛屿	zhong yang dao yu	670
+冰山	bing shan	560
+洞穴	dong xue	560
+浮岛	fu dao	560
+空洞	kong dong	560
+矿脉	kuang mai	560
+盆地	pen di	560
+丘陵	qiu ling	560
+山脉	shan mai	560
+条带	tiao dai	560
+峡谷	xia gu	560
+岩柱	yan zhu	560
+
+# 进度
+我的世界	wo de shi jie	900
+百猫全书	bai mao quan shu	535
+宝经磨炼	bao jing mo lian	535
+本地酿造厂	ben di niang zao chang	535
+冰桶挑战	bing tong tiao zhan	535
+播种往事	bo zhong wang shi	535
+不吃这套谢谢	bu chi zhe tao xie xie	535
+补水保湿	bu shui bao shi	535
+残骸裹身	can hai guo shen	535
+超越生死	chao yue sheng si	535
+成交	cheng jiao	535
+成双成对	cheng shuang cheng dui	535
+脆弱的同盟	cui ruo de tong meng	535
+带信标回家	dai xin biao hui jia	535
+电涌保护器	dian yong bao hu qi	535
+凋零山庄	diao ling shan zhuang	535
+抖包袱	dou bao fu	535
+蚪到桶里来	dou dao tong li lai	535
+附魔师	fu mo shi	535
+隔墙有眼	ge qiang you yan	535
+呱呱队出动	gua gua dui chu dong	535
+怪味蛋	guai wei dan	535
+怪物猎人	guai wu lie ren	535
+光辉岁月	guang hui sui yue	535
+还要啥火箭啊	hai yao sha huo jian a	535
+合成器合成合成器	he cheng qi he cheng he cheng qi	535
+画船添足	hua chuan tian zu	535
+华丽一剪	hua li yi jian	535
+坏了	huai le	535
+还掷其身	huan zhi qi shen	535
+获得升级	huo de sheng ji	535
+见鬼去吧	jian gui qu ba	535
+僵尸科医生	jiang shi ke yi sheng	535
+匠心独具	jiang xin du ju	535
+胶着状态	jiao zhuo zhuang tai	535
+解放末地	jie fang mo di	535
+结束了	jie shu le	535
+结束了再一次	jie shu le zai yi ci	535
+金光闪闪	jin guang shan shan	535
+劲弩手	jing nu shou	535
+惊悚恐怖骷髅头	jing song kong bu ku lou tou	535
+精修细补	jing xiu xi bu	535
+旧貌锻新颜	jiu mao duan xin yan	535
+举巢搬迁	ju chao ban qian	535
+狙击手的对决	ju ji shou de dui jue	535
+均衡饮食	jun heng yin shi	535
+开荒垦地	kai huang ken di	535
+扣下悬刀	kou xia xuan dao	535
+狂乱的鸡尾酒	kuang luan de ji wei jiu	535
+来硬的	lai ying de	535
+锚没有九条命	mao mei you jiu tiao ming	535
+冒险	mao xian	535
+瞄准目标	miao zhun mu biao	535
+魔女审判	mo nv shen pan	535
+那是飞机吗	na shi fei ji ma	535
+那是鸟吗	na shi niao ma	535
+那是气球吗	na shi qi qiu ma	535
+逆风翻盘	ni feng fan pan	535
+你需要来点薄荷糖	ni xu yao lai dian bo he tang	535
+农牧业	nong mu ye	535
+潜行一百级	qian xing yi bai ji	535
+轻功雪上飘	qing gong xue shang piao	535
+曲速泡	qu su pao	535
+群狼聚首	qun lang ju shou	535
+热门景点	re men jing dian	535
+热腾腾的	re teng teng de	535
+上天入地	shang tian ru di	535
+谁在切洋葱	shei zai qie yang cong	535
+深藏不露	shen cang bu lu	535
+生日快乐歌	sheng ri kuai le ge	535
+生物串串香	sheng wu chuan chuan xiang	535
+试炼版	shi lian ban	535
+石器时代	shi qi shi dai	535
+它蔓延了	ta man yan le	535
+探古寻源	tan gu xun yuan	535
+探索的时光	tan suo de shi guang	535
+天赐良击	tian ci liang ji	535
+天空即为极限	tian kong ji wei ji xian	535
+甜蜜的梦	tian mi de meng	535
+天涯共此石	tian ya gong ci shi	535
+铜光焕发	tong guang huan fa	535
+涂蜡	tu la	535
+脱蜡	tuo la	535
+完好如初	wan hao ru chu	535
+为什么会变成这样呢	wei shen me hui bian cheng zhe yang ne	535
+温暖如家	wen nuan ru jia	535
+我从哪儿来	wo cong na er lai	535
+下一世代	xia yi shi dai	535
+现在谁才是掠夺者	xian zai shei cai shi lve duo zhe	535
+相映生辉	xiang ying sheng hui	535
+小小嗅探兽	xiao xiao xiu tan shou	535
+信标工程师	xin biao gong cheng shi	535
+星际商人	xing ji shang ren	535
+腥味十足的生意	xing wei shi zu de sheng yi	535
+眼前一亮	yan qian yi liang	535
+羊帆起航	yang fan qi hang	535
+一箭双雕	yi jian shuang diao	535
+移心接木	yi xin jie mu	535
+阴森的要塞	yin sen de yao sai	535
+音乐之声	yin yue zhi sheng	535
+永恒的伙伴	yong heng de huo ban	535
+勇往直下	yong wang zhi xia	535
+友谊的治愈力	you yi de zhi yu li	535
+与蜂共舞	yu feng gong wu	535
+与火共舞	yu huo gong wu	535
+远程折跃	yuan cheng zhe yue	535
+在游戏尽头的城市	zai you xi jin tou de cheng shi	535
+战术性钓鱼	zhan shu xing diao yu	535
+战猪	zhan zhu	535
+找到一个好朋友	zhao dao yi ge hao peng you	535
+招募援兵	zhao mu yuan bing	535
+这不是鳞甲么	zhe bu shi lin jia me	535
+这不是铁镐么	zhe bu shi tie gao me	535
+这上面的风景不错	zhe shang mian de feng jing bu cuo	535
+珍藏密敛	zhen cang mi lian	535
+正中靶心	zheng zhong ba xin	535
+整装上阵	zheng zhuang shang zhen	535
+知识就是力量	zhi shi jiu shi li liang	535
+终极奉献	zhong ji feng xian	535
+资深怪物猎人	zi shen guai wu lie ren	535
+自我放逐	zi wo fang zhu	535
+钻石护体	zuan shi hu ti	535
+最萌捕食者	zui meng bu shi zhe	535
+
+# 成就
+啊嘿	a hei	490
+啊哦	a o	490
+把我传走	ba wo chuan zou	490
+保镖	bao biao	490
+保持酷爽	bao chi ku shuang	490
+保持水分	bao chi shui fen	490
+蹦床	beng chuang	490
+遍身残骸	bian shen can hai	490
+冰雪奇缘	bing xue qi yuan	490
+采矿时间到	cai kuang shi jian dao	490
+超级燃料	chao ji ran liao	490
+超音速	chao yin su	490
+重新存储	chong xin cun chu	490
+出击时间到	chu ji shi jian dao	490
+打发时间	da fa shi jian	490
+打开物品栏	da kai wu pin lan	490
+蛋糕是个谎言	dan gao shi ge huang yan	490
+当猪飞的时候	dang zhu fei de shi hou	490
+低买高卖	di mai gao mai	490
+地图房间	di tu fang jian	490
+动物学家	dong wu xue jia	490
+洞穴及悬崖	dong xue ji xuan ya	490
+斗牛士	dou niu shi	490
+炖肉时间到	dun rou shi jian dao	490
+繁衍生息	fan yan sheng xi	490
+风格别致的锻造	feng ge bie zhi de duan zao	490
+干旱期	gan han qi	490
+赶尽杀绝	gan jin sha jue	490
+感觉不适	gan jue bu shi	490
+感觉不太妙	gan jue bu tai miao	490
+钢铁侠	gang tie xia	490
+给你钻石	gei ni zuan shi	490
+耕种时间到	geng zhong shi jian dao	490
+弓箭手	gong jian shou	490
+工具达人	gong ju da ren	490
+光彩照人	guang cai zhao ren	490
+和鱼一同入眠	he yu yi tong ru mian	490
+换床单啦	huan chuang dan la	490
+还治彼身	huan zhi bi shen	490
+回声定位	hui sheng ding wei	490
+获得木头	huo de mu tou	490
+获得所有奖杯	huo de suo you jiang bei	490
+货运站	huo yun zhan	490
+僵尸医生	jiang shi yi sheng	490
+交易大师	jiao yi da shi	490
+解除附魔	jie chu fu mo	490
+斤斤计较	jin jin ji jiao	490
+进入下界	jin ru xia jie	490
+精心修复	jing xin xiu fu	490
+掘金人	jue jin ren	490
+君临天下	jun lin tian xia	490
+开始了	kai shi le	490
+烤面包	kao mian bao	490
+可再生能源	ke zai sheng neng yuan	490
+快快乐乐剪羊毛	kuai kuai le le jian yang mao	490
+困境	kun jing	490
+拉响警报	la xiang jing bao	490
+两个泡菜	liang ge pao cai	490
+猎狮人	lie shi ren	490
+旅游胜地	lv you sheng di	490
+蔓延	man yan	490
+美味的鱼儿	mei wei de yu er	490
+默斯肯漩涡	mo si ken xuan wo	490
+你去哪了	ni qu na le	490
+你需要薄荷	ni xu yao bo he	490
+盆栽者	pen zai zhe	490
+漂流者	piao liu zhe	490
+潜行一百	qian xing yi bai	490
+强大的胃	qiang da de wei	490
+热门话题	re men hua ti	490
+人工选择	ren gong xuan ze	490
+熔化一切	rong hua yi qie	490
+杀死野兽	sha si ye shou	490
+善有善报恶有恶报	shan you shan bao e you e bao	490
+上鞍	shang an	490
+上面风景真好	shang mian feng jing zhen hao	490
+生日歌	sheng ri ge	490
+生物烤肉串	sheng wu kao rou chuan	490
+世界之巅	shi jie zhi dian	490
+始作俑者	shi zuo yong zhe	490
+收集彩虹	shou ji cai hong	490
+兽群领袖	shou qun ling xiu	490
+顺耳的音乐	shun er de yin yue	490
+随心徜羊	sui xin chang yang	490
+所以我得到了我想要的物品	suo yi wo de dao le wo xiang yao de wu pin	490
+逃脱死亡	tao tuo si wang	490
+替代性燃料	ti dai xing ran liao	490
+涂蜡脱蜡	tu la tuo la	490
+兔子季节	tu zi ji jie	490
+伪装	wei zhuang	490
+我们被攻击了	wo men bei gong ji le	490
+我们的力量结合起来	wo men de li liang jie he qi lai	490
+我是一名海洋生物学家	wo shi yi ming hai yang sheng wu xue jia	490
+吸猫体质	xi mao ti zhi	490
+心脏移植机	xin zang yi zhi ji	490
+寻宝者	xun bao zhe	490
+亚特兰蒂斯	ya te lan di si	490
+一个泡菜	yi ge pao cai	490
+用这个发射东西	yong zhe ge fa she dong xi	490
+又是末地	you shi mo di	490
+友谊的治愈之力	you yi de zhi yu zhi li	490
+圆石真多	yuan shi zhen duo	490
+在铁路上	zai tie lu shang	490
+扎染服装	za ran fu zhuang	490
+这是一个告示牌	zhe shi yi ge gao shi pai	490
+织布机上的果实	zhi bu ji shang de guo shi	490
+制作工作台	zhi zuo gong zuo tai	490
+种植过去	zhong zhi guo qu	490
+猪排	zhu pai	490
+自食其果	zi shi qi guo	490
+自由潜水员	zi you qian shui yuan	490
+纵横七海	zong heng qi hai	490
+组织向导	zu zhi xiang dao	490
+做一个桶滚动作	zuo yi ge tong gun dong zuo	490
+
+# 游戏规则
+方块掉落	fang kuai diao luo	820
+配方解锁	pei fang jie suo	820
+保留物品栏	bao liu wu pin lan	785
+重生半径	chong sheng ban jing	785
+火焰蔓延	huo yan man yan	785
+生物破坏	sheng wu po huai	785
+随机刻速度	sui ji ke su du	785
+天气更替	tian qi geng ti	785
+显示坐标	xian shi zuo biao	780
+生物生成	sheng wu sheng cheng	765
+火焰伤害	huo yan shang hai	760
+摔落伤害	shuai luo shang hai	760
+冰冻伤害	bing dong shang hai	570
+重生点半径	chong sheng dian ban jing	570
+重生方块爆炸	chong sheng fang kuai bao zha	570
+定位栏	ding wei lan	570
+发送命令反馈	fa song ming ling fan kui	570
+非生物实体掉落	fei sheng wu shi ti diao luo	570
+广播命令方块输出	guang bo ming ling fang kuai shu chu	570
+合成需要配方	he cheng xu yao pei fang	570
+火焰蔓延半径	huo yan man yan ban jing	570
+积雪厚度	ji xue hou du	570
+简化调试信息	jian hua tiao shi xin xi	570
+进度通知	jin du tong zhi	570
+开启昼夜更替	kai qi zhou ye geng ti	570
+宽恕死亡玩家	kuan shu si wang wan jia	570
+矿车最大速度	kuang che zui da su du	570
+立即重生	li ji chong sheng	570
+命令方块已开启	ming ling fang kuai yi kai qi	570
+命令连锁执行数量限制	ming ling lian suo zhi xing shu liang xian zhi	570
+命令上下文数量限制	ming ling shang xia wen shu liang xian zhi	570
+命令修改方块数量限制	ming ling xiu gai fang kuai shu liang xian zhi	570
+溺水伤害	ni shui shang hai	570
+启用命令方块	qi yong ming ling fang kuai	570
+启用鞘翅移动检测	qi yong qiao chi yi dong jian ce	570
+启用刷怪笼方块	qi yong shua guai long fang kuai	570
+启用玩家定位栏	qi yong wan jia ding wei lan	570
+启用玩家对战	qi yong wan jia dui zhan	570
+启用玩家移动检测	qi yong wan jia yi dong jian ce	570
+启用袭击	qi yong xi ji	570
+全局声音事件	quan ju sheng yin shi jian	570
+日照时长	ri zhao shi chang	570
+入睡占比	ru shui zhan bi	570
+生成怪物	sheng cheng guai wu	570
+生成幻翼	sheng cheng huan yi	570
+生成监守者	sheng cheng jian shou zhe	570
+生成流浪商人	sheng cheng liu lang shang ren	570
+生成生物	sheng cheng sheng wu	570
+生成灾厄巡逻队	sheng cheng zai e xun luo dui	570
+生命值自然恢复	sheng ming zhi zi ran hui fu	570
+生物战利品	sheng wu zhan li pin	570
+生物战利品掉落	sheng wu zhan li pin diao luo	570
+实体掉落战利品	shi ti diao luo zhan li pin	570
+实体挤压上限	shi ti ji ya shang xian	570
+死亡后保留物品栏	si wang hou bao liu wu pin lan	570
+随机刻速率	sui ji ke su lv	570
+弹射物能否破坏方块	tan she wu neng fou po huai fang kuai	570
+藤蔓蔓延	teng wan man yan	570
+通告管理员命令	tong gao guan li yuan ming ling	570
+无差别愤怒	wu cha bie fen nu	570
+显示边框效果	xian shi bian kuang xiao guo	570
+显示死亡消息	xian shi si wang xiao xi	570
+显示游玩的天数	xian shi you wan de tian shu	570
+需要睡觉的玩家	xu yao shui jiao de wan jia	570
+需要跳过夜晚的玩家	xu yao tiao guo ye wan de wan jia	570
+隐形盔甲	yin xing kui jia	570
+友军伤害	you jun shang hai	570
+游戏内时间流逝	you xi nei shi jian liu shi	570
+允许进入下界	yun xu jin ru xia jie	570
+允许流动熔岩转化为熔岩源	yun xu liu dong rong yan zhuan hua wei rong yan yuan	570
+允许流动水转化为水源	yun xu liu dong shui zhuan hua wei shui yuan	570
+允许旁观者生成地形	yun xu pang guan zhe sheng cheng di xing	570
+允许破坏性生物行为	yun xu po huai xing sheng wu xing wei	570
+允许炸药被点燃并爆炸	yun xu zha yao bei dian ran bing bao zha	570
+炸药爆炸	zha yao bao zha	570
+自然生命恢复	zi ran sheng ming hui fu	570
+误伤	wu shang	560
+
+# 药水变种
+喷溅型虚弱药水	pen jian xing xu ruo yao shui	810
+喷溅型冰冻药水	pen jian xing bing dong yao shui	710
+喷溅型迟缓药水	pen jian xing chi huan yao shui	710
+喷溅型虫蚀药水	pen jian xing chong shi yao shui	710
+喷溅型缓降药水	pen jian xing huan jiang yao shui	710
+喷溅型剧毒药水	pen jian xing ju du yao shui	710
+喷溅型抗火药水	pen jian xing kang huo yao shui	710
+喷溅型力量药水	pen jian xing li liang yao shui	710
+喷溅型盘丝药水	pen jian xing pan si yao shui	710
+喷溅型伤害药水	pen jian xing shang hai yao shui	710
+喷溅型神龟药水	pen jian xing shen gui yao shui	710
+喷溅型渗浆药水	pen jian xing shen jiang yao shui	710
+喷溅型衰变药水	pen jian xing shuai bian yao shui	710
+喷溅型水肺药水	pen jian xing shui fei yao shui	710
+喷溅型跳跃药水	pen jian xing tiao yue yao shui	710
+喷溅型幸运药水	pen jian xing xing yun yao shui	710
+喷溅型蓄风药水	pen jian xing xu feng yao shui	710
+喷溅型迅捷药水	pen jian xing xun jie yao shui	710
+喷溅型夜视药水	pen jian xing ye shi yao shui	710
+喷溅型隐身药水	pen jian xing yin shen yao shui	710
+喷溅型再生药水	pen jian xing zai sheng yao shui	710
+喷溅型治疗药水	pen jian xing zhi liao yao shui	710
+滞留型冰冻药水	zhi liu xing bing dong yao shui	710
+滞留型迟缓药水	zhi liu xing chi huan yao shui	710
+滞留型虫蚀药水	zhi liu xing chong shi yao shui	710
+滞留型缓降药水	zhi liu xing huan jiang yao shui	710
+滞留型剧毒药水	zhi liu xing ju du yao shui	710
+滞留型抗火药水	zhi liu xing kang huo yao shui	710
+滞留型力量药水	zhi liu xing li liang yao shui	710
+滞留型盘丝药水	zhi liu xing pan si yao shui	710
+滞留型伤害药水	zhi liu xing shang hai yao shui	710
+滞留型神龟药水	zhi liu xing shen gui yao shui	710
+滞留型渗浆药水	zhi liu xing shen jiang yao shui	710
+滞留型衰变药水	zhi liu xing shuai bian yao shui	710
+滞留型水肺药水	zhi liu xing shui fei yao shui	710
+滞留型跳跃药水	zhi liu xing tiao yue yao shui	710
+滞留型幸运药水	zhi liu xing xing yun yao shui	710
+滞留型蓄风药水	zhi liu xing xu feng yao shui	710
+滞留型虚弱药水	zhi liu xing xu ruo yao shui	710
+滞留型迅捷药水	zhi liu xing xun jie yao shui	710
+滞留型夜视药水	zhi liu xing ye shi yao shui	710
+滞留型隐身药水	zhi liu xing yin shen yao shui	710
+滞留型再生药水	zhi liu xing zai sheng yao shui	710
+滞留型治疗药水	zhi liu xing zhi liao yao shui	710
+
+# 游戏模式与世界设置
+极限模式	ji xian mo shi	900
+基岩版	ji yan ban	900
+创造模式	chuang zao mo shi	895
+生存模式	sheng cun mo shi	895
+出生区块	chu sheng qu kuai	880
+区块加载	qu kuai jia zai	880
+超平坦	chao ping tan	855
+重生点	chong sheng dian	855
+出生点	chu sheng dian	855
+创造世界	chuang zao shi jie	855
+纯净生存	chun jing sheng cun	855
+单人世界	dan ren shi jie	855
+单人游戏	dan ren you xi	855
+多人世界	duo ren shi jie	855
+多人游戏	duo ren you xi	855
+极限生存	ji xian sheng cun	855
+空岛生存	kong dao sheng cun	855
+冒险模式	mao xian mo shi	855
+旁观模式	pang guan mo shi	855
+生存世界	sheng cun shi jie	855
+生物群系	sheng wu qun xi	855
+世界边界	shi jie bian jie	855
+世界存档	shi jie cun dang	855
+世界种子	shi jie zhong zi	855
+游戏模式	you xi mo shi	855
+原版生存	yuan ban sheng cun	855
+备份存档	bei fen cun dang	785
+重新创建	chong xin chuang jian	785
+出生点保护	chu sheng dian bao hu	785
+创建世界	chuang jian shi jie	785
+大型生物群系	da xing sheng wu qun xi	785
+单一生物群系	dan yi sheng wu qun xi	785
+地图种子	di tu zhong zi	785
+地形生成	di xing sheng cheng	785
+放大化	fang da hua	785
+和平模式	he ping mo shi	785
+和平难度	he ping nan du	785
+简单难度	jian dan nan du	785
+奖励箱	jiang li xiang	785
+结构生成	jie gou sheng cheng	785
+局域网世界	ju yu wang shi jie	785
+开放到局域网	kai fang dao ju yu wang	785
+困难模式	kun nan mo shi	785
+困难难度	kun nan nan du	785
+模拟距离	mo ni ju li	785
+默认世界	mo ren shi jie	785
+难度锁定	nan du suo ding	785
+旁观者模式	pang guan zhe mo shi	785
+普通难度	pu tong nan du	785
+区块边界	qu kuai bian jie	785
+区块重载	qu kuai chong zai	785
+区块坐标	qu kuai zuo biao	785
+删除世界	shan chu shi jie	785
+设置重生点	she zhi chong sheng dian	785
+生成结构	sheng cheng jie gou	785
+世界出生点	shi jie chu sheng dian	785
+世界类型	shi jie lei xing	785
+世界生成	shi jie sheng cheng	785
+死亡不掉落	si wang bu diao luo	785
+维度切换	wei du qie huan	785
+新建世界	xin jian shi jie	785
+虚空世界	xu kong shi jie	785
+渲染距离	xuan ran ju li	785
+游戏规则	you xi gui ze	785
+允许作弊	yun xu zuo bi	785
+种子码	zhong zi ma	785
+昼夜交替	zhou ye jiao ti	785
+自定义世界	zi ding yi shi jie	785
+超平坦预设	chao ping tan yu she	780
+解谜地图	jie mi di tu	745
+爱丽克丝	ai li ke si	690
+暴风雪	bao feng xue	690
+超平坦世界	chao ping tan shi jie	690
+出生地	chu sheng di	690
+存档备份	cun dang bei fen	690
+单人存档	dan ren cun dang	690
+地图存档	di tu cun dang	690
+地图坐标	di tu zuo biao	690
+多人联机	duo ren lian ji	690
+国际版	guo ji ban	690
+海平面	hai ping mian	690
+基岩层	ji yan ceng	690
+建筑高度	jian zhu gao du	690
+教育版	jiao yu ban	690
+旧存档	jiu cun dang	690
+快照版	kuai zhao ban	690
+雷雨天	lei yu tian	690
+冒险地图	mao xian di tu	690
+跑酷地图	pao ku di tu	690
+皮肤站	pi fu zhan	690
+启动器	qi dong qi	690
+区块加载器	qu kuai jia zai qi	690
+生存存档	sheng cun cun dang	690
+生存地图	sheng cun di tu	690
+生存服	sheng cun fu	690
+史蒂夫	shi di fu	690
+世界高度	shi jie gao du	690
+随机刻	sui ji ke	690
+新存档	xin cun dang	690
+游戏刻	you xi ke	690
+游戏难度	you xi nan du	690
+游戏时间	you xi shi jian	690
+预览版	yu lan ban	690
+原版地图	yuan ban di tu	690
+中国版	zhong guo ban	690
+昼夜循环	zhou ye xun huan	690
+解密地图	jie mi di tu	625
+存档	cun dang	560
+雷暴	lei bao	560
+满月	man yue	560
+晴天	qing tian	560
+区块	qu kuai	560
+维度	wei du	560
+雨天	yu tian	560
+月相	yue xiang	560
+
+# 探索、群系与遗迹
+末地船	mo di chuan	875
+苍白花园	cang bai hua yuan	815
+海洋废墟	hai yang fei xu	815
+积雪的平原	ji xue de ping yuan	815
+末地外岛	mo di wai dao	815
+末地中型岛屿	mo di zhong xing dao yu	815
+沙漠神庙	sha mo shen miao	815
+水下废墟	shui xia fei xu	815
+要塞图书馆	yao sai tu shu guan	815
+紫晶洞	zi jing dong	815
+猪灵堡垒	zhu ling bao lei	745
+传送门房间	chuan song men fang jian	715
+丛林遗迹	cong lin yi ji	715
+村民房屋	cun min fang wu	715
+地下城	di xia cheng	715
+地狱堡垒	di yu bao lei	715
+地狱门	di yu men	715
+洞穴与山崖	dong xue yu shan ya	715
+返回传送门	fan hui chuan song men	715
+废弃村庄	fei qi cun zhuang	715
+怪物房间	guai wu fang jian	715
+海洋更新	hai yang geng xin	715
+黑曜石柱	hei yao shi zhu	715
+棘巧试炼	ji qiao shi lian	715
+积雪的沙滩	ji xue de sha tan	715
+积雪的山坡	ji xue de shan po	715
+积雪的针叶林	ji xue de zhen ye lin	715
+僵尸村庄	jiang shi cun zhuang	715
+末地岛	mo di dao	715
+末地高塔	mo di gao ta	715
+末地主岛	mo di zhu dao	715
+女巫小屋	nv wu xiao wu	715
+平原村庄	ping yuan cun zhuang	715
+沙漠村庄	sha mo cun zhuang	715
+沙漠水井	sha mo shui jing	715
+沙漠遗迹	sha mo yi ji	715
+深冻洋	shen dong yang	715
+铁匠铺	tie jiang pu	715
+图书馆	tu shu guan	715
+稀疏的丛林	xi shu de cong lin	715
+下界更新	xia jie geng xin	715
+雪原村庄	xue yuan cun zhuang	715
+樱花林	ying hua lin	715
+远古城	yuan gu cheng	715
+针叶林村庄	zhen ye lin cun zhuang	715
+边境之地	bian jing zhi di	625
+传送门	chuan song men	625
+地下湖	di xia hu	625
+水下洞穴	shui xia dong xue	625
+岩浆湖	yan jiang hu	625
+地狱	di yu	580
+地牢	di lao	560
+废矿	fei kuang	560
+矿洞	kuang dong	560
+矿井	kuang jing	560
+裂谷	lie gu	560
+群系	qun xi	560
+神殿	shen dian	560
+遗迹	yi ji	560
+
+# 生物、首领与村民
+僵尸猪人	jiang shi zhu ren	845
+骷髅射手	ku lou she shou	845
+灾厄村民	zai e cun min	845
+爬行者	pa xing zhe	825
+村民繁殖	cun min fan zhi	815
+村民交易	cun min jiao yi	815
+村民交易所	cun min jiao yi suo	815
+村民折扣	cun min zhe kou	815
+村民职业	cun min zhi ye	815
+村民转职	cun min zhuan zhi	815
+工作站点	gong zuo zhan dian	815
+交易锁定	jiao yi suo ding	815
+袭击队长	xi ji dui zhang	815
+以物易物	yi wu yi wu	815
+灾厄巡逻队	zai e xun luo dui	815
+治疗僵尸村民	zhi liao jiang shi cun min	815
+职业方块	zhi ye fang kuai	815
+猪灵交易	zhu ling jiao yi	815
+敌对生物	di dui sheng wu	805
+被动生物	bei dong sheng wu	765
+北极狐	bei ji hu	765
+干涸的恶魂	gan he de e hun	765
+怪物蛋	guai wu dan	765
+怪物生成	guai wu sheng cheng	765
+僵尸围城	jiang shi wei cheng	765
+僵尸增援	jiang shi zeng yuan	765
+节肢生物	jie zhi sheng wu	765
+骷髅陷阱	ku lou xian jing	765
+蘑菇牛	mo gu niu	765
+生成蛋	sheng cheng dan	765
+生物蛋	sheng wu dan	765
+生物掉落物	sheng wu diao luo wu	765
+生物群落	sheng wu qun luo	765
+生物上限	sheng wu shang xian	765
+生物投票	sheng wu tou piao	765
+水生生物	shui sheng sheng wu	765
+亡灵生物	wang ling sheng wu	765
+小恶魂	xiao e hun	765
+小僵尸	xiao jiang shi	765
+雪狐	xue hu	765
+友好生物	you hao sheng wu	765
+幼年生物	you nian sheng wu	765
+悦灵复制	yue ling fu zhi	765
+中立生物	zhong li sheng wu	765
+追踪弹	zhui zong dan	765
+村民补货	cun min bu huo	695
+村民涨价	cun min zhang jia	695
+村庄防御	cun zhuang fang yu	695
+村庄中心	cun zhuang zhong xin	695
+大师级村民	da shi ji cun min	695
+交易次数	jiao yi ci shu	695
+无业村民	wu ye cun min	695
+袭击事件	xi ji shi jian	695
+小村民	xiao cun min	695
+幼年村民	you nian cun min	695
+凋零骷髅	diao ling ku lou	615
+高压苦力怕	gao ya ku li pa	615
+末影使者	mo ying shi zhe	615
+闪电苦力怕	shan dian ku li pa	615
+守护者	shou hu zhe	615
+远古守护者	yuan gu shou hu zhe	615
+雪人	xue ren	560
+小白	xiao bai	505
+
+# 矿物、天然方块与维度材料
+下界合金	xia jie he jin	900
+萤石	ying shi	790
+不祥宝库	bu xiang bao ku	780
+不祥试炼刷怪笼	bu xiang shi lian shua guai long	780
+回响指南针	hui xiang zhi nan zhen	780
+萤石粉	ying shi fen	765
+冰块	bing kuai	740
+薄冰	bo bing	740
+草径	cao jing	740
+镀金黑石	du jin hei shi	740
+鹅卵石	e luan shi	740
+红石矿	hong shi kuang	740
+金矿	jin kuang	740
+流水	liu shui	740
+煤矿	mei kuang	740
+熔岩源	rong yan yuan	740
+石笋	shi sun	740
+石英矿	shi ying kuang	740
+水源	shui yuan	740
+铁矿	tie kuang	740
+铜矿	tong kuang	740
+岩浆	yan jiang	740
+钟乳石	zhong ru shi	740
+钻石矿	zuan shi kuang	740
+砂砾	sha li	635
+
+# 木材、植物与建筑
+半砖	ban zhuan	785
+不透明方块	bu tou ming fang kuai	785
+告示牌	gao shi pai	785
+含水方块	han shui fang kuai	785
+活板门	huo ban men	785
+建筑方块	jian zhu fang kuai	785
+楼梯	lou ti	785
+木门	mu men	785
+实体方块	shi ti fang kuai	785
+台阶	tai jie	785
+透明方块	tou ming fang kuai	785
+蛙明灯	wa ming deng	785
+悬挂式告示牌	xuan gua shi gao shi pai	785
+栅栏门	zha lan men	785
+装饰方块	zhuang shi fang kuai	785
+开放的眼眸花	kai fang de yan mou hua	745
+去皮原木	qu pi yuan mu	745
+涂蜡铜块	tu la tong kuai	720
+氧化铜块	yang hua tong kuai	720
+巨型蘑菇	ju xing mo gu	680
+蕨类植物	jue lei zhi wu	680
+茜草花	qian cao hua	680
+萤火虫灌木	ying huo chong guan mu	680
+郁金香	yu jin xiang	680
+草丛	cao cong	560
+蘑菇	mo gu	560
+树干	shu gan	560
+
+# 装备、战斗与附魔
+下界合金套	xia jie he jin tao	890
+钻石套	zuan shi tao	890
+物品栏	wu pin lan	865
+附魔等级	fu mo deng ji	835
+附魔属性	fu mo shu xing	835
+弓箭	gong jian	835
+经验等级	jing yan deng ji	835
+经验值	jing yan zhi	835
+盔甲纹饰	kui jia wen shi	835
+弩箭	nu jian	835
+锁链盔甲	suo lian kui jia	835
+下界合金盔甲	xia jie he jin kui jia	835
+下界合金装备	xia jie he jin zhuang bei	835
+钻石盔甲	zuan shi kui jia	835
+钻石装备	zuan shi zhuang bei	835
+最高等级	zui gao deng ji	835
+饱和度	bao he du	760
+保护四	bao hu si	760
+暴击	bao ji	760
+宝藏型魔咒	bao zang xing mo zhou	760
+爆炸伤害	bao zha shang hai	760
+毕业装备	bi ye zhuang bei	760
+冲突魔咒	chong tu mo zhou	760
+盾反	dun fan	760
+粉碎攻击	fen sui gong ji	760
+锋利五	feng li wu	760
+附魔词条	fu mo ci tiao	760
+附魔镐	fu mo gao	760
+附魔弓	fu mo gong	760
+附魔剑	fu mo jian	760
+附魔武器	fu mo wu qi	760
+附魔装备	fu mo zhuang bei	760
+副手	fu shou	760
+攻击距离	gong ji ju li	760
+攻击冷却	gong ji leng que	760
+攻击伤害	gong ji shang hai	760
+攻击速度	gong ji su du	760
+过于昂贵	guo yu ang gui	760
+横扫攻击	heng sao gong ji	760
+护甲值	hu jia zhi	760
+饥饿值	ji e zhi	760
+击退抗性	ji tui kang xing	760
+金套	jin tao	760
+近战武器	jin zhan wu qi	760
+经验瓶	jing yan ping	760
+经验条	jing yan tiao	760
+经验修补书	jing yan xiu bu shu	760
+快捷栏	kuai jie lan	760
+快捷物品栏	kuai jie wu pin lan	760
+盔甲栏	kui jia lan	760
+盔甲韧性	kui jia ren xing	760
+盔甲值	kui jia zhi	760
+力量五	li liang wu	760
+满附魔	man fu mo	760
+满级附魔	man ji fu mo	760
+满配装备	man pei zhuang bei	760
+魔法伤害	mo fa shang hai	760
+耐久度	nai jiu du	760
+耐久三	nai jiu san	760
+酿造配方	niang zao pei fang	760
+抢夺三	qiang duo san	760
+伤害免疫	shang hai mian yi	760
+生命值	sheng ming zhi	760
+时运三	shi yun san	760
+锁链套	suo lian tao	760
+弹射物	tan she wu	760
+跳劈	tiao pi	760
+铁套	tie tao	760
+铁砧惩罚	tie zhen cheng fa	760
+投掷物	tou zhi wu	760
+无敌时间	wu di shi jian	760
+物品耐久	wu pin nai jiu	760
+物品修复	wu pin xiu fu	760
+无限弓	wu xian gong	760
+下界合金套装	xia jie he jin tao zhuang	760
+效率五	xiao lv wu	760
+修复费用	xiu fu fei yong	760
+虚空伤害	xu kong shang hai	760
+蓄力	xu li	760
+药水箭	yao shui jian	760
+药水效果	yao shui xiao guo	760
+远程武器	yuan cheng wu qi	760
+窒息伤害	zhi xi shang hai	760
+主手	zhu shou	760
+装备栏	zhuang bei lan	760
+状态效果	zhuang tai xiao guo	760
+坠落伤害	zhui luo shang hai	760
+诅咒魔咒	zu zhou mo zhou	760
+钻石套装	zuan shi tao zhuang	760
+钻套	zuan tao	760
+最大生命值	zui da sheng ming zhi	760
+
+# 红石、机械与运输
+红石	hong shi	890
+红石电路	hong shi dian lu	890
+红石信号	hong shi xin hao	890
+自动合成器	zi dong he cheng qi	890
+按钮	an niu	820
+半连接	ban lian jie	820
+比较器	bi jiao qi	820
+测重压力板	ce zhong ya li ban	820
+充能方块	chong neng fang kuai	820
+充能铁轨	chong neng tie gui	820
+方块更新	fang kuai geng xin	820
+方块事件	fang kuai shi jian	820
+更新顺序	geng xin shun xu	820
+更新跳过	geng xin tiao guo	820
+更新抑制	geng xin yi zhi	820
+红石火把塔	hong shi huo ba ta	820
+红石机关	hong shi ji guan	820
+红石机械	hong shi ji xie	820
+红石刻	hong shi ke	820
+红石科技	hong shi ke ji	820
+红石脉冲	hong shi mai chong	820
+红石时钟	hong shi shi zhong	820
+红石系统	hong shi xi tong	820
+红石元件	hong shi yuan jian	820
+红石装置	hong shi zhuang zhi	820
+活塞虫	huo sai chong	820
+活塞电梯	huo sai dian ti	820
+活塞门	huo sai men	820
+活塞推限	huo sai tui xian	820
+激活方块	ji huo fang kuai	820
+邻居更新	lin ju geng xin	820
+强充能	qiang chong neng	820
+日光传感器	ri guang chuan gan qi	820
+弱充能	ruo chong neng	820
+双活塞延伸	shuang huo sai yan shen	820
+双活塞延伸器	shuang huo sai yan shen qi	820
+投放器	tou fang qi	820
+信号强度	xin hao qiang du	820
+信号源	xin hao yuan	820
+压力板	ya li ban	820
+隐藏门	yin cang men	820
+中继器	zhong ji qi	820
+准连接	zhun lian jie	820
+粘性活塞	nian xing huo sai	795
+比较模式	bi jiao mo shi	750
+冰船	bing chuan	750
+冰船赛道	bing chuan sai dao	750
+冰道	bing dao	750
+不可堆叠物品	bu ke dui die wu pin	750
+超级熔炉	chao ji rong lu	750
+单脉冲	dan mai chong	750
+单稳态电路	dan wen tai dian lu	750
+地狱交通	di yu jiao tong	750
+地狱交通网	di yu jiao tong wang	750
+堆叠上限	dui die shang xian	750
+反相器	fan xiang qi	750
+非门	fei men	750
+飞行器	fei xing qi	750
+复制机	fu zhi ji	750
+高频电路	gao pin dian lu	750
+红石粉线	hong shi fen xian	750
+轰炸机	hong zha ji	750
+或非门	huo fei men	750
+或门	huo men	750
+活塞大门	huo sai da men	750
+基岩破除	ji yan po chu	750
+减法模式	jian fa mo shi	750
+卡基岩	ka ji yan	750
+跨维度传送	kua wei du chuan song	750
+矿车回收站	kuang che hui shou zhan	750
+矿车卸货站	kuang che xie huo zhan	750
+蓝冰船	lan bing chuan	750
+漏斗计时器	lou dou ji shi qi	750
+漏斗链	lou dou lian	750
+漏斗时钟	lou dou shi zhong	750
+漏斗锁	lou dou suo	750
+逻辑门	luo ji men	750
+脉冲电路	mai chong dian lu	750
+脉冲发生器	mai chong fa sheng qi	750
+脉冲计数器	mai chong ji shu qi	750
+脉冲缩短器	mai chong suo duan qi	750
+脉冲延长器	mai chong yan chang qi	750
+门电路	men dian lu	750
+末影珍珠炮	mo ying zhen zhu pao	750
+破基岩	po ji yan	750
+破基岩机	po ji yan ji	750
+气泡电梯	qi pao dian ti	750
+鞘翅飞行	qiao chi fei xing	750
+全物品分类	quan wu pin fen lei	750
+熔炉组	rong lu zu	750
+上升沿	shang sheng yan	750
+刷沙机	shua sha ji	750
+刷铁轨机	shua tie gui ji	750
+刷线机	shua xian ji	750
+双稳态电路	shuang wen tai dian lu	750
+双向飞行器	shuang xiang fei xing qi	750
+水道分类	shui dao fen lei	750
+水电梯	shui dian ti	750
+水流运输	shui liu yun shu	750
+锁存器	suo cun qi	750
+锁定中继器	suo ding zhong ji qi	750
+投掷器电梯	tou zhi qi dian ti	750
+伪和平	wei he ping	750
+物品传输	wu pin chuan shu	750
+物品电梯	wu pin dian ti	750
+物品分类	wu pin fen lei	750
+物品分类机	wu pin fen lei ji	750
+下降沿	xia jiang yan	750
+下界交通	xia jie jiao tong	750
+虚空交易	xu kong jiao yi	750
+延迟电路	yan chi dian lu	750
+烟花助推	yan hua zhu tui	750
+异或门	yi huo men	750
+隐形门	yin xing men	750
+与非门	yu fei men	750
+与门	yu men	750
+珍珠炮	zhen zhu pao	750
+珍珠悬浮舱	zhen zhu xuan fu cang	750
+珍珠滞留舱	zhen zhu zhi liu cang	750
+中继器延迟	zhong ji qi yan chi	750
+自动分类	zi dong fen lei	750
+自动分类机	zi dong fen lei ji	750
+自动合成	zi dong he cheng	750
+自动门	zi dong men	750
+自动酿造	zi dong niang zao	750
+自动熔炉	zi dong rong lu	750
+自动烧炼	zi dong shao lian	750
+自动装卸	zi dong zhuang xie	750
+粘液块	nian ye kuai	745
+观察者	guan cha zhe	565
+
+# 生存、合成与自动农场
+村民繁殖机	cun min fan zhi ji	880
+村民交易大厅	cun min jiao yi da ting	880
+合成表	he cheng biao	880
+合成配方	he cheng pei fang	880
+经验塔	jing yan ta	880
+末影人农场	mo ying ren nong chang	880
+史莱姆区块	shi lai mu qu kuai	880
+刷怪塔	shua guai ta	880
+刷金塔	shua jin ta	880
+刷铁机	shua tie ji	880
+小黑塔	xiao hei ta	880
+自动农场	zi dong nong chang	880
+刷怪房	shua guai fang	825
+刷怪机制	shua guai ji zhi	825
+爆炸抗性	bao zha kang xing	820
+采石场	cai shi chang	820
+传送门遗迹	chuan song men yi ji	820
+床炸挖矿	chuang zha wa kuang	820
+垂直挖矿	chui zhi wa kuang	820
+大箱子	da xiang zi	820
+大型箱子	da xing xiang zi	820
+掉落概率	diao luo gai lv	820
+掉落物保护	diao luo wu bao hu	820
+盾构机	dun gou ji	820
+二级急迫	er ji ji po	820
+方块硬度	fang kuai ying du	820
+分支挖矿	fen zhi wa kuang	820
+工作台合成	gong zuo tai he cheng	820
+怪物掉落	guai wu diao luo	820
+合成栏	he cheng lan	820
+合成网格	he cheng wang ge	820
+空置域	kong zhi yu	820
+炼药台	lian yao tai	820
+落地船	luo di chuan	820
+落地水	luo di shui	820
+满级信标	man ji xin biao	820
+判定箱	pan ding xiang	820
+配方书	pei fang shu	820
+烹饪	peng ren	820
+碰撞体积	peng zhuang ti ji	820
+碰撞箱	peng zhuang xiang	820
+清区块	qing qu kuai	820
+熔炼配方	rong lian pei fang	820
+熔炉燃料	rong lu ran liao	820
+烧炼	shao lian	820
+烧炼配方	shao lian pei fang	820
+实体挤压	shi ti ji ya	820
+实体碰撞	shi ti peng zhuang	820
+刷石场	shua shi chang	820
+刷石机	shua shi ji	820
+水桶落地	shui tong luo di	820
+瞬间挖掘	shun jian wa jue	820
+锁箱	suo xiang	820
+挖掘等级	wa jue deng ji	820
+挖掘机	wa jue ji	820
+挖掘速度	wa jue su du	820
+挖矿	wa kuang	820
+挖远古残骸	wa yuan gu can hai	820
+挖钻石	wa zuan shi	820
+物品掉落	wu pin diao luo	820
+物品堆叠	wu pin dui die	820
+物品栏管理	wu pin lan guan li	820
+物品拾取	wu pin shi qu	820
+无限熔岩	wu xian rong yan	820
+无序合成	wu xu he cheng	820
+稀有掉落	xi you diao luo	820
+下矿	xia kuang	820
+信标塔	xin biao ta	820
+虚空平台	xu kong ping tai	820
+冶炼	ye lian	820
+有序合成	you xu he cheng	820
+鱼骨矿道	yu gu kuang dao	820
+鱼骨挖矿	yu gu wa kuang	820
+造石机	zao shi ji	820
+战利品	zhan li pin	820
+战利品表	zhan li pin biao	820
+战利品箱	zhan li pin xiang	820
+苦力怕农场	ku li pa nong chang	810
+半自动农场	ban zi dong nong chang	800
+不死图腾农场	bu si tu teng nong chang	800
+处死室	chu si shi	800
+处死装置	chu si zhuang zhi	800
+村民僵尸化	cun min jiang shi hua	800
+村民交易站	cun min jiao yi zhan	800
+村民运输	cun min yun shu	800
+凋灵处死器	diao ling chu si qi	800
+凋灵骷髅农场	diao ling ku lou nong chang	800
+凋灵笼	diao ling long	800
+凋灵玫瑰农场	diao ling mei gui nong chang	800
+钓鱼机	diao yu ji	800
+恶魂农场	e hun nong chang	800
+防刷怪	fang shua guai	800
+防刷怪处理	fang shua guai chu li	800
+蜂蜜农场	feng mi nong chang	800
+甘蔗机	gan zhe ji	800
+甘蔗农场	gan zhe nong chang	800
+骨粉机	gu fen ji	800
+骨粉农场	gu fen nong chang	800
+挂机点	gua ji dian	800
+挂机平台	gua ji ping tai	800
+海带农场	hai dai nong chang	800
+海底神殿改造	hai di shen dian gai zao	800
+红石生电	hong shi sheng dian	800
+胡萝卜农场	hu luo bo nong chang	800
+花卉农场	hua hui nong chang	800
+火药塔	huo yao ta	800
+烤鸡机	kao ji ji	800
+烈焰人农场	lie yan ren nong chang	800
+绿宝石农场	lv bao shi nong chang	800
+马铃薯农场	ma ling shu nong chang	800
+蜜脾农场	mi pi nong chang	800
+南瓜农场	nan gua nong chang	800
+溺尸农场	ni shi nong chang	800
+牛排机	niu pai ji	800
+农作物农场	nong zuo wu nong chang	800
+女巫农场	nv wu nong chang	800
+女巫塔	nv wu ta	800
+潜影贝繁殖机	qian ying bei fan zhi ji	800
+潜影贝农场	qian ying bei nong chang	800
+全自动钓鱼机	quan zi dong diao yu ji	800
+全自动农场	quan zi dong nong chang	800
+全自动树场	quan zi dong shu chang	800
+生存技术	sheng cun ji shu	800
+生电服	sheng dian fu	800
+生电机器	sheng dian ji qi	800
+生电装置	sheng dian zhuang zhi	800
+史莱姆农场	shi lai mu nong chang	800
+守卫者农场	shou wei zhe nong chang	800
+守卫者塔	shou wei zhe ta	800
+树场	shu chang	800
+刷冰机	shua bing ji	800
+刷怪场	shua guai chang	800
+刷怪范围	shua guai fan wei	800
+刷怪笼改造	shua guai long gai zao	800
+刷怪平台	shua guai ping tai	800
+刷怪上限	shua guai shang xian	800
+刷怪条件	shua guai tiao jian	800
+刷怪效率	shua guai xiao lv	800
+刷经验	shua jing yan	800
+刷树机	shua shu ji	800
+锁交易	suo jiao yi	800
+苔藓农场	tai xian nong chang	800
+铁傀儡农场	tie kui lei nong chang	800
+西瓜农场	xi gua nong chang	800
+袭击农场	xi ji nong chang	800
+袭击塔	xi ji ta	800
+仙人掌农场	xian ren zhang nong chang	800
+小麦农场	xiao mai nong chang	800
+养蜂场	yang feng chang	800
+养鸡场	yang ji chang	800
+羊毛机	yang mao ji	800
+羊毛农场	yang mao nong chang	800
+养牛场	yang niu chang	800
+鱿鱼农场	you yu nong chang	800
+治愈村民	zhi yu cun min	800
+猪灵交易机	zhu ling jiao yi ji	800
+猪灵交易所	zhu ling jiao yi suo	800
+竹子机	zhu zi ji	800
+竹子农场	zhu zi nong chang	800
+自动钓鱼机	zi dong diao yu ji	800
+自动烤鸡机	zi dong kao ji ji	800
+自动收割	zi dong shou ge	800
+生电	sheng dian	730
+
+# 联机与玩家常用语
+白名单	bai ming dan	850
+材质包	cai zhi bao	850
+插件服	cha jian fu	850
+纯净服	chun jing fu	850
+存档迁移	cun dang qian yi	850
+多人服务器	duo ren fu wu qi	850
+附加包	fu jia bao	850
+服务器大厅	fu wu qi da ting	850
+服务器地址	fu wu qi di zhi	850
+服务器列表	fu wu qi lie biao	850
+光影包	guang ying bao	850
+局域网联机	ju yu wang lian ji	850
+开服	kai fu	850
+开服器	kai fu qi	850
+离线模式	li xian mo shi	850
+联机	lian ji	850
+领地保护	ling di bao hu	850
+麦克块	mai ke kuai	850
+麦块	mai kuai	850
+模组	mo zu	850
+模组包	mo zu bao	850
+模组服	mo zu fu	850
+区块保护	qu kuai bao hu	850
+生存服务器	sheng cun fu wu qi	850
+数据包	shu ju bao	850
+小游戏服	xiao you xi fu	850
+行为包	xing wei bao	850
+原版	yuan ban	850
+正版登录	zheng ban deng lu	850
+正版验证	zheng ban yan zheng	850
+整合包	zheng he bao	850
+资源包	zi yuan bao	850
+地狱疣	di yu you	825
+末地要塞	mo di yao sai	825
+末影龙蛋	mo ying long dan	825
+末影水晶	mo ying shui jing	825
+猪人塔	zhu ren ta	825
+版本不匹配	ban ben bu pi pei	765
+版本兼容	ban ben jian rong	765
+背包整理	bei bao zheng li	765
+材料清单	cai liao qing dan	765
+传送点	chuan song dian	765
+传送回家	chuan song hui jia	765
+传送请求	chuan song qing qiu	765
+纯净客户端	chun jing ke hu duan	765
+存档回档	cun dang hui dang	765
+等价交换	deng jia jiao huan	765
+地标	di biao	765
+地图重置	di tu chong zhi	765
+地图模组	di tu mo zu	765
+访客权限	fang ke quan xian	765
+复活点	fu huo dian	765
+服务端核心	fu wu duan he xin	765
+服务端模组	fu wu duan mo zu	765
+服务器版本	fu wu qi ban ben	765
+服务器插件	fu wu qi cha jian	765
+服务器重启	fu wu qi chong qi	765
+服务器端	fu wu qi duan	765
+服务器管理	fu wu qi guan li	765
+服务器卡顿	fu wu qi ka dun	765
+服务器延迟	fu wu qi yan chi	765
+服务器种子	fu wu qi zhong zi	765
+服务器主机	fu wu qi zhu ji	765
+服主	fu zhu	765
+辅助放置	fu zhu fang zhi	765
+高清修复	gao qing xiu fu	765
+工具模式	gong ju mo shi	765
+工业时代	gong ye shi dai	765
+公益服	gong yi fu	765
+管理员	guan li yuan	765
+互通服	hu tong fu	765
+回城	hui cheng	765
+机械动力	ji xie dong li	765
+捡装备	jian zhuang bei	765
+匠魂	jiang hun	765
+结构投影	jie gou tou ying	765
+卡服	ka fu	765
+开荒	kai huang	765
+客户端版本	ke hu duan ban ben	765
+客户端模组	ke hu duan mo zu	765
+科技模组	ke ji mo zu	765
+蓝图	lan tu	765
+离线登录	li xian deng lu	765
+离线玩家	li xian wan jia	765
+连锁挖矿	lian suo wa kuang	765
+领地	ling di	765
+旅行地图	lv xing di tu	765
+冒险模组	mao xian mo zu	765
+魔法模组	mo fa mo zu	765
+模组冲突	mo zu chong tu	765
+模组加载器	mo zu jia zai qi	765
+模组列表	mo zu lie biao	765
+模组配置	mo zu pei zhi	765
+暮色森林	mu se sen lin	765
+旁观玩家	pang guan wan jia	765
+跑图	pao tu	765
+前置模组	qian zhi mo zu	765
+轻量整合包	qing liang zheng he bao	765
+轻松放置	qing song fang zhi	765
+圈地	quan di	765
+群组服	qun zu fu	765
+设置家	she zhi jia	765
+神秘时代	shen mi shi dai	765
+世界地图	shi jie di tu	765
+死亡地点	si wang di dian	765
+死亡坐标	si wang zuo biao	765
+投影模组	tou ying mo zu	765
+投影文件	tou ying wen jian	765
+退服	tui fu	765
+玩家列表	wan jia lie biao	765
+玩家上限	wan jia shang xian	765
+下界坐标	xia jie zuo biao	765
+小地图	xiao di tu	765
+选区	xuan qu	765
+应用能源	ying yong neng yuan	765
+优化模组	you hua mo zu	765
+游戏版本	you xi ban ben	765
+游戏权限	you xi quan xian	765
+原理图	yuan li tu	765
+在线人数	zai xian ren shu	765
+炸服	zha fu	765
+找回物品	zhao hui wu pin	765
+正版账号	zheng ban zhang hao	765
+植物魔法	zhi wu mo fa	765
+主城	zhu cheng	765
+自动整理	zi dong zheng li	765
+租赁服	zu lin fu	765
+坐标点	zuo biao dian	765
+坐标换算	zuo biao huan suan	765
+服务器	fu wu qi	740
+超级战墙	chao ji zhan qiang	720
+搭方块	da fang kuai	720
+单方块生存	dan fang kuai sheng cun	720
+地狱顶层	di yu ding ceng	720
+地狱合金	di yu he jin	720
+地狱石英	di yu shi ying	720
+地狱岩	di yu yan	720
+地狱砖	di yu zhuan	720
+躲猫猫	duo mao mao	720
+多人生存	duo ren sheng cun	720
+方块更新检测	fang kuai geng xin jian ce	720
+方块人	fang kuai ren	720
+方块世界	fang kuai shi jie	720
+复活末影龙	fu huo mo ying long	720
+服务器商店	fu wu qi shang dian	720
+海岛生存	hai dao sheng cun	720
+红石大佬	hong shi da lao	720
+饥饿游戏	ji e you xi	720
+极限挑战	ji xian tiao zhan	720
+极限追杀	ji xian zhui sha	720
+建筑党	jian zhu dang	720
+空岛战争	kong dao zhan zheng	720
+苦力怕头	ku li pa tou	720
+老玩家	lao wan jia	720
+联机生存	lian ji sheng cun	720
+灵魂沙谷	ling hun sha gu	720
+龙息瓶	long xi ping	720
+末地传送门框	mo di chuan song men kuang	720
+末地门	mo di men	720
+末地水晶塔	mo di shui jing ta	720
+末影龙头	mo ying long tou	720
+末影小黑	mo ying xiao hei	720
+末影之珠	mo ying zhi zhu	720
+农场主	nong chang zhu	720
+跑酷搭路	pao ku da lu	720
+起床战争	qi chuang zhan zheng	720
+生存党	sheng cun dang	720
+生存建造	sheng cun jian zao	720
+生存挑战	sheng cun tiao zhan	720
+生电玩家	sheng dian wan jia	720
+随机种子速通	sui ji zhong zi su tong	720
+无结构	wu jie gou	720
+小白弓	xiao bai gong	720
+小黑珍珠	xiao hei zhen zhu	720
+熊孩子	xiong hai zi	720
+远古碎片	yuan gu sui pian	720
+远古遗骸	yuan gu yi hai	720
+炸弹人	zha dan ren	720
+进服	jin fu	680
+打龙	da long	560
+搭路	da lu	560
+垫脚	dian jiao	560
+肝帝	gan di	560
+空岛	kong dao	560
+龙头	long tou	560
+萌新	meng xin	560
+跑酷	pao ku	560
+速搭	su da	560
+速通	su tong	560
+屠龙	tu long	560
+猪人	zhu ren	560
+小黑屋	xiao hei wu	545
+小黑	xiao hei	530
+
+# 命令、地图制作与渲染
+传送指令	chuan song zhi ling	865
+复制指令	fu zhi zhi ling	865
+记分板	ji fen ban	865
+给予指令	ji yu zhi ling	865
+目标选择器	mu biao xuan ze qi	865
+实体选择器	shi ti xuan ze qi	865
+填充指令	tian chong zhi ling	865
+游戏指令	you xi zhi ling	865
+召唤指令	zhao huan zhi ling	865
+指令方块	zhi ling fang kuai	865
+保持开启	bao chi kai qi	780
+崩溃报告	beng kui bao gao	780
+侧边栏	ce bian lan	780
+成就系统	cheng jiu xi tong	780
+重复命令方块	chong fu ming ling fang kuai	780
+创造模式物品栏	chuang zao mo shi wu pin lan	780
+第三人称	di san ren cheng	780
+第一人称	di yi ren cheng	780
+掉落的方块	diao luo de fang kuai	780
+定时执行	ding shi zhi xing	780
+动态光源	dong tai guang yuan	780
+动态光照	dong tai guang zhao	780
+动态纹理	dong tai wen li	780
+方块编号	fang kuai bian hao	780
+方块标签	fang kuai biao qian	780
+方块光	fang kuai guang	780
+方块亮度	fang kuai liang du	780
+方块模型	fang kuai mo xing	780
+方块实体	fang kuai shi ti	780
+方块数据	fang kuai shu ju	780
+方块纹理	fang kuai wen li	780
+方块状态	fang kuai zhuang tai	780
+高度图	gao du tu	780
+高级提示框	gao ji ti shi kuang	780
+光影预设	guang ying yu she	780
+光照等级	guang zhao deng ji	780
+函数标签	han shu biao qian	780
+函数文件	han shu wen jian	780
+红石控制	hong shi kong zhi	780
+环境光遮蔽	huan jing guang zhe bi	780
+计分板	ji fen ban	780
+计分板队伍	ji fen ban dui wu	780
+计分板目标	ji fen ban mu biao	780
+记分项	ji fen xiang	780
+计分项准则	ji fen xiang zhun ze	780
+加载函数	jia zai han shu	780
+结构保存	jie gou bao cun	780
+结构加载	jie gou jia zai	780
+结构模板	jie gou mu ban	780
+结构生成器	jie gou sheng cheng qi	780
+结构完整性	jie gou wan zheng xing	780
+结构文件	jie gou wen jian	780
+进度奖励	jin du jiang li	780
+进度条件	jin du tiao jian	780
+进度系统	jin du xi tong	780
+刻函数	ke han shu	780
+粒子系统	li zi xi tong	780
+粒子效果	li zi xiao guo	780
+粒子渲染	li zi xuan ran	780
+连锁命令方块	lian suo ming ling fang kuai	780
+聊天框	liao tian kuang	780
+聊天栏	liao tian lan	780
+脉冲命令方块	mai chong ming ling fang kuai	780
+命令补全	ming ling bu quan	780
+命令参数	ming ling can shu	780
+命令反馈	ming ling fan kui	780
+命令方块输出	ming ling fang kuai shu chu	780
+命令输出	ming ling shu chu	780
+命令系统	ming ling xi tong	780
+命令语法	ming ling yu fa	780
+命令源	ming ling yuan	780
+命令执行者	ming ling zhi xing zhe	780
+命名空间	ming ming kong jian	780
+命名空间标识符	ming ming kong jian biao shi fu	780
+命名空间路径	ming ming kong jian lu jing	780
+命中箱	ming zhong xiang	780
+模型文件	mo xing wen jian	780
+配方解锁提示	pei fang jie suo ti shi	780
+配方类型	pei fang lei xing	780
+配方文件	pei fang wen jian	780
+平滑光照	ping hua guang zhao	780
+区块更新	qu kuai geng xin	780
+区块生成器	qu kuai sheng cheng qi	780
+区块网格	qu kuai wang ge	780
+区块卸载	qu kuai xie zai	780
+区块渲染	qu kuai xuan ran	780
+生物群系源	sheng wu qun xi yuan	780
+世界预设	shi jie yu she	780
+视距	shi ju	780
+实体标签	shi ti biao qian	780
+实体距离	shi ti ju li	780
+实体类型	shi ti lei xing	780
+实体模型	shi ti mo xing	780
+实体数据	shi ti shu ju	780
+实体渲染	shi ti xuan ran	780
+实体追踪距离	shi ti zhui zong ju li	780
+视野范围	shi ye fan wei	780
+始终活动	shi zhong huo dong	780
+数据包版本	shu ju bao ban ben	780
+数据包格式	shu ju bao ge shi	780
+数据值	shu ju zhi	780
+数据组件	shu ju zu jian	780
+数字编号	shu zi bian hao	780
+体积云	ti ji yun	780
+天空光	tian kong guang	780
+调试屏幕	tiao shi ping mu	780
+调试信息	tiao shi xin xi	780
+谓词	wei ci	780
+纹理包	wen li bao	780
+纹理图集	wen li tu ji	780
+物品标签	wu pin biao qian	780
+物品栏界面	wu pin lan jie mian	780
+物品模型	wu pin mo xing	780
+物品实体	wu pin shi ti	780
+物品数据	wu pin shu ju	780
+物品纹理	wu pin wen li	780
+物品修饰器	wu pin xiu shi qi	780
+无条件	wu tiao jian	780
+显示槽	xian shi cao	780
+需要红石	xu yao hong shi	780
+音效事件	yin xiao shi jian	780
+有条件	you tiao jian	780
+游戏崩溃	you xi beng kui	780
+语言文件	yu yan wen jian	780
+噪声生成器	zao sheng sheng cheng qi	780
+战利品池	zhan li pin chi	780
+执行者	zhi xing zhe	780
+着色器	zhuo se qi	780
+着色器包	zhuo se qi bao	780
+自定义方块	zi ding yi fang kuai	780
+自定义结构	zi ding yi jie gou	780
+自定义进度	zi ding yi jin du	780
+自定义名称	zi ding yi ming cheng	780
+自定义模型数据	zi ding yi mo xing shu ju	780
+自定义配方	zi ding yi pei fang	780
+自定义群系	zi ding yi qun xi	780
+自定义生物	zi ding yi sheng wu	780
+自定义维度	zi ding yi wei du	780
+自定义物品	zi ding yi wu pin	780
+自定义字体	zi ding yi zi ti	780
+资源包版本	zi yuan bao ban ben	780
+资源包格式	zi yuan bao ge shi	780
+资源包加载	zi yuan bao jia zai	780
+资源包列表	zi yuan bao lie biao	780
+资源标识符	zi yuan biao shi fu	780
+资源位置	zi yuan wei zhi	780
+
+# 玩法与常用简称
+采矿	cai kuang	825
+传送门框架	chuan song men kuang jia	825
+传送门遗址	chuan song men yi zhi	825
+凋灵之星	diao ling zhi xing	825
+锻造	duan zao	825
+附魔	fu mo	825
+海底遗迹	hai di yi ji	825
+合成	he cheng	825
+合成台	he cheng tai	825
+红石机器	hong shi ji qi	825
+交易大厅	jiao yi da ting	825
+矿道	kuang dao	825
+烈焰粉末	lie yan fen mo	825
+绿宝石交易	lv bao shi jiao yi	825
+末影箱子	mo ying xiang zi	825
+酿造	niang zao	825
+区块加载范围	qu kuai jia zai fan wei	825
+史莱姆球	shi lai mu qiu	825
+刷怪箱	shua guai xiang	825
+刷金机	shua jin ji	825
+刷铁塔	shua tie ta	825
+下界交通网	xia jie jiao tong wang	825
+远古城市入口	yuan gu cheng shi ru kou	825
+终界	zhong jie	825
+终界龙	zhong jie long	825
+终界使者	zhong jie shi zhe	825
+猪灵塔	zhu ling ta	825
+主世界传送门	zhu shi jie chuan song men	825
+自动钓鱼	zi dong diao yu	825
+自动种植	zi dong zhong zhi	825
+焰火之星	yan huo zhi xing	785
+版本快照	ban ben kuai zhao	745
+宝藏地图	bao zang di tu	745
+出生点区块	chu sheng dian qu kuai	745
+创造服	chuang zao fu	745
+单机生存	dan ji sheng cun	745
+地图画	di tu hua	745
+地图墙	di tu qiang	745
+定位器地图	ding wei qi di tu	745
+动态光影	dong tai guang ying	745
+多人世界存档	duo ren shi jie cun dang	745
+繁殖	fan zhi	745
+服务器白名单	fu wu qi bai ming dan	745
+服务器刻	fu wu qi ke	745
+服务器资源包	fu wu qi zi yuan bao	745
+光影模组	guang ying mo zu	745
+海洋探险家地图	hai yang tan xian jia di tu	745
+建筑投影	jian zhu tou ying	745
+进度界面	jin du jie mian	745
+进度树	jin du shu	745
+开服教程	kai fu jiao cheng	745
+粒子特效	li zi te xiao	745
+林地探险家地图	lin di tan xian jia di tu	745
+猫咪礼物	mao mi li wu	745
+每刻毫秒数	mei ke hao miao shu	745
+每秒游戏刻	mei miao you xi ke	745
+命名牌彩蛋	ming ming pai cai dan	745
+末地跑图	mo di pao tu	745
+末影龙战斗	mo ying long zhan dou	745
+目标进度	mu biao jin du	745
+强制加载区块	qiang zhi jia zai qu kuai	745
+区块票	qu kuai piao	745
+全成就	quan cheng jiu	745
+全进度	quan jin du	745
+生存实况	sheng cun shi kuang	745
+生存指南	sheng cun zhi nan	745
+世界生成器	shi jie sheng cheng qi	745
+史莱姆块	shi lai mu kuai	745
+试炼探险家地图	shi lian tan xian jia di tu	745
+挑战进度	tiao zhan jin du	745
+铁傀儡生成	tie kui lei sheng cheng	745
+铁套装	tie tao zhuang	745
+喂养	wei yang	745
+物品栏整理	wu pin lan zheng li	745
+像素画	xiang su hua	745
+新手教程	xin shou jiao cheng	745
+渲染区块	xuan ran qu kuai	745
+驯服	xun fu	745
+一键挖矿	yi jian wa kuang	745
+隐藏进度	yin cang jin du	745
+预发布版	yu fa bu ban	745
+猪布林	zhu bu lin	745
+坐标轴	zuo biao zhou	745
+材质替换	cai zhi ti huan	710
+仓库分类	cang ku fen lei	710
+超平坦地图	chao ping tan di tu	710
+传送冷却	chuan song leng que	710
+传送门点火	chuan song men dian huo	710
+传送门冷却	chuan song men leng que	710
+创世神	chuang shi shen	710
+创世神插件	chuang shi shen cha jian	710
+纯净生存服	chun jing sheng cun fu	710
+村民交易系统	cun min jiao yi xi tong	710
+地图编辑器	di tu bian ji qi	710
+地图下载	di tu xia zai	710
+地下基地	di xia ji di	710
+地下室	di xia shi	710
+洞穴蜘蛛刷怪笼	dong xue zhi zhu shua guai long	710
+蠹虫刷怪笼	du chong shua guai long	710
+锻造升级	duan zao sheng ji	710
+方块交互	fang kuai jiao hu	710
+复活龙	fu huo long	710
+服务器材质包	fu wu qi cai zhi bao	710
+服务器存档	fu wu qi cun dang	710
+服务器端口	fu wu qi duan kou	710
+服务器核心	fu wu qi he xin	710
+服务器指令	fu wu qi zhi ling	710
+观察者模式	guan cha zhe mo shi	710
+海景房	hai jing fang	710
+红石大门	hong shi da men	710
+红石大炮	hong shi da pao	710
+红石粉末	hong shi fen mo	710
+红石计时器	hong shi ji shi qi	710
+红石计算机	hong shi ji suan ji	710
+红石块更新	hong shi kuai geng xin	710
+红石新手	hong shi xin shou	710
+红石音乐	hong shi yin yue	710
+互通服务器	hu tong fu wu qi	710
+火柴盒	huo chai he	710
+饥饿效果	ji e xiao guo	710
+建筑教程	jian zhu jiao cheng	710
+僵尸刷怪笼	jiang shi shua guai long	710
+结构定位	jie gou ding wei	710
+空岛地图	kong dao di tu	710
+空中基地	kong zhong ji di	710
+骷髅刷怪笼	ku lou shua guai long	710
+跨服传送	kua fu chuan song	710
+矿物方块	kuang wu fang kuai	710
+垃圾桶	la ji tong	710
+烈焰人刷怪笼	lie yan ren shua guai long	710
+领地插件	ling di cha jian	710
+每日挑战	mei ri tiao zhan	710
+末地坐标	mo di zuo biao	710
+末影珍珠滞留舱	mo ying zhen zhu zhi liu cang	710
+模组端	mo zu duan	710
+模组下载	mo zu xia zai	710
+模板复制	mu ban fu zhi	710
+鞘翅耐久	qiao chi nai jiu	710
+区块实体	qu kuai shi ti	710
+山洞基地	shan dong ji di	710
+射箭场	she jian chang	710
+生存建筑	sheng cun jian zhu	710
+生物生成器	sheng wu sheng cheng qi	710
+世界编辑	shi jie bian ji	710
+世界下载	shi jie xia zai	710
+饰品栏	shi pin lan	710
+实体交互	shi ti jiao hu	710
+树苗农场	shu miao nong chang	710
+刷怪笼经验塔	shua guai long jing yan ta	710
+刷怪笼农场	shua guai long nong chang	710
+水下基地	shui xia ji di	710
+速通种子	su tong zhong zi	710
+玩家头颅	wan jia tou lu	710
+我的世界国际版	wo de shi jie guo ji ban	710
+我的世界基岩版	wo de shi jie ji yan ban	710
+我的世界启动器	wo de shi jie qi dong qi	710
+我的世界中国版	wo de shi jie zhong guo ban	710
+物品堆	wu pin dui	710
+物品回收站	wu pin hui shou zhan	710
+物品栏槽位	wu pin lan cao wei	710
+物品筛选器	wu pin shai xuan qi	710
+袭击队	xi ji dui	710
+下界合金升级锻造模板	xia jie he jin sheng ji duan zao mu ban	710
+下界坐标换算	xia jie zuo biao huan suan	710
+新手村	xin shou cun	710
+巡逻队长	xun luo dui zhang	710
+原版端	yuan ban duan	710
+原版服务器	yuan ban fu wu qi	710
+珍珠机	zhen zhu ji	710
+珍珠加载器	zhen zhu jia zai qi	710
+蜘蛛刷怪笼	zhi zhu shua guai long	710
+自定义头颅	zi ding yi tou lu	710
+资源包下载	zi yuan bao xia zai	710
+粘液球	nian ye qiu	660
+栓绳	shuan sheng	635
+树屋	shu wu	560
+
+# 基础词和常见别称
+我的世界服务器	wo de shi jie fu wu qi	875
+基岩版服务器	ji yan ban fu wu qi	850
+我的世界材质包	wo de shi jie cai zhi bao	850
+我的世界村民	wo de shi jie cun min	850
+我的世界地图	wo de shi jie di tu	850
+我的世界光影	wo de shi jie guang ying	850
+我的世界联机	wo de shi jie lian ji	850
+我的世界模组	wo de shi jie mo zu	850
+我的世界生存	wo de shi jie sheng cun	850
+我的世界整合包	wo de shi jie zheng he bao	850
+我的世界指令	wo de shi jie zhi ling	850
+白桦树	bai hua shu	780
+补光	bu guang	780
+苍白橡树	cang bai xiang shu	780
+传送锚点	chuan song mao dian	780
+丛林树	cong lin shu	780
+地狱世界	di yu shi jie	780
+地狱之星	di yu zhi xing	780
+掉落保护	diao luo bao hu	780
+钓鱼宝藏	diao yu bao zang	780
+钓鱼战利品	diao yu zhan li pin	780
+动物繁殖	dong wu fan zhi	780
+方块放置	fang kuai fang zhi	780
+方块破坏	fang kuai po huai	780
+防刷怪火把	fang shua guai huo ba	780
+附魔效果	fu mo xiao guo	780
+服务器联机	fu wu qi lian ji	780
+高度限制	gao du xian zhi	780
+高压爬行者	gao ya pa xing zhe	780
+弓箭附魔	gong jian fu mo	780
+工作方块	gong zuo fang kuai	780
+怪物生成器	guai wu sheng cheng qi	780
+管理员权限	guan li yuan quan xian	780
+红石传输	hong shi chuan shu	780
+红石导体	hong shi dao ti	780
+红石电源	hong shi dian yuan	780
+红石火把熄灭	hong shi huo ba xi mie	780
+红石活塞	hong shi huo sai	780
+红石机关门	hong shi ji guan men	780
+红石块充能	hong shi kuai chong neng	780
+红石门	hong shi men	780
+红石信号源	hong shi xin hao yuan	780
+红石延迟	hong shi yan chi	780
+红树	hong shu	780
+基岩版联机	ji yan ban lian ji	780
+金合欢树	jin he huan shu	780
+经验掉落	jing yan diao luo	780
+巨型丛林树	ju xing cong lin shu	780
+巨型云杉树	ju xing yun shan shu	780
+矿石分布	kuang shi fen bu	780
+矿石生成	kuang shi sheng cheng	780
+矿物分布	kuang wu fen bu	780
+聊天消息	liao tian xiao xi	780
+漏斗计时	lou dou ji shi	780
+末地传送	mo di chuan song	780
+末地平台	mo di ping tai	780
+末地世界	mo di shi jie	780
+末影龙复活	mo ying long fu huo	780
+末影门	mo ying men	780
+末影世界	mo ying shi jie	780
+末影之地	mo ying zhi di	780
+酿造材料	niang zao cai liao	780
+酿造时间	niang zao shi jian	780
+酿造系统	niang zao xi tong	780
+爬行者农场	pa xing zhe nong chang	780
+旁观者	pang guan zhe	780
+披风	pi feng	780
+破坏速度	po huai su du	780
+区块刷新	qu kuai shua xin	780
+深色橡木板	shen se xiang mu ban	780
+深色橡树	shen se xiang shu	780
+生存玩家	sheng cun wan jia	780
+生命条	sheng ming tiao	780
+生物生成范围	sheng wu sheng cheng fan wei	780
+生物生成条件	sheng wu sheng cheng tiao jian	780
+树叶腐烂	shu ye fu lan	780
+死亡消息	si wang xiao xi	780
+玩家皮肤	wan jia pi fu	780
+物品栏快捷键	wu pin lan kuai jie jian	780
+下界门	xia jie men	780
+橡木板	xiang mu ban	780
+橡木树苗	xiang mu shu miao	780
+橡树	xiang shu	780
+血量上限	xue liang shang xian	780
+药水酿造	yao shui niang zao	780
+药水瓶	yao shui ping	780
+音乐盒	yin yue he	780
+樱花树	ying hua shu	780
+游戏内指令	you xi nei zhi ling	780
+游戏皮肤	you xi pi fu	780
+云杉树	yun shan shu	780
+作物生长	zuo wu sheng zhang	780
+阿列克斯	a lie ke si	635
+爱莉克丝	ai li ke si	635
+实体	shi ti	585
+采集	cai ji	560
+材质	cai zhi	560
+铲子	chan zi	560
+重生	chong sheng	560
+锄头	chu tou	560
+传送	chuan song	560
+存活	cun huo	560
+地形	di xing	560
+钓鱼	diao yu	560
+叠加	die jia	560
+堆叠	dui die	560
+方块	fang kuai	560
+复活	fu huo	560
+斧头	fu tou	560
+镐子	gao zi	560
+怪物	guai wu	560
+光影	guang ying	560
+护甲	hu jia	560
+建造	jian zao	560
+建筑	jian zhu	560
+经验	jing yan	560
+矿石	kuang shi	560
+矿物	kuang wu	560
+盔甲	kui jia	560
+聊天	liao tian	560
+旁观	pang guan	560
+破坏	po huai	560
+刷怪	shua guai	560
+挖掘	wa jue	560
+血量	xue liang	560
+驯养	xun yang	560
+战斗	zhan dou	560
+指令	zhi ling	560
+命令	ming ling	550
+生物	sheng wu	550
+成就	cheng jiu	540
+生存	sheng cun	530
+进度	jin du	500
+创造	chuang zao	490

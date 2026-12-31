@@ -1,11 +1,20 @@
 ---
 name: sallos-ime-dictionaries
-description: 为 SallosIME 搜索公开资料、编写中文主题词库、校对注音和权重、递增词库版本、生成可导入的 JSON 与 GitHub 目录，或检查已有词库的来源和完整性。用于公共词库维护，不读取个人输入记录。
+description: 为 SallosIME 制作或维护公开中文词库，核对来源、读音和权重，管理词库版本及游戏词库的分平台参考版本，生成并校验可导入的 JSON 与 GitHub 目录。不读取个人输入记录。
 ---
 
 # 维护 SallosIME 公共词库
 
 在目标仓库默认分支的 `dictionaries/` 下工作。先读已有 `sources/` 同主题文件和 `index.json`。独立词库仓库也采用此路径，应用版本与词库版本各自维护。
+
+## 游戏词库必须记录参考游戏版本
+
+新建、扩词、纠音或更新游戏词库时，都要分别记录词库的 SemVer 和本次实际核对的游戏版本。先读上一版清单。用户指定版本时按指定范围核对，否则查各平台的正式更新公告，再用对应版本的 Wiki 或图鉴复核。记录公告链接、核对日期和收词范围。无法核实具体版本时保留草稿，说明缺少的依据，不能只写“最新版”、系列号或用 Wiki 修订号代替游戏版本。
+
+- **可检索信息**。在 `sources/<id>.json` 的 `tags` 中加入“游戏”、版本系列和具体版本，`description` 写明平台、具体版本和已知的版本标题。游戏版本用字符串，保留小数点与末尾零。只在 `version` 中填写词库版本，不向导入包增加自定义字段。
+- **单条更新线**。在 `versions/<id>/<词库版本>.json` 保存 `id`、`dictionary_version`、`entry_count`、`sha256` 和 `game_series`、`game_version`、`verified_on`（YYYY-MM-DD）、`official_url`。例如鸣潮的系列为 `4.x`，具体版本为 `4.0`。按版本记录已核实的新增词及来源，便于下次比对。
+- **多条更新线**。独立更新的平台、区服或版本分开核对。词库清单保留前四个包字段，用 `editions` 映射各分支到具体版本，例如 `{"java":"26.4.1","bedrock":"26.71"}`。每条线的 `versions/<id>/<分支>/<游戏版本>.json` 分别保存 `edition`、上述四个游戏字段及该分支来源。内容版和修复版分开时用 `content_release` 另记内容版。更新一条线时沿用其余记录。示例版本只说明格式，每次都要重新核对。
+- **增量与交付**。仅更新参考版本或说明升 PATCH，新增词条升 MINOR。保留旧包和历史清单。生成后从 `index.json` 核实条数与 SHA-256，补齐清单再执行 `--check`。核对各平台能按版本搜索，抽查新增词，交付时列出词库版本、各线参考版本、来源和未覆盖项。脚本检查记录一致性，公告内容和实际覆盖范围仍需人工核对。
 
 ## 查词和注音
 
@@ -25,6 +34,7 @@ description: 为 SallosIME 搜索公开资料、编写中文主题词库、校�
 
 ```powershell
 python <技能目录>/scripts/catalog.py --root dictionaries
+# 游戏词库在两步之间补齐版本清单
 python <技能目录>/scripts/catalog.py --root dictionaries --check
 ```
 

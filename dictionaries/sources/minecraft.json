@@ -1,0 +1,23 @@
+{
+  "id": "minecraft",
+  "title": "Minecraft 我的世界",
+  "version": "1.0.1",
+  "author": "中文 Minecraft Wiki 贡献者、SallosIME",
+  "license": "CC BY-NC-SA 3.0",
+  "source": "https://zh.minecraft.wiki/w/Java版数据值",
+  "description": "参考 Java 版 26.4.1、基岩版 26.71（Deep Freeze）。收录方块、物品、生物、群系、结构、附魔、酿造、进度、成就、红石生电、模组、生存与服务器联机用语。非官方，仅限非商业使用。",
+  "tags": [
+    "MC",
+    "我的世界",
+    "麦块",
+    "Minecraft",
+    "Java版",
+    "26.4.x",
+    "26.4.1",
+    "基岩版",
+    "Bedrock",
+    "26.7x",
+    "26.71",
+    "游戏"
+  ]
+}

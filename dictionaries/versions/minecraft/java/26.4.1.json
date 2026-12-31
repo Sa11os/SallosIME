@@ -1,0 +1,40 @@
+{
+  "edition": "java",
+  "game_series": "26.4.x",
+  "game_version": "26.4.1",
+  "verified_on": "2026-12-30",
+  "released_on": "2026-12-17",
+  "official_url": "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4-1",
+  "content_release": {
+    "version": "26.4",
+    "name": "Deep Freeze",
+    "official_url": "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4"
+  },
+  "wiki_sources": [
+    "https://zh.minecraft.wiki/w/Java版数据值/方块ID?oldid=1553422",
+    "https://zh.minecraft.wiki/w/Java版数据值/物品ID?oldid=1553423",
+    "https://zh.minecraft.wiki/w/Java版数据值/实体ID?oldid=1552861",
+    "https://zh.minecraft.wiki/w/Java版数据值?oldid=1561267",
+    "https://zh.minecraft.wiki/w/进度?oldid=1562386"
+  ],
+  "content_examples": [
+    "冰封洞穴",
+    "冻尸",
+    "冰球",
+    "冰晶",
+    "冰锥",
+    "脆冰",
+    "浮冰砖",
+    "雕纹浮冰",
+    "雪砖",
+    "磨制方解石砖"
+  ],
+  "edition_examples": [
+    "光灵箭",
+    "调试棒",
+    "知识之书",
+    "数据包",
+    "自定义进度",
+    "进度树"
+  ]
+}

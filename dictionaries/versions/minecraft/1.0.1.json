@@ -1,0 +1,10 @@
+{
+  "id": "minecraft",
+  "dictionary_version": "1.0.1",
+  "entry_count": 4463,
+  "sha256": "7d9f9e4e3fbca1ff718d1065c2a85128bd23c7a9f8bac25415eefa4964b3efdf",
+  "editions": {
+    "java": "26.4.1",
+    "bedrock": "26.71"
+  }
+}

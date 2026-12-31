@@ -34,3 +34,1805 @@
 安装向导	an zhuang xiang dao	760
 语义化版本	yu yi hua ban ben	770
 性能分析	xing neng fen xi	730
+
+# Rust · 所有权、借用与内存
+所有权转移	suo you quan zhuan yi	890
+转移所有权	zhuan yi suo you quan	890
+借用检查	jie yong jian cha	890
+生命周期标注	sheng ming zhou qi biao zhu	890
+生命周期参数	sheng ming zhou qi can shu	890
+内部可变性	nei bu ke bian xing	890
+智能指针	zhi neng zhi zhen	890
+引用计数	yin yong ji shu	890
+移动语义	yi dong yu yi	835
+复制语义	fu zhi yu yi	835
+借用规则	jie yong gui ze	835
+借用冲突	jie yong chong tu	835
+可变借用	ke bian jie yong	835
+不可变借用	bu ke bian jie yong	835
+共享借用	gong xiang jie yong	835
+独占借用	du zhan jie yong	835
+共享引用	gong xiang yin yong	835
+独占引用	du zhan yin yong	835
+悬垂引用	xuan chui yin yong	835
+悬垂指针	xuan chui zhi zhen	835
+生命周期约束	sheng ming zhou qi yue shu	835
+生命周期省略	sheng ming zhou qi sheng lve	835
+静态生命周期	jing tai sheng ming zhou qi	835
+生命周期绑定	sheng ming zhou qi bang ding	835
+引用生命周期	yin yong sheng ming zhou qi	835
+可变绑定	ke bian bang ding	835
+不可变绑定	bu ke bian bang ding	835
+字符串切片	zi fu chuan qie pian	835
+数组切片	shu zu qie pian	835
+胖指针	pang zhi zhen	835
+裸指针	luo zhi zhen	835
+原始指针	yuan shi zhi zhen	835
+自动解引用	zi dong jie yin yong	835
+循环引用	xun huan yin yong	835
+弱引用	ruo yin yong	835
+原子引用计数	yuan zi yin yong ji shu	835
+所有者	suo you zhe	740
+共享所有权	gong xiang suo you quan	740
+变量绑定	bian liang bang ding	740
+变量遮蔽	bian liang zhe bi	740
+重新借用	chong xin jie yong	740
+借用关系	jie yong guan xi	740
+生命周期推导	sheng ming zhou qi tui dao	740
+生命周期注解	sheng ming zhou qi zhu jie	740
+生命周期省略规则	sheng ming zhou qi sheng lve gui ze	740
+显式生命周期	xian shi sheng ming zhou qi	740
+引用有效性	yin yong you xiao xing	740
+可变变量	ke bian bian liang	740
+共享可变状态	gong xiang ke bian zhuang tai	740
+可变切片	ke bian qie pian	740
+切片类型	qie pian lei xing	740
+字节切片	zi jie qie pian	740
+字符串字面量	zi fu chuan zi mian liang	740
+字节字符串	zi jie zi fu chuan	740
+解引用	jie yin yong	750
+解引用运算符	jie yin yong yun suan fu	740
+强引用	qiang yin yong	740
+可变性	ke bian xing	740
+栈上分配	zhan shang fen pei	740
+堆上分配	dui shang fen pei	740
+内存布局	nei cun bu ju	740
+内存对齐	nei cun dui qi	740
+内存屏障	nei cun ping zhang	740
+零拷贝	ling kao bei	740
+零成本抽象	ling cheng ben chou xiang	740
+零开销抽象	ling kai xiao chou xiang	740
+零大小类型	ling da xiao lei xing	740
+未定义行为	wei ding yi xing wei	740
+越界访问	yue jie fang wen	740
+安全抽象	an quan chou xiang	740
+不安全代码	bu an quan dai ma	740
+不安全函数	bu an quan han shu	740
+析构顺序	xi gou shun xu	740
+结构体字段	jie gou ti zi duan	740
+
+# Rust · 类型、特征与模式
+特征约束	te zheng yue shu	880
+特征对象	te zheng dui xiang	880
+关联类型	guan lian lei xing	880
+模式匹配	mo shi pi pei	880
+枚举变体	mei ju bian ti	880
+泛型约束	fan xing yue shu	880
+类型推导	lei xing tui dao	880
+元组结构体	yuan zu jie gou ti	880
+特征实现	te zheng shi xian	815
+实现特征	shi xian te zheng	815
+实现块	shi xian kuai	815
+关联函数	guan lian han shu	815
+关联常量	guan lian chang liang	815
+特征边界	te zheng bian jie	815
+默认实现	mo ren shi xian	815
+动态分发	dong tai fen fa	815
+静态分发	jing tai fen fa	815
+泛型函数	fan xing han shu	815
+泛型类型	fan xing lei xing	815
+类型参数	lei xing can shu	815
+类型标注	lei xing biao zhu	815
+类型推断失败	lei xing tui duan shi bai	815
+类型别名	lei xing bie ming	815
+类型不匹配	lei xing bu pi pei	815
+类型系统	lei xing xi tong	815
+返回类型	fan hui lei xing	815
+单元类型	dan yuan lei xing	815
+单元结构体	dan yuan jie gou ti	815
+元组类型	yuan zu lei xing	815
+结构体更新	jie gou ti geng xin	815
+结构体实例	jie gou ti shi li	815
+枚举成员	mei ju cheng yuan	815
+模式解构	mo shi jie gou	815
+解构赋值	jie gou fu zhi	815
+闭包捕获	bi bao bu huo	815
+闭包类型	bi bao lei xing	815
+迭代器适配器	die dai qi shi pei qi	815
+迭代器链	die dai qi lian	815
+标记特征	biao ji te zheng	730
+自动特征	zi dong te zheng	730
+父特征	fu te zheng	730
+超特征	chao te zheng	730
+泛型关联类型	fan xing guan lian lei xing	730
+完全限定语法	wan quan xian ding yu fa	730
+对象安全	dui xiang an quan	730
+孤儿规则	gu er gui ze	730
+单态化	dan tai hua	730
+常量泛型	chang liang fan xing	730
+泛型结构体	fan xing jie gou ti	730
+类型强制转换	lei xing qiang zhi zhuan huan	730
+隐式转换	yin shi zhuan huan	730
+显式转换	xian shi zhuan huan	730
+强制类型转换	qiang zhi lei xing zhuan huan	730
+类型注解	lei xing zhu jie	730
+类型转换错误	lei xing zhuan huan cuo wu	730
+解包	jie bao	730
+解构	jie gou	730
+断言	duan yan	730
+断言宏	duan yan hong	730
+新类型模式	xin lei xing mo shi	730
+空元组	kong yuan zu	730
+单元值	dan yuan zhi	730
+永不返回类型	yong bu fan hui lei xing	730
+递归类型	di gui lei xing	730
+动态大小类型	dong tai da xiao lei xing	730
+匹配分支	pi pei fen zhi	730
+匹配守卫	pi pei shou wei	730
+穷尽性检查	qiong jin xing jian cha	730
+通配模式	tong pei mo shi	730
+字面量模式	zi mian liang mo shi	730
+引用模式	yin yong mo shi	730
+移动闭包	yi dong bi bao	730
+捕获变量	bu huo bian liang	730
+闭包参数	bi bao can shu	730
+消费适配器	xiao fei shi pei qi	730
+惰性迭代	duo xing die dai	730
+可变迭代器	ke bian die dai qi	730
+不可变迭代器	bu ke bian die dai qi	730
+双端队列	shuang duan dui lie	730
+哈希映射	ha xi ying she	730
+返回值类型	fan hui zhi lei xing	730
+结构体方法	jie gou ti fang fa	730
+枚举值	mei ju zhi	730
+枚举项	mei ju xiang	730
+模式绑定	mo shi bang ding	730
+迭代器方法	die dai qi fang fa	730
+哈希集合	ha xi ji he	730
+动态数组	dong tai shu zu	730
+特型	te xing	730
+特型对象	te xing dui xiang	730
+特型约束	te xing yue shu	730
+向量类型	xiang liang lei xing	730
+
+# Rust · 宏、包、错误与异步
+过程宏	guo cheng hong	870
+声明宏	sheng ming hong	870
+派生宏	pai sheng hong	870
+宏展开	hong zhan kai	870
+错误传播	cuo wu chuan bo	870
+异步函数	yi bu han shu	870
+异步运行时	yi bu yun xing shi	870
+异步编程	yi bu bian cheng	870
+消息传递	xiao xi chuan di	870
+属性宏	shu xing hong	810
+函数式宏	han shu shi hong	810
+宏定义	hong ding yi	810
+宏调用	hong diao yong	810
+派生属性	pai sheng shu xing	810
+派生特征	pai sheng te zheng	810
+过程宏属性	guo cheng hong shu xing	810
+条件编译	tiao jian bian yi	810
+包管理器	bao guan li qi	810
+包管理	bao guan li	810
+工作区依赖	gong zuo qu yi lai	810
+工作区成员	gong zuo qu cheng yuan	810
+清单文件	qing dan wen jian	810
+可选依赖	ke xuan yi lai	810
+开发依赖	kai fa yi lai	810
+构建依赖	gou jian yi lai	810
+默认特性	mo ren te xing	810
+特性开关	te xing kai guan	810
+目标三元组	mu biao san yuan zu	810
+工具链版本	gong ju lian ban ben	810
+模块路径	mo kuai lu jing	810
+模块树	mo kuai shu	810
+可见性	ke jian xing	830
+文档测试	wen dang ce shi	810
+编译期	bian yi qi	685
+运行时错误	yun xing shi cuo wu	810
+可恢复错误	ke hui fu cuo wu	810
+自定义错误	zi ding yi cuo wu	810
+错误枚举	cuo wu mei ju	810
+错误转换	cuo wu zhuan huan	810
+问号运算符	wen hao yun suan fu	810
+链式调用	lian shi diao yong	810
+异步代码	yi bu dai ma	810
+异步块	yi bu kuai	810
+异步闭包	yi bu bi bao	810
+异步迭代器	yi bu die dai qi	810
+异步通道	yi bu tong dao	810
+多生产者	duo sheng chan zhe	810
+单消费者	dan xiao fei zhe	810
+多生产者单消费者	duo sheng chan zhe dan xiao fei zhe	810
+跨线程共享	kua xian cheng gong xiang	810
+线程间共享	xian cheng jian gong xiang	810
+宏匹配	hong pi pei	720
+宏参数	hong can shu	720
+属性标记	shu xing biao ji	720
+内联函数	nei lian han shu	720
+文档注释	wen dang zhu shi	720
+内部属性	nei bu shu xing	720
+外部属性	wai bu shu xing	720
+包名	bao ming	720
+根模块	gen mo kuai	720
+子模块	zi mo kuai	720
+库目标	ku mu biao	720
+二进制包	er jin zhi bao	720
+包依赖	bao yi lai	720
+依赖锁定	yi lai suo ding	720
+依赖解析	yi lai jie xi	720
+特性标志	te xing biao zhi	720
+特性组合	te xing zu he	720
+默认成员	mo ren cheng yuan	720
+锁定文件	suo ding wen jian	720
+可见范围	ke jian fan wei	720
+重新导出	chong xin dao chu	720
+模块声明	mo kuai sheng ming	720
+模块导入	mo kuai dao ru	720
+静态变量	jing tai bian liang	830
+常量函数	chang liang han shu	720
+格式化输出	ge shi hua shu chu	720
+调试输出	tiao shi shu chu	720
+错误链	cuo wu lian	720
+错误处理机制	cuo wu chu li ji zhi	720
+结果类型	jie guo lei xing	720
+可选值	ke xuan zhi	720
+空值处理	kong zhi chu li	720
+栈展开	zhan zhan kai	720
+提前返回	ti qian fan hui	720
+异步执行器	yi bu zhi xing qi	720
+任务唤醒	ren wu huan xing	720
+异步调度	yi bu diao du	720
+阻塞任务	zu se ren wu	720
+有界通道	you jie tong dao	720
+无界通道	wu jie tong dao	720
+发送端	fa song duan	720
+接收端	jie shou duan	720
+读锁	du suo	720
+写锁	xie suo	720
+锁守卫	suo shou wei	720
+跨线程	kua xian cheng	720
+线程间通信	xian cheng jian tong xin	720
+
+# Rust 与 Java · 本地接口和跨语言调用
+跨语言调用	kua yu yan diao yong	855
+外部函数接口	wai bu han shu jie kou	855
+本地方法	ben di fang fa	855
+本地方法栈	ben di fang fa zhan	855
+类路径	lei lu jing	855
+方法签名	fang fa qian ming	855
+本地库	ben di ku	855
+外部函数	wai bu han shu	770
+外部接口	wai bu jie kou	770
+调用约定	diao yong yue ding	770
+二进制接口	er jin zhi jie kou	770
+符号导出	fu hao dao chu	770
+符号解析	fu hao jie xi	770
+本地调用	ben di diao yong	770
+本地方法接口	ben di fang fa jie kou	770
+本地方法调用	ben di fang fa diao yong	770
+虚拟机启动	xu ni ji qi dong	770
+虚拟机桥接	xu ni ji qiao jie	770
+动态加载	dong tai jia zai	770
+静态绑定	jing tai bang ding	770
+动态绑定	dong tai bang ding	770
+原生方法	yuan sheng fang fa	770
+原生接口	yuan sheng jie kou	770
+原生代码	yuan sheng dai ma	770
+本地接口	ben di jie kou	770
+本地函数	ben di han shu	770
+本地引用	ben di yin yong	770
+全局引用	quan ju yin yong	770
+局部引用	ju bu yin yong	770
+弱全局引用	ruo quan ju yin yong	770
+虚拟机实例	xu ni ji shi li	770
+类加载	lei jia zai	770
+方法调用	fang fa diao yong	770
+字段访问	zi duan fang wen	770
+数组访问	shu zu fang wen	770
+字符串转换	zi fu chuan zhuan huan	770
+异常检查	yi chang jian cha	770
+异常清除	yi chang qing chu	770
+对象引用	dui xiang yin yong	770
+资源句柄	zi yuan ju bing	770
+指针转换	zhi zhen zhuan huan	770
+类型映射	lei xing ying she	770
+数据转换	shu ju zhuan huan	770
+内存拷贝	nei cun kao bei	770
+字节数组	zi jie shu zu	770
+桥接层	qiao jie ceng	770
+语言绑定	yu yan bang ding	770
+数据互通	shu ju hu tong	770
+插件加载	cha jian jia zai	770
+插件接口	cha jian jie kou	770
+插件系统	cha jian xi tong	770
+
+# Java · 类、泛型、注解与异常
+构造方法	gou zao fang fa	885
+构造器	gou zao qi	885
+方法重载	fang fa chong zai	885
+方法重写	fang fa chong xie	885
+抽象方法	chou xiang fang fa	885
+接口实现	jie kou shi xian	885
+实现类	shi xian lei	885
+内部类	nei bu lei	885
+匿名内部类	ni ming nei bu lei	885
+泛型擦除	fan xing ca chu	885
+类型擦除	lei xing ca chu	885
+空指针异常	kong zhi zhen yi chang	885
+抽象类	chou xiang lei	830
+接口定义	jie kou ding yi	830
+实现接口	shi xian jie kou	830
+父类	fu lei	830
+子类	zi lei	830
+超类	chao lei	830
+基类	ji lei	830
+成员变量	cheng yuan bian liang	830
+实例变量	shi li bian liang	830
+类变量	lei bian liang	830
+成员方法	cheng yuan fang fa	830
+静态方法	jing tai fang fa	830
+实例方法	shi li fang fa	830
+默认方法	mo ren fang fa	830
+私有方法	si you fang fa	830
+抽象接口	chou xiang jie kou	830
+静态内部类	jing tai nei bu lei	830
+局部内部类	ju bu nei bu lei	830
+枚举类	mei ju lei	830
+工具类	gong ju lei	830
+包装类	bao zhuang lei	830
+实体类	shi ti lei	830
+启动类	qi dong lei	830
+配置类	pei zhi lei	830
+测试类	ce shi lei	830
+泛型类	fan xing lei	830
+泛型方法	fan xing fang fa	830
+泛型接口	fan xing jie kou	830
+自动装箱	zi dong zhuang xiang	830
+自动拆箱	zi dong chai xiang	830
+方法引用	fang fa yin yong	830
+函数式接口	han shu shi jie kou	830
+注解处理器	zhu jie chu li qi	830
+自定义注解	zi ding yi zhu jie	830
+反射机制	fan she ji zhi	830
+反射调用	fan she diao yong	830
+动态代理	dong tai dai li	830
+受检异常	shou jian yi chang	830
+非受检异常	fei shou jian yi chang	830
+运行时异常	yun xing shi yi chang	830
+自定义异常	zi ding yi yi chang	830
+异常捕获	yi chang bu huo	830
+抛出异常	pao chu yi chang	830
+异常堆栈	yi chang dui zhan	830
+访问修饰符	fang wen xiu shi fu	735
+访问控制符	fang wen kong zhi fu	735
+访问级别	fang wen ji bie	735
+静态成员	jing tai cheng yuan	735
+静态代码块	jing tai dai ma kuai	735
+实例代码块	shi li dai ma kuai	735
+无参构造	wu can gou zao	735
+有参构造	you can gou zao	735
+无参构造方法	wu can gou zao fang fa	735
+构造器重载	gou zao qi chong zai	735
+可变参数列表	ke bian can shu lie biao	735
+方法声明	fang fa sheng ming	735
+内部接口	nei bu jie kou	735
+标记接口	biao ji jie kou	735
+密封类	mi feng lei	735
+记录类	ji lu lei	735
+不可变类	bu ke bian lei	735
+不可变对象	bu ke bian dui xiang	735
+匿名对象	ni ming dui xiang	735
+对象实例	dui xiang shi li	735
+对象创建	dui xiang chuang jian	735
+对象比较	dui xiang bi jiao	735
+对象相等	dui xiang xiang deng	735
+对象拷贝	dui xiang kao bei	735
+基本类型	ji ben lei xing	735
+基本数据类型	ji ben shu ju lei xing	735
+引用类型	yin yong lei xing	735
+泛型通配符	fan xing tong pei fu	735
+通配符	tong pei fu	735
+基本类型数组	ji ben lei xing shu zu	735
+字符串拼接器	zi fu chuan pin jie qi	735
+有界类型参数	you jie lei xing can shu	735
+上界通配符	shang jie tong pei fu	735
+下界通配符	xia jie tong pei fu	735
+桥接方法	qiao jie fang fa	735
+方法参数	fang fa can shu	735
+方法返回值	fang fa fan hui zhi	735
+元注解	yuan zhu jie	735
+注解处理	zhu jie chu li	735
+注解扫描	zhu jie sao miao	735
+全限定名	quan xian ding ming	735
+全限定类名	quan xian ding lei ming	735
+静态导入	jing tai dao ru	735
+类对象	lei dui xiang	735
+枚举常量	mei ju chang liang	735
+类型转换异常	lei xing zhuan huan yi chang	735
+数组越界异常	shu zu yue jie yi chang	735
+并发修改异常	bing fa xiu gai yi chang	735
+异常类	yi chang lei	735
+异常链	yi chang lian	735
+异常抛出	yi chang pao chu	735
+异常传递	yi chang chuan di	735
+异常声明	yi chang sheng ming	735
+捕获异常	bu huo yi chang	735
+检查型异常	jian cha xing yi chang	735
+资源自动关闭	zi yuan zi dong guan bi	735
+
+# Java · 虚拟机与垃圾回收
+虚拟机	xu ni ji	890
+类加载器	lei jia zai qi	890
+垃圾回收	la ji hui shou	890
+类加载机制	lei jia zai ji zhi	890
+双亲委派机制	shuang qin wei pai ji zhi	890
+垃圾回收器	la ji hui shou qi	890
+垃圾回收机制	la ji hui shou ji zhi	890
+堆内存	dui nei cun	890
+内存溢出	nei cun yi chu	890
+字节码	zi jie ma	825
+字节码文件	zi jie ma wen jian	825
+字节码指令集	zi jie ma zhi ling ji	825
+字节码增强	zi jie ma zeng qiang	825
+类文件	lei wen jian	825
+类初始化	lei chu shi hua	825
+类加载过程	lei jia zai guo cheng	825
+双亲委派	shuang qin wei pai	825
+启动类加载器	qi dong lei jia zai qi	825
+自定义类加载器	zi ding yi lei jia zai qi	825
+运行时数据区	yun xing shi shu ju qu	825
+程序计数器	cheng xu ji shu qi	825
+虚拟机栈	xu ni ji zhan	825
+方法区	fang fa qu	825
+常量池	chang liang chi	825
+运行时常量池	yun xing shi chang liang chi	825
+字符串常量池	zi fu chuan chang liang chi	825
+元空间	yuan kong jian	825
+直接内存	zhi jie nei cun	825
+堆外内存	dui wai nei cun	825
+内存模型	nei cun mo xing	825
+垃圾收集器	la ji shou ji qi	825
+垃圾收集	la ji shou ji	825
+新生代	xin sheng dai	825
+老年代	lao nian dai	825
+分代回收	fen dai hui shou	825
+可达性分析	ke da xing fen xi	825
+即时编译	ji shi bian yi	825
+即时编译器	ji shi bian yi qi	825
+内存泄漏排查	nei cun xie lou pai cha	825
+虚拟机参数	xu ni ji can shu	825
+栈溢出	zhan yi chu	825
+栈溢出错误	zhan yi chu cuo wu	825
+类加载阶段	lei jia zai jie duan	730
+类卸载	lei xie zai	730
+类验证	lei yan zheng	730
+类解析	lei jie xi	730
+类加载顺序	lei jia zai shun xu	730
+应用类加载器	ying yong lei jia zai qi	730
+平台类加载器	ping tai lei jia zai qi	730
+字节码指令	zi jie ma zhi ling	730
+字节码验证	zi jie ma yan zheng	730
+字节码插桩	zi jie ma cha zhuang	730
+插桩技术	cha zhuang ji shu	730
+执行引擎	zhi xing yin qing	730
+解释执行	jie shi zhi xing	730
+编译执行	bian yi zhi xing	730
+方法内联	fang fa nei lian	730
+逃逸分析	tao yi fen xi	730
+标量替换	biao liang ti huan	730
+栈内存	zhan nei cun	730
+局部变量表	ju bu bian liang biao	730
+操作数栈	cao zuo shu zhan	730
+动态链接	dong tai lian jie	790
+方法出口	fang fa chu kou	730
+方法表	fang fa biao	730
+对象头	dui xiang tou	730
+对象分配	dui xiang fen pei	730
+对象布局	dui xiang bu ju	730
+软引用	ruan yin yong	730
+虚引用	xu yin yong	730
+引用队列	yin yong dui lie	730
+标记清除	biao ji qing chu	730
+标记整理	biao ji zheng li	730
+复制算法	fu zhi suan fa	730
+分代收集	fen dai shou ji	730
+并发标记	bing fa biao ji	730
+停顿时间	ting dun shi jian	730
+安全点	an quan dian	730
+内存快照	nei cun kuai zhao	730
+堆转储	dui zhuan chu	730
+线程转储	xian cheng zhuan chu	730
+堆分析	dui fen xi	730
+内存调优	nei cun tiao you	730
+性能调优	xing neng tiao you	730
+
+# Java · 集合、流与并发
+集合框架	ji he kuang jia	885
+哈希表	ha xi biao	885
+红黑树	hong hei shu	885
+并发集合	bing fa ji he	885
+线程池	xian cheng chi	885
+核心线程数	he xin xian cheng shu	885
+最大线程数	zui da xian cheng shu	885
+阻塞队列	zu se dui lie	885
+拒绝策略	ju jue ce lve	885
+可重入锁	ke chong ru suo	885
+数组列表	shu zu lie biao	830
+单向链表	dan xiang lian biao	830
+双向链表	shuang xiang lian biao	830
+散列表	san lie biao	830
+哈希冲突	ha xi chong tu	830
+哈希碰撞	ha xi peng zhuang	830
+哈希桶	ha xi tong	830
+键值对	jian zhi dui	840
+负载因子	fu zai yin zi	830
+初始容量	chu shi rong liang	830
+扩容机制	kuo rong ji zhi	830
+哈希函数	ha xi han shu	830
+散列函数	san lie han shu	830
+并发哈希表	bing fa ha xi biao	830
+迭代器	die dai qi	830
+增强循环	zeng qiang xun huan	830
+流式处理	liu shi chu li	830
+并行流	bing xing liu	830
+串行流	chuan xing liu	830
+输入流	shu ru liu	830
+输出流	shu chu liu	830
+字节流	zi jie liu	830
+字符流	zi fu liu	830
+缓冲流	huan chong liu	830
+文件输入流	wen jian shu ru liu	830
+文件输出流	wen jian shu chu liu	830
+对象流	dui xiang liu	830
+线程状态	xian cheng zhuang tai	830
+线程中断	xian cheng zhong duan	830
+线程同步	xian cheng tong bu	830
+线程池参数	xian cheng chi can shu	830
+工作队列	gong zuo dui lie	830
+线程工厂	xian cheng gong chang	830
+定时任务	ding shi ren wu	830
+定时线程池	ding shi xian cheng chi	830
+虚拟线程	xu ni xian cheng	830
+守护线程	shou hu xian cheng	830
+线程局部变量	xian cheng ju bu bian liang	830
+同步代码块	tong bu dai ma kuai	830
+同步方法	tong bu fang fa	830
+原子类	yuan zi lei	830
+原子变量	yuan zi bian liang	830
+原子性	yuan zi xing	830
+有序性	you xu xing	830
+乐观锁	le guan suo	830
+悲观锁	bei guan suo	830
+自旋锁	zi xuan suo	830
+公平锁	gong ping suo	830
+非公平锁	fei gong ping suo	830
+读写锁	du xie suo	830
+锁竞争	suo jing zheng	830
+锁升级	suo sheng ji	830
+有序集合	you xu ji he	735
+无序集合	wu xu ji he	735
+不可变集合	bu ke bian ji he	735
+集合遍历	ji he bian li	735
+集合操作	ji he cao zuo	755
+数组扩容	shu zu kuo rong	735
+比较器	bi jiao qi	735
+排序规则	pai xu gui ze	735
+快速失败	kuai su shi bai	735
+中间操作	zhong jian cao zuo	735
+终止操作	zhong zhi cao zuo	735
+聚合操作	ju he cao zuo	735
+短路操作	duan lu cao zuo	735
+收集器	shou ji qi	735
+分组统计	fen zu tong ji	735
+归约操作	gui yue cao zuo	735
+随机访问	sui ji fang wen	735
+文件通道	wen jian tong dao	735
+缓冲区	huan chong qu	780
+直接缓冲区	zhi jie huan chong qu	735
+非阻塞读写	fei zu se du xie	735
+平台线程	ping tai xian cheng	735
+线程创建	xian cheng chuang jian	735
+线程等待	xian cheng deng dai	735
+线程唤醒	xian cheng huan xing	735
+线程终止	xian cheng zhong zhi	735
+线程复用	xian cheng fu yong	735
+线程上下文	xian cheng shang xia wen	735
+任务提交	ren wu ti jiao	735
+任务执行	ren wu zhi xing	735
+任务取消	ren wu qu xiao	735
+无界队列	wu jie dui lie	735
+有界队列	you jie dui lie	735
+延迟队列	yan chi dui lie	735
+同步队列	tong bu dui lie	735
+并发队列	bing fa dui lie	735
+信号量	xin hao liang	735
+倒计时器	dao ji shi qi	735
+同步屏障	tong bu ping zhang	735
+读写分离	du xie fen li	735
+可重入性	ke chong ru xing	735
+锁重入	suo chong ru	735
+锁粒度	suo li du	735
+锁消除	suo xiao chu	735
+锁粗化	suo cu hua	735
+偏向锁	pian xiang suo	735
+轻量级锁	qing liang ji suo	735
+重量级锁	zhong liang ji suo	735
+分段锁	fen duan suo	735
+死锁检测	si suo jian ce	735
+锁顺序	suo shun xu	735
+指令重排	zhi ling chong pai	735
+比较并交换	bi jiao bing jiao huan	735
+双重检查锁	shuang chong jian cha suo	735
+
+# Java · 容器、框架与依赖
+依赖注入	yi lai zhu ru	880
+控制反转	kong zhi fan zhuan	880
+面向切面编程	mian xiang qie mian bian cheng	880
+自动装配	zi dong zhuang pei	880
+自动配置	zi dong pei zhi	880
+构造器注入	gou zao qi zhu ru	880
+循环依赖	xun huan yi lai	880
+声明式事务	sheng ming shi shi wu	880
+事务管理	shi wu guan li	880
+事务回滚	shi wu hui gun	880
+事务隔离级别	shi wu ge li ji bie	880
+组件扫描	zu jian sao miao	820
+注解配置	zhu jie pei zhi	820
+配置属性	pei zhi shu xing	820
+配置中心	pei zhi zhong xin	820
+容器启动	rong qi qi dong	820
+容器初始化	rong qi chu shi hua	820
+应用上下文	ying yong shang xia wen	820
+单例模式	dan li mo shi	820
+单例对象	dan li dui xiang	820
+单例作用域	dan li zuo yong yu	820
+工厂模式	gong chang mo shi	820
+工厂方法	gong chang fang fa	820
+代理模式	dai li mo shi	790
+静态代理	jing tai dai li	820
+代理对象	dai li dui xiang	830
+代理类	dai li lei	820
+切面编程	qie mian bian cheng	820
+切入点	qie ru dian	820
+拦截器	lan jie qi	820
+过滤器	guo lv qi	820
+监听器	jian ting qi	820
+控制器	kong zhi qi	820
+控制层	kong zhi ceng	820
+业务层	ye wu ceng	820
+服务层	fu wu ceng	820
+持久层	chi jiu ceng	820
+数据访问层	shu ju fang wen ceng	820
+业务对象	ye wu dui xiang	820
+切面	qie mian	820
+切点	qie dian	820
+连接点	lian jie dian	820
+自定义异常类	zi ding yi yi chang lei	820
+多数据源	duo shu ju yuan	820
+数据传输对象	shu ju chuan shu dui xiang	820
+对象映射	dui xiang ying she	820
+依赖版本	yi lai ban ben	820
+多模块项目	duo mo kuai xiang mu	820
+多模块依赖	duo mo kuai yi lai	820
+父工程	fu gong cheng	820
+子工程	zi gong cheng	820
+本地仓库	ben di cang ku	860
+中央仓库	zhong yang cang ku	820
+传递依赖	chuan di yi lai	820
+依赖冲突	yi lai chong tu	820
+依赖范围	yi lai fan wei	820
+排除依赖	pai chu yi lai	820
+打包插件	da bao cha jian	820
+属性注入	shu xing zhu ru	730
+字段注入	zi duan zhu ru	730
+接口注入	jie kou zhu ru	730
+按类型注入	an lei xing zhu ru	730
+条件注解	tiao jian zhu jie	730
+条件装配	tiao jian zhuang pei	730
+懒加载	lan jia zai	730
+延迟初始化	yan chi chu shi hua	730
+生命周期回调	sheng ming zhou qi hui diao	730
+事件监听	shi jian jian ting	730
+事件发布	shi jian fa bu	730
+事件监听器	shi jian jian ting qi	730
+前置通知	qian zhi tong zhi	730
+后置通知	hou zhi tong zhi	730
+环绕通知	huan rao tong zhi	730
+异常通知	yi chang tong zhi	730
+方法拦截	fang fa lan jie	730
+请求拦截	qing qiu lan jie	730
+统一异常处理	tong yi yi chang chu li	730
+全局异常处理	quan ju yi chang chu li	730
+异常处理器	yi chang chu li qi	730
+参数绑定	can shu bang ding	730
+数据绑定	shu ju bang ding	730
+参数解析器	can shu jie xi qi	730
+视图解析器	shi tu jie xi qi	730
+模板引擎	mu ban yin qing	730
+实体映射	shi ti ying she	730
+对象关系映射	dui xiang guan xi ying she	730
+映射文件	ying she wen jian	730
+数据源配置	shu ju yuan pei zhi	730
+事务传播	shi wu chuan bo	730
+事务传播行为	shi wu chuan bo xing wei	730
+事务边界	shi wu bian jie	730
+编程式事务	bian cheng shi shi wu	730
+事务注解	shi wu zhu jie	730
+事务失效	shi wu shi xiao	730
+事务管理器	shi wu guan li qi	730
+事务提交	shi wu ti jiao	730
+只读事务	zhi du shi wu	730
+回滚机制	hui gun ji zhi	730
+依赖传递	yi lai chuan di	730
+依赖排除	yi lai pai chu	730
+依赖仲裁	yi lai zhong cai	730
+依赖坐标	yi lai zuo biao	730
+聚合工程	ju he gong cheng	730
+构建生命周期	gou jian sheng ming zhou qi	730
+插件管理	cha jian guan li	730
+多模块构建	duo mo kuai gou jian	730
+远程依赖	yuan cheng yi lai	730
+
+# 网络、接口与服务
+接口调用	jie kou diao yong	860
+接口调试	jie kou tiao shi	860
+请求参数	qing qiu can shu	860
+请求体	qing qiu ti	860
+响应体	xiang ying ti	860
+请求头	qing qiu tou	860
+响应头	xiang ying tou	860
+状态码	zhuang tai ma	860
+返回数据	fan hui shu ju	860
+接口地址	jie kou di zhi	860
+网络请求	wang luo qing qiu	860
+连接超时	lian jie chao shi	860
+连接池	lian jie chi	860
+超时时间	chao shi shi jian	860
+请求路径	qing qiu lu jing	790
+路径参数	lu jing can shu	790
+查询参数	cha xun can shu	790
+请求方式	qing qiu fang shi	790
+请求方法	qing qiu fang fa	790
+请求地址	qing qiu di zhi	790
+请求数据	qing qiu shu ju	790
+响应数据	xiang ying shu ju	790
+响应结果	xiang ying jie guo	790
+响应状态码	xiang ying zhuang tai ma	790
+错误响应	cuo wu xiang ying	790
+响应超时	xiang ying chao shi	790
+请求超时	qing qiu chao shi	790
+读取超时	du qu chao shi	790
+超时重试	chao shi chong shi	790
+重试机制	chong shi ji zhi	790
+最大重试次数	zui da chong shi ci shu	790
+回调地址	hui diao di zhi	790
+文件上传	wen jian shang chuan	790
+文件下载	wen jian xia zai	790
+表单提交	biao dan ti jiao	790
+跨域请求	kua yu qing qiu	790
+跨域配置	kua yu pei zhi	790
+跨域问题	kua yu wen ti	790
+跨域资源共享	kua yu zi yuan gong xiang	790
+路由配置	lu you pei zhi	790
+路由匹配	lu you pi pei	790
+请求映射	qing qiu ying she	790
+请求转发	qing qiu zhuan fa	790
+反向代理	fan xiang dai li	790
+负载均衡	fu zai jun heng	790
+网关服务	wang guan fu wu	790
+微服务	wei fu wu	790
+分布式系统	fen bu shi xi tong	790
+服务注册	fu wu zhu ce	790
+服务发现	fu wu fa xian	790
+服务调用	fu wu diao yong	790
+远程调用	yuan cheng diao yong	790
+远程过程调用	yuan cheng guo cheng diao yong	790
+接口设计	jie kou she ji	790
+接口联调	jie kou lian tiao	790
+接口测试	jie kou ce shi	805
+接口参数	jie kou can shu	790
+接口返回值	jie kou fan hui zhi	790
+数据格式	shu ju ge shi	790
+消息格式	xiao xi ge shi	790
+统一返回值	tong yi fan hui zhi	790
+幂等性	mi deng xing	790
+接口幂等性	jie kou mi deng xing	790
+前端	qian duan	715
+后端	hou duan	715
+前后端	qian hou duan	715
+前后端分离	qian hou duan fen li	715
+前后端联调	qian hou duan lian tiao	715
+服务端口	fu wu duan kou	715
+端口号	duan kou hao	715
+端口占用	duan kou zhan yong	715
+本地地址	ben di di zhi	715
+网络地址	wang luo di zhi	715
+域名解析	yu ming jie xi	715
+网络连接	wang luo lian jie	715
+连接断开	lian jie duan kai	715
+自动重连	zi dong chong lian	715
+断线重连	duan xian chong lian	715
+心跳检测	xin tiao jian ce	715
+心跳包	xin tiao bao	715
+长连接	chang lian jie	715
+短连接	duan lian jie	715
+长轮询	chang lun xun	715
+套接字	tao jie zi	715
+传输协议	chuan shu xie yi	715
+通信协议	tong xin xie yi	715
+数据包	shu ju bao	715
+数据帧	shu ju zhen	715
+数据传输	shu ju chuan shu	715
+数据压缩	shu ju ya suo	715
+编码格式	bian ma ge shi	715
+字符集	zi fu ji	715
+消息订阅	xiao xi ding yue	715
+消息发布	xiao xi fa bu	715
+消息消费	xiao xi xiao fei	715
+生产者	sheng chan zhe	715
+消费者	xiao fei zhe	715
+消息中间件	xiao xi zhong jian jian	715
+消息确认	xiao xi que ren	715
+消息重试	xiao xi chong shi	715
+异步消息	yi bu xiao xi	715
+服务降级	fu wu jiang ji	715
+服务熔断	fu wu rong duan	715
+服务限流	fu wu xian liu	715
+请求限流	qing qiu xian liu	715
+服务治理	fu wu zhi li	715
+链路追踪	lian lu zhui zong	715
+调用链路	diao yong lian lu	715
+健康检查	jian kang jian cha	715
+服务重启	fu wu chong qi	715
+访问令牌	fang wen ling pai	715
+身份认证	shen fen ren zheng	715
+权限校验	quan xian jiao yan	715
+权限控制	quan xian kong zhi	715
+登录状态	deng lu zhuang tai	715
+会话管理	hui hua guan li	715
+用户认证	yong hu ren zheng	715
+鉴权	jian quan	715
+
+# 数据访问、事务与缓存
+数据库	shu ju ku	850
+数据表	shu ju biao	850
+数据源	shu ju yuan	850
+数据库连接	shu ju ku lian jie	850
+数据库连接池	shu ju ku lian jie chi	850
+数据库事务	shu ju ku shi wu	850
+数据查询	shu ju cha xun	850
+查询条件	cha xun tiao jian	850
+查询结果	cha xun jie guo	850
+查询语句	cha xun yu ju	850
+分页查询	fen ye cha xun	850
+批量插入	pi liang cha ru	850
+批量更新	pi liang geng xin	850
+唯一索引	wei yi suo yin	850
+联合索引	lian he suo yin	850
+慢查询	man cha xun	850
+分布式锁	fen bu shi suo	850
+关系型数据库	guan xi xing shu ju ku	785
+数据库设计	shu ju ku she ji	785
+数据库配置	shu ju ku pei zhi	785
+数据库表	shu ju ku biao	785
+数据库索引	shu ju ku suo yin	785
+数据库迁移	shu ju ku qian yi	785
+表结构	biao jie gou	785
+表名	biao ming	785
+字段类型	zi duan lei xing	785
+字段长度	zi duan chang du	785
+主键	zhu jian	785
+外键	wai jian	785
+主键冲突	zhu jian chong tu	785
+自增主键	zi zeng zhu jian	785
+唯一约束	wei yi yue shu	785
+非空约束	fei kong yue shu	785
+唯一键	wei yi jian	785
+主键索引	zhu jian suo yin	785
+普通索引	pu tong suo yin	785
+组合索引	zu he suo yin	785
+覆盖索引	fu gai suo yin	785
+索引失效	suo yin shi xiao	785
+索引优化	suo yin you hua	785
+索引下推	suo yin xia tui	785
+最左前缀原则	zui zuo qian zhui yuan ze	785
+全表扫描	quan biao sao miao	785
+查询优化	cha xun you hua	785
+执行计划	zhi xing ji hua	785
+查询接口	cha xun jie kou	785
+条件查询	tiao jian cha xun	785
+模糊查询	mo hu cha xun	785
+多表查询	duo biao cha xun	785
+关联查询	guan lian cha xun	785
+子查询	zi cha xun	785
+分组查询	fen zu cha xun	785
+分页参数	fen ye can shu	785
+排序字段	pai xu zi duan	785
+结果集	jie guo ji	785
+增删改查	zeng shan gai cha	785
+插入语句	cha ru yu ju	785
+更新语句	geng xin yu ju	785
+删除语句	shan chu yu ju	785
+建表语句	jian biao yu ju	785
+批量删除	pi liang shan chu	785
+逻辑删除	luo ji shan chu	785
+物理删除	wu li shan chu	785
+软删除	ruan shan chu	785
+数据持久化	shu ju chi jiu hua	785
+数据一致性	shu ju yi zhi xing	785
+数据同步	shu ju tong bu	785
+数据校验	shu ju jiao yan	785
+数据模型	shu ju mo xing	785
+数据映射	shu ju ying she	785
+持久化	chi jiu hua	785
+分布式事务	fen bu shi shi wu	785
+隔离级别	ge li ji bie	785
+可重复读	ke chong fu du	785
+读已提交	du yi ti jiao	785
+脏读	zang du	785
+幻读	huan du	785
+不可重复读	bu ke chong fu du	785
+连接数	lian jie shu	730
+最大连接数	zui da lian jie shu	730
+连接泄漏	lian jie xie lou	730
+参数占位符	can shu zhan wei fu	730
+预编译语句	yu bian yi yu ju	730
+动态查询	dong tai cha xun	730
+延迟查询	yan chi cha xun	730
+关联映射	guan lian ying she	730
+一对一映射	yi dui yi ying she	730
+一对多映射	yi dui duo ying she	730
+多对多映射	duo dui duo ying she	730
+内连接	nei lian jie	730
+左连接	zuo lian jie	730
+右连接	you lian jie	730
+左外连接	zuo wai lian jie	730
+右外连接	you wai lian jie	730
+笛卡尔积	di ka er ji	730
+聚合函数	ju he han shu	730
+存储过程	cun chu guo cheng	730
+触发器	chu fa qi	730
+数据字典	shu ju zi dian	730
+数据清洗	shu ju qing xi	730
+数据导入	shu ju dao ru	730
+数据导出	shu ju dao chu	730
+数据备份	shu ju bei fen	730
+数据恢复	shu ju hui fu	730
+分库分表	fen ku fen biao	730
+分片键	fen pian jian	730
+主从复制	zhu cong fu zhi	730
+行锁	hang suo	730
+表锁	biao suo	730
+间隙锁	jian xi suo	730
+排他锁	pai ta suo	730
+共享锁	gong xiang suo	730
+多版本并发控制	duo ban ben bing fa kong zhi	730
+读未提交	du wei ti jiao	730
+串行化	chuan xing hua	730
+最终一致性	zui zhong yi zhi xing	730
+强一致性	qiang yi zhi xing	730
+缓存更新	huan cun geng xin	730
+缓存过期	huan cun guo qi	730
+过期时间	guo qi shi jian	730
+本地缓存	ben di huan cun	730
+分布式缓存	fen bu shi huan cun	730
+缓存穿透	huan cun chuan tou	730
+缓存击穿	huan cun ji chuan	730
+缓存雪崩	huan cun xue beng	730
+缓存预热	huan cun yu re	730
+缓存一致性	huan cun yi zhi xing	730
+缓存策略	huan cun ce lve	730
+
+# 桌面应用与输入法
+桌面应用	zhuo mian ying yong	820
+桌面程序	zhuo mian cheng xu	820
+桌面端	zhuo mian duan	820
+窗口句柄	chuang kou ju bing	820
+界面布局	jie mian bu ju	820
+渲染线程	xuan ran xian cheng	820
+渲染进程	xuan ran jin cheng	820
+事件处理	shi jian chu li	820
+事件回调	shi jian hui diao	820
+消息循环	xiao xi xun huan	820
+输入服务	shu ru fu wu	820
+输入组件	shu ru zu jian	820
+候选窗口	hou xuan chuang kou	820
+候选排序	hou xuan pai xu	820
+组合串	zu he chuan	820
+词库管理	ci ku guan li	820
+个人词库	ge ren ci ku	820
+主窗口	zhu chuang kou	750
+子窗口	zi chuang kou	750
+弹出窗口	tan chu chuang kou	750
+对话框	dui hua kuang	750
+系统托盘	xi tong tuo pan	750
+托盘图标	tuo pan tu biao	750
+任务栏	ren wu lan	750
+快捷键	kuai jie jian	750
+快捷菜单	kuai jie cai dan	750
+右键菜单	you jian cai dan	750
+菜单栏	cai dan lan	750
+标题栏	biao ti lan	750
+状态栏	zhuang tai lan	750
+设置页面	she zhi ye mian	750
+设置面板	she zhi mian ban	750
+配置页面	pei zhi ye mian	750
+列表项	lie biao xiang	750
+文本框	wen ben kuang	750
+输入框	shu ru kuang	750
+下拉框	xia la kuang	750
+复选框	fu xuan kuang	750
+单选框	dan xuan kuang	750
+滚动条	gun dong tiao	750
+进度条	jin du tiao	750
+窗口大小	chuang kou da xiao	750
+窗口缩放	chuang kou suo fang	750
+屏幕缩放	ping mu suo fang	750
+分辨率	fen bian lv	750
+高分屏	gao fen ping	750
+鼠标事件	shu biao shi jian	750
+键盘事件	jian pan shi jian	750
+鼠标滚轮	shu biao gun lun	750
+点击事件	dian ji shi jian	750
+事件绑定	shi jian bang ding	750
+事件分发	shi jian fen fa	750
+按键处理	an jian chu li	750
+焦点切换	jiao dian qie huan	750
+失去焦点	shi qu jiao dian	750
+获取焦点	huo qu jiao dian	750
+页面切换	ye mian qie huan	750
+组件状态	zu jian zhuang tai	750
+界面刷新	jie mian shua xin	750
+深色模式	shen se mo shi	750
+浅色模式	qian se mo shi	750
+跟随系统	gen sui xi tong	750
+外观设置	wai guan she zhi	750
+用户偏好	yong hu pian hao	750
+用户配置	yong hu pei zhi	750
+默认设置	mo ren she zhi	750
+保存配置	bao cun pei zhi	750
+恢复默认	hui fu mo ren	750
+本地存储	ben di cun chu	750
+本地数据	ben di shu ju	750
+只读模式	zhi du mo shi	750
+只读区域	zhi du qu yu	750
+注册表	zhu ce biao	750
+注册信息	zhu ce xin xi	750
+文本服务框架	wen ben fu wu kuang jia	730
+编辑会话	bian ji hui hua	730
+文本输入	wen ben shu ru	730
+拼音输入法	pin yin shu ru fa	730
+拼音词库	pin yin ci ku	730
+基础词库	ji chu ci ku	730
+扩展词库	kuo zhan ci ku	730
+词库版本	ci ku ban ben	730
+词库更新	ci ku geng xin	730
+词库导入	ci ku dao ru	730
+词库导出	ci ku dao chu	730
+候选列表	hou xuan lie biao	730
+候选窗	hou xuan chuang	730
+候选项	hou xuan xiang	730
+首字母简拼	shou zi mu jian pin	730
+混拼	hun pin	730
+多音字	duo yin zi	730
+音节边界	yin jie bian jie	730
+词条权重	ci tiao quan zhong	730
+词频统计	ci pin tong ji	730
+选词逻辑	xuan ci luo ji	730
+上屏文本	shang ping wen ben	730
+自动学习	zi dong xue xi	730
+隐私模式	yin si mo shi	730
+
+# 工程与协作
+项目目录	xiang mu mu lu	860
+项目结构	xiang mu jie gou	860
+项目配置	xiang mu pei zhi	860
+主分支	zhu fen zhi	860
+合并分支	he bing fen zhi	860
+解决冲突	jie jue chong tu	860
+提交代码	ti jiao dai ma	860
+代码评审	dai ma ping shen	860
+代码重构	dai ma chong gou	860
+变更记录	bian geng ji lu	860
+需求文档	xu qiu wen dang	860
+项目根目录	xiang mu gen mu lu	790
+工程目录	gong cheng mu lu	790
+工作目录	gong zuo mu lu	790
+源码目录	yuan ma mu lu	790
+目录结构	mu lu jie gou	790
+仓库地址	cang ku di zhi	790
+本地分支	ben di fen zhi	790
+远程分支	yuan cheng fen zhi	790
+默认分支	mo ren fen zhi	790
+功能分支	gong neng fen zhi	790
+切换分支	qie huan fen zhi	790
+新建分支	xin jian fen zhi	790
+删除分支	shan chu fen zhi	790
+合并冲突	he bing chong tu	790
+拉取代码	la qu dai ma	790
+推送代码	tui song dai ma	790
+提交信息	ti jiao xin xi	790
+提交历史	ti jiao li shi	790
+提交哈希	ti jiao ha xi	790
+暂存区	zan cun qu	790
+未提交更改	wei ti jiao geng gai	790
+版本标签	ban ben biao qian	790
+发布标签	fa bu biao qian	790
+回退版本	hui tui ban ben	790
+版本对比	ban ben dui bi	790
+代码规范	dai ma gui fan	790
+代码风格	dai ma feng ge	790
+代码格式化	dai ma ge shi hua	790
+需求分析	xu qiu fen xi	790
+技术方案	ji shu fang an	790
+开发计划	kai fa ji hua	790
+验收标准	yan shou biao zhun	790
+子仓库	zi cang ku	705
+上游仓库	shang you cang ku	705
+裸仓库	luo cang ku	705
+克隆仓库	ke long cang ku	705
+同步分支	tong bu fen zhi	705
+快进合并	kuai jin he bing	705
+撤销提交	che xiao ti jiao	705
+暂存更改	zan cun geng gai	705
+忽略文件	hu lve wen jian	705
+差异对比	cha yi dui bi	705
+变更范围	bian geng fan wei	705
+改动范围	gai dong fan wei	705
+增量修改	zeng liang xiu gai	705
+兼容性	jian rong xing	705
+破坏性变更	po huai xing bian geng	705
+向后兼容	xiang hou jian rong	705
+向下兼容	xiang xia jian rong	705
+历史版本	li shi ban ben	705
+版本管理	ban ben guan li	705
+分支管理	fen zhi guan li	705
+里程碑	li cheng bei	705
+迭代计划	die dai ji hua	705
+需求变更	xu qiu bian geng	705
+功能清单	gong neng qing dan	705
+任务拆分	ren wu chai fen	705
+源码	yuan ma	750
+代码重写	dai ma chong xie	705
+代码优化	dai ma you hua	705
+代码生成	dai ma sheng cheng	705
+代码补全	dai ma bu quan	705
+代码实现	dai ma shi xian	705
+代码逻辑	dai ma luo ji	705
+优先级	you xian ji	705
+评审意见	ping shen yi jian	705
+维护者	wei hu zhe	705
+技术债务	ji shu zhai wu	705
+开源协议	kai yuan xie yi	705
+第三方声明	di san fang sheng ming	705
+许可证	xu ke zheng	705
+
+# 语言与程序设计
+函数调用	han shu diao yong	850
+返回值	fan hui zhi	850
+参数类型	can shu lei xing	850
+数据类型	shu ju lei xing	850
+类型转换	lei xing zhuan huan	850
+变量名	bian liang ming	850
+回调函数	hui diao han shu	850
+异常处理	yi chang chu li	850
+默认值	mo ren zhi	850
+命名空间	ming ming kong jian	850
+入口函数	ru kou han shu	850
+业务逻辑	ye wu luo ji	850
+函数定义	han shu ding yi	780
+函数体	han shu ti	780
+函数名	han shu ming	780
+方法名	fang fa ming	780
+类名	lei ming	780
+文件名	wen jian ming	780
+字段名	zi duan ming	780
+常量名	chang liang ming	780
+局部变量	ju bu bian liang	780
+全局变量	quan ju bian liang	780
+环境变量	huan jing bian liang	780
+函数签名	han shu qian ming	780
+匿名函数	ni ming han shu	780
+成员函数	cheng yuan han shu	780
+构造函数	gou zao han shu	780
+析构函数	xi gou han shu	780
+函数指针	han shu zhi zhen	780
+函数参数	han shu can shu	780
+参数列表	can shu lie biao	780
+可选参数	ke xuan can shu	780
+默认参数	mo ren can shu	780
+传入参数	chuan ru can shu	780
+引用传递	yin yong chuan di	780
+值传递	zhi chuan di	780
+参数校验	can shu jiao yan	780
+类型推断	lei xing tui duan	780
+类型检查	lei xing jian cha	780
+泛型参数	fan xing can shu	780
+枚举类型	mei ju lei xing	780
+结构体	jie gou ti	780
+字符串	zi fu chuan	780
+字符数组	zi fu shu zu	780
+浮点数	fu dian shu	780
+布尔值	bu er zhi	780
+空指针	kong zhi zhen	780
+空字符串	kong zi fu chuan	780
+空值判断	kong zhi pan duan	780
+边界条件	bian jie tiao jian	780
+条件判断	tiao jian pan duan	780
+循环语句	xun huan yu ju	780
+分支语句	fen zhi yu ju	780
+递归调用	di gui diao yong	780
+错误类型	cuo wu lei xing	780
+错误码	cuo wu ma	780
+错误信息	cuo wu xin xi	780
+返回结果	fan hui jie guo	780
+断言失败	duan yan shi bai	780
+字节序	zi jie xu	710
+无符号整数	wu fu hao zheng shu	710
+有符号整数	you fu hao zheng shu	710
+整型	zheng xing	710
+字符型	zi fu xing	710
+双精度	shuang jing du	710
+单精度	dan jing du	710
+可空类型	ke kong lei xing	710
+可变参数	ke bian can shu	710
+关键字	guan jian zi	710
+标识符	biao shi fu	710
+运算符	yun suan fu	710
+表达式	biao da shi	710
+作用域	zuo yong yu	710
+派生类	pai sheng lei	710
+观察者模式	guan cha zhe mo shi	710
+面向对象	mian xiang dui xiang	710
+函数式编程	han shu shi bian cheng	710
+生成器	sheng cheng qi	710
+变量	bian liang	710
+常量	chang liang	710
+函数	han shu	710
+泛型	fan xing	750
+指针	zhi zhen	750
+结构体定义	jie gou ti ding yi	710
+切片	qie pian	750
+枚举	mei ju	750
+元组	yuan zu	750
+字符串拼接	zi fu chuan pin jie	710
+字符串数组	zi fu chuan shu zu	710
+字符串长度	zi fu chuan chang du	710
+字符串比较	zi fu chuan bi jiao	710
+数组长度	shu zu chang du	710
+数组索引	shu zu suo yin	710
+数组下标	shu zu xia biao	710
+二维数组	er wei shu zu	710
+空数组	kong shu zu	710
+标准库	biao zhun ku	710
+第三方库	di san fang ku	710
+公共组件	gong gong zu jian	710
+模块化	mo kuai hua	710
+状态机	zhuang tai ji	710
+状态转换	zhuang tai zhuan huan	710
+状态管理	zhuang tai guan li	710
+事件驱动	shi jian qu dong	710
+设计模式	she ji mo shi	710
+抽象层	chou xiang ceng	710
+适配层	shi pei ceng	710
+数据层	shu ju ceng	710
+中间件	zhong jian jian	710
+运行时	yun xing shi	710
+
+# 算法与并发
+消息队列	xiao xi dui lie	840
+主线程	zhu xian cheng	840
+子线程	zi xian cheng	840
+后台线程	hou tai xian cheng	840
+异步调用	yi bu diao yong	840
+异步执行	yi bu zhi xing	840
+内存泄漏	nei cun xie lou	840
+内存占用	nei cun zhan yong	840
+性能优化	xing neng you hua	840
+二叉树	er cha shu	780
+前缀树	qian zhui shu	780
+优先队列	you xian dui lie	780
+环形缓冲区	huan xing huan chong qu	780
+数据流	shu ju liu	780
+二分查找	er fen cha zhao	780
+快速排序	kuai su pai xu	780
+动态规划	dong tai gui hua	780
+正则表达式	zheng ze biao da shi	780
+时间复杂度	shi jian fu za du	780
+空间复杂度	kong jian fu za du	780
+内存分配	nei cun fen pei	780
+内存释放	nei cun shi fang	780
+数组越界	shu zu yue jie	780
+堆栈溢出	dui zhan yi chu	780
+缓存命中	huan cun ming zhong	780
+多线程	duo xian cheng	780
+多进程	duo jin cheng	780
+子进程	zi jin cheng	780
+主进程	zhu jin cheng	780
+进程通信	jin cheng tong xin	780
+共享内存	gong xiang nei cun	780
+共享状态	gong xiang zhuang tai	780
+互斥锁	hu chi suo	780
+原子操作	yuan zi cao zuo	780
+竞态条件	jing tai tiao jian	780
+异步请求	yi bu qing qiu	780
+同步调用	tong bu diao yong	780
+事件循环	shi jian xun huan	780
+任务队列	ren wu dui lie	780
+任务调度	ren wu diao du	780
+并行计算	bing xing ji suan	780
+批量处理	pi liang chu li	780
+哈希值	ha xi zhi	700
+链表	lian biao	700
+堆栈	dui zhan	700
+栈帧	zhan zhen	700
+位运算	wei yun suan	700
+位掩码	wei yan ma	700
+位移运算	wei yi yun suan	700
+二进制	er jin zhi	700
+十六进制	shi liu jin zhi	700
+深拷贝	shen kao bei	700
+浅拷贝	qian kao bei	700
+广度优先搜索	guang du you xian sou suo	700
+深度优先搜索	shen du you xian sou suo	700
+最短路径	zui duan lu jing	700
+排序算法	pai xu suan fa	700
+查找算法	cha zhao suan fa	700
+随机数	sui ji shu	700
+随机种子	sui ji zhong zi	700
+时间戳	shi jian chuo	700
+时间格式	shi jian ge shi	700
+时区转换	shi qu zhuan huan	700
+日期格式	ri qi ge shi	700
+日期格式化	ri qi ge shi hua	700
+内存地址	nei cun di zhi	700
+内存池	nei cun chi	700
+内存映射	nei cun ying she	700
+对象池	dui xiang chi	700
+资源释放	zi yuan shi fang	700
+资源管理	zi yuan guan li	700
+缓存失效	huan cun shi xiao	700
+清理缓存	qing li huan cun	700
+上下文切换	shang xia wen qie huan	700
+工作线程	gong zuo xian cheng	700
+后台任务	hou tai ren wu	700
+协程	xie cheng	750
+调度器	diao du qi	700
+条件变量	tiao jian bian liang	700
+阻塞调用	zu se diao yong	700
+非阻塞	fei zu se	700
+并发请求	bing fa qing qiu	700
+并发数	bing fa shu	700
+超时处理	chao shi chu li	700
+惰性求值	duo xing qiu zhi	700
+延迟加载	yan chi jia zai	700
+按需加载	an xu jia zai	700
+
+# 开发环境与构建
+开发环境	kai fa huan jing	870
+配置文件	pei zhi wen jian	870
+命令行	ming ling hang	870
+依赖项	yi lai xiang	870
+安装依赖	an zhuang yi lai	870
+编译报错	bian yi bao cuo	870
+编译失败	bian yi shi bai	870
+构建失败	gou jian shi bai	870
+调试版	tiao shi ban	870
+发布版	fa bu ban	870
+可执行文件	ke zhi xing wen jian	870
+本地环境	ben di huan jing	790
+运行环境	yun xing huan jing	790
+测试环境	ce shi huan jing	790
+生产环境	sheng chan huan jing	790
+虚拟环境	xu ni huan jing	790
+开发工具	kai fa gong ju	790
+工具链	gong ju lian	790
+构建工具	gou jian gong ju	790
+依赖包	yi lai bao	790
+版本冲突	ban ben chong tu	790
+锁文件	suo wen jian	790
+软件源	ruan jian yuan	790
+镜像源	jing xiang yuan	790
+环境配置	huan jing pei zhi	790
+路径配置	lu jing pei zhi	790
+系统路径	xi tong lu jing	790
+绝对路径	jue dui lu jing	790
+相对路径	xiang dui lu jing	790
+中文路径	zhong wen lu jing	790
+项目路径	xiang mu lu jing	790
+输出目录	shu chu mu lu	790
+构建目录	gou jian mu lu	790
+临时目录	lin shi mu lu	790
+缓存目录	huan cun mu lu	790
+根目录	gen mu lu	790
+子目录	zi mu lu	790
+工作空间	gong zuo kong jian	790
+启动参数	qi dong can shu	790
+命令行参数	ming ling hang can shu	790
+启动脚本	qi dong jiao ben	790
+批处理脚本	pi chu li jiao ben	790
+构建产物	gou jian chan wu	790
+调试构建	tiao shi gou jian	790
+增量编译	zeng liang bian yi	790
+交叉编译	jiao cha bian yi	790
+重新编译	chong xin bian yi	790
+编译选项	bian yi xuan xiang	790
+编译错误	bian yi cuo wu	790
+编译警告	bian yi jing gao	790
+编译通过	bian yi tong guo	790
+编译环境	bian yi huan jing	790
+构建缓存	gou jian huan cun	790
+静态链接	jing tai lian jie	790
+动态链接库	dong tai lian jie ku	790
+静态库	jing tai ku	790
+头文件	tou wen jian	790
+源文件	yuan wen jian	790
+资源文件	zi yuan wen jian	790
+集成开发环境	ji cheng kai fa huan jing	710
+代码编辑器	dai ma bian ji qi	710
+语法高亮	yu fa gao liang	710
+自动补全	zi dong bu quan	710
+代码提示	dai ma ti shi	710
+代码片段	dai ma pian duan	710
+格式化工具	ge shi hua gong ju	710
+静态分析	jing tai fen xi	710
+依赖树	yi lai shu	710
+软件包	ruan jian bao	710
+依赖库	yi lai ku	710
+运行库	yun xing ku	710
+动态库	dong tai ku	710
+源代码	yuan dai ma	710
+本地编译	ben di bian yi	710
+源码编译	yuan ma bian yi	710
+依赖关系	yi lai guan xi	710
+依赖下载	yi lai xia zai	710
+离线构建	li xian gou jian	710
+本地构建	ben di gou jian	710
+自动构建	zi dong gou jian	710
+全量构建	quan liang gou jian	730
+清理构建	qing li gou jian	710
+目标平台	mu biao ping tai	710
+目标架构	mu biao jia gou	710
+系统架构	xi tong jia gou	710
+跨平台	kua ping tai	710
+兼容模式	jian rong mo shi	710
+编译参数	bian yi can shu	710
+编译指令	bian yi zhi ling	710
+预编译	yu bian yi	710
+链接错误	lian jie cuo wu	710
+链接参数	lian jie can shu	710
+调试符号	tiao shi fu hao	710
+符号表	fu hao biao	710
+字符编码	zi fu bian ma	710
+换行符	huan hang fu	710
+行尾符	hang wei fu	710
+路径分隔符	lu jing fen ge fu	710
+默认路径	mo ren lu jing	710
+文件路径	wen jian lu jing	710
+文件扩展名	wen jian kuo zhan ming	710
+文件后缀	wen jian hou zhui	710
+临时文件	lin shi wen jian	710
+隐藏文件	yin cang wen jian	710
+只读文件	zhi du wen jian	710
+文件句柄	wen jian ju bing	710
+文件占用	wen jian zhan yong	710
+文件权限	wen jian quan xian	710
+系统权限	xi tong quan xian	710
+管理员权限	guan li yuan quan xian	710
+执行权限	zhi xing quan xian	710
+访问权限	fang wen quan xian	710
+
+# 排错与测试
+复现步骤	fu xian bu zhou	875
+问题定位	wen ti ding wei	875
+排查问题	pai cha wen ti	875
+调试日志	tiao shi ri zhi	875
+日志文件	ri zhi wen jian	875
+报错信息	bao cuo xin xi	875
+错误提示	cuo wu ti shi	875
+修复问题	xiu fu wen ti	875
+测试用例	ce shi yong li	875
+测试通过	ce shi tong guo	875
+实机测试	shi ji ce shi	875
+本地调试	ben di tiao shi	805
+远程调试	yuan cheng tiao shi	805
+断点调试	duan dian tiao shi	805
+调用栈	diao yong zhan	805
+堆栈跟踪	dui zhan gen zong	805
+崩溃日志	beng kui ri zhi	805
+运行日志	yun xing ri zhi	805
+日志输出	ri zhi shu chu	805
+日志级别	ri zhi ji bie	805
+诊断信息	zhen duan xin xi	805
+异常信息	yi chang xin xi	805
+错误日志	cuo wu ri zhi	805
+退出代码	tui chu dai ma	805
+启动失败	qi dong shi bai	805
+运行失败	yun xing shi bai	805
+连接失败	lian jie shi bai	805
+请求失败	qing qiu shi bai	805
+加载失败	jia zai shi bai	805
+无法启动	wu fa qi dong	805
+无响应	wu xiang ying	805
+界面卡顿	jie mian ka dun	805
+程序崩溃	cheng xu beng kui	805
+偶发问题	ou fa wen ti	805
+已知问题	yi zhi wen ti	805
+问题复现	wen ti fu xian	805
+稳定复现	wen ding fu xian	805
+无法复现	wu fa fu xian	805
+最小复现	zui xiao fu xian	805
+根因分析	gen yin fen xi	805
+修复方案	xiu fu fang an	805
+验证结果	yan zheng jie guo	805
+测试结果	ce shi jie guo	805
+测试报告	ce shi bao gao	805
+自动化测试	zi dong hua ce shi	805
+功能测试	gong neng ce shi	805
+性能测试	xing neng ce shi	805
+压力测试	ya li ce shi	805
+兼容性测试	jian rong xing ce shi	805
+全量测试	quan liang ce shi	805
+本地测试	ben di ce shi	805
+手动测试	shou dong ce shi	805
+测试失败	ce shi shi bai	805
+回归验证	hui gui yan zheng	805
+设置断点	she zhi duan dian	710
+条件断点	tiao jian duan dian	710
+单步执行	dan bu zhi xing	710
+单步调试	dan bu tiao shi	710
+堆栈信息	dui zhan xin xi	710
+调用链	diao yong lian	710
+未捕获异常	wei bu huo yi chang	710
+访问冲突	fang wen chong tu	710
+访问被拒绝	fang wen bei ju jue	710
+错误代码	cuo wu dai ma	710
+警告信息	jing gao xin xi	710
+日志记录	ri zhi ji lu	710
+日志打印	ri zhi da yin	710
+打印日志	da yin ri zhi	710
+日志分析	ri zhi fen xi	710
+错误定位	cuo wu ding wei	710
+问题排查	wen ti pai cha	710
+编译调试	bian yi tiao shi	710
+日志目录	ri zhi mu lu	710
+标准输出	biao zhun shu chu	710
+标准错误	biao zhun cuo wu	710
+重定向	chong ding xiang	710
+退出状态	tui chu zhuang tai	710
+故障排查	gu zhang pai cha	710
+排查原因	pai cha yuan yin	710
+临时方案	lin shi fang an	710
+边界情况	bian jie qing kuang	710
+极端情况	ji duan qing kuang	710
+预期结果	yu qi jie guo	710
+实际结果	shi ji jie guo	710
+测试数据	ce shi shu ju	710
+测试脚本	ce shi jiao ben	710
+测试覆盖率	ce shi fu gai lv	710
+覆盖范围	fu gai fan wei	710
+测试套件	ce shi tao jian	710
+测试夹具	ce shi jia ju	710
+端到端测试	duan dao duan ce shi	710
+稳定性测试	wen ding xing ce shi	710
+并发测试	bing fa ce shi	710
+模拟测试	mo ni ce shi	710
+离线测试	li xian ce shi	710
+联调测试	lian tiao ce shi	710
+验收测试	yan shou ce shi	710
+交叉验证	jiao cha yan zheng	710
+静态检查	jing tai jian cha	710
+自检通过	zi jian tong guo	710
+性能瓶颈	xing neng ping jing	710
+响应时间	xiang ying shi jian	710
+启动时间	qi dong shi jian	710
+加载时间	jia zai shi jian	710
+吞吐量	tun tu liang	710
+资源占用	zi yuan zhan yong	710
+帧率	zhen lv	710
+丢帧	diu zhen	710
+
+# 打包与交付
+安装包	an zhuang bao	890
+安装版	an zhuang ban	890
+便携版	bian xie ban	890
+打包脚本	da bao jiao ben	890
+版本号	ban ben hao	890
+版本更新	ban ben geng xin	890
+更新日志	geng xin ri zhi	890
+本地部署	ben di bu shu	890
+覆盖安装	fu gai an zhuang	890
+原地升级	yuan di sheng ji	890
+桌面版	zhuo mian ban	815
+客户端	ke hu duan	815
+服务端	fu wu duan	815
+开发版	kai fa ban	815
+正式版	zheng shi ban	815
+测试版	ce shi ban	815
+预发布版	yu fa bu ban	815
+调试版本	tiao shi ban ben	815
+发行版	fa xing ban	815
+当前版本	dang qian ban ben	815
+最新版本	zui xin ban ben	815
+版本信息	ban ben xin xi	815
+版本检查	ban ben jian cha	815
+版本说明	ban ben shuo ming	815
+版本回退	ban ben hui tui	815
+版本升级	ban ben sheng ji	815
+发布流程	fa bu liu cheng	815
+发版流程	fa ban liu cheng	780
+发布说明	fa bu shuo ming	815
+发布页面	fa bu ye mian	815
+自动更新	zi dong geng xin	815
+检查更新	jian cha geng xin	815
+下载地址	xia zai di zhi	815
+下载链接	xia zai lian jie	815
+增量更新	zeng liang geng xin	815
+离线安装	li xian an zhuang	815
+静默安装	jing mo an zhuang	815
+全新安装	quan xin an zhuang	815
+卸载程序	xie zai cheng xu	815
+安装目录	an zhuang mu lu	815
+安装路径	an zhuang lu jing	815
+安装程序	an zhuang cheng xu	815
+默认安装目录	mo ren an zhuang mu lu	815
+安装失败	an zhuang shi bai	815
+安装成功	an zhuang cheng gong	815
+升级失败	sheng ji shi bai	815
+重启生效	chong qi sheng xiao	815
+备份恢复	bei fen hui fu	815
+配置迁移	pei zhi qian yi	815
+数据迁移	shu ju qian yi	815
+打包发布	da bao fa bu	815
+重新打包	chong xin da bao	815
+压缩包	ya suo bao	815
+校验和	jiao yan he	815
+数字签名	shu zi qian ming	815
+文件哈希	wen jian ha xi	815
+补丁版本	bu ding ban ben	730
+主版本号	zhu ban ben hao	730
+次版本号	ci ban ben hao	730
+修订号	xiu ding hao	730
+构建版本	gou jian ban ben	730
+构建编号	gou jian bian hao	730
+发布渠道	fa bu qu dao	730
+发布分支	fa bu fen zhi	730
+打包配置	da bao pei zhi	730
+打包工具	da bao gong ju	730
+打包失败	da bao shi bai	730
+分发包	fen fa bao	730
+免安装版	mian an zhuang ban	730
+解压目录	jie ya mu lu	730
+安装脚本	an zhuang jiao ben	730
+安装日志	an zhuang ri zhi	730
+启动程序	qi dong cheng xu	730
+桌面快捷方式	zhuo mian kuai jie fang shi	730
+开始菜单	kai shi cai dan	730
+自动启动	zi dong qi dong	730
+开机自启	kai ji zi qi	730
+后台运行	hou tai yun xing	730
+退出程序	tui chu cheng xu	730
+重新启动	chong xin qi dong	730
+重启服务	chong qi fu wu	730
+卸载重装	xie zai chong zhuang	730
+修复安装	xiu fu an zhuang	730
+同版本修复	tong ban ben xiu fu	730
+覆盖升级	fu gai sheng ji	730
+重启替换	chong qi ti huan	730
+文件校验	wen jian jiao yan	730
+哈希校验	ha xi jiao yan	730
+签名验证	qian ming yan zheng	730
+校验失败	jiao yan shi bai	730
+下载进度	xia zai jin du	730
+取消下载	qu xiao xia zai	730
+断点续传	duan dian xu chuan	730
+离线部署	li xian bu shu	730
+部署脚本	bu shu jiao ben	730
+自动部署	zi dong bu shu	730
+容器镜像	rong qi jing xiang	730
+容器编排	rong qi bian pai	730
+挂载目录	gua zai mu lu	730
+端口映射	duan kou ying she	730
+交付清单	jiao fu qing dan	755
+交付资料	jiao fu zi liao	755
+交付版本	jiao fu ban ben	755
+验收清单	yan shou qing dan	755
+验收报告	yan shou bao gao	755
+实机验收	shi ji yan shou	755
+现场验收	xian chang yan shou	755
+操作手册	cao zuo shou ce	755
+使用说明	shi yong shuo ming	755
+用户手册	yong hu shou ce	755
+开发文档	kai fa wen dang	755
+技术文档	ji shu wen dang	755
+部署文档	bu shu wen dang	755
+产品说明书	chan pin shuo ming shu	755
+软件著作权	ruan jian zhu zuo quan	755
+版本对应关系	ban ben dui ying guan xi	755
+
+# 常用短词
+闭包	bi bao	750
+借用	jie yong	750
+特征	te zheng	750
+哈希	ha xi	750
+注解	zhu jie	750
+反射	fan she	750
+接口	jie kou	750
+数组	shu zu	750
+异常	yi chang	750
+并发	bing fa	750
+线程	xian cheng	750
+进程	jin cheng	750
+异步	yi bu	750
+缓存	huan cun	750
+编译	bian yi	750
+调试	tiao shi	750
+构建	gou jian	750
+部署	bu shu	750
+重构	chong gou	750
+回滚	hui gun	750
+回调	hui diao	750
+断点	duan dian	750
+脚本	jiao ben	750
+日志	ri zhi	750
+报错	bao cuo	750
+闪退	shan tui	750
+排查	pai cha	750
+复现	fu xian	750
+依赖	yi lai	680
+插件	cha jian	680
+模块	mo kuai	680
+组件	zu jian	680
+参数	can shu	680
+字段	zi duan	680
+实参	shi can	680
+形参	xing can	680
+对象	dui xiang	680
+实例	shi li	680
+继承	ji cheng	680
+封装	feng zhuang	680
+多态	duo tai	680
+重载	chong zai	680
+重写	chong xie	680
+派生	pai sheng	680
+递归	di gui	680
+遍历	bian li	680
+赋值	fu zhi	680
+拆箱	chai xiang	680
+装箱	zhuang xiang	680
+扩容	kuo rong	680
+迭代	die dai	680
+排序	pai xu	680
+索引	suo yin	680
+队列	dui lie	680
+字节	zi jie	680
+字符	zi fu	680
+阻塞	zu se	680
+唤醒	huan xing	680
+并行	bing xing	680
+串行	chuan xing	680
+死锁	si suo	680
+事务	shi wu	680
+路由	lu you	680
+端口	duan kou	680
+网关	wang guan	680
+监听	jian ting	680
+联调	lian tiao	680
+压测	ya ce	680
+兼容	jian rong	680
+打包	da bao	680
+发版	fa ban	680
+热更新	re geng xin	680
+热部署	re bu shu	680

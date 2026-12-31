@@ -1,0 +1,40 @@
+{
+  "edition": "bedrock",
+  "game_series": "26.7x",
+  "game_version": "26.71",
+  "verified_on": "2026-12-30",
+  "released_on": "2026-12-15",
+  "official_url": "https://feedback.minecraft.net/hc/en-us/articles/51139845580557-Minecraft-Bedrock-Edition-26-71-Hotfix-Changelog",
+  "content_release": {
+    "version": "26.70",
+    "name": "Deep Freeze",
+    "official_url": "https://feedback.minecraft.net/hc/en-us/articles/50315932701837-Minecraft-Bedrock-Edition-26-70-Changelog"
+  },
+  "wiki_sources": [
+    "https://zh.minecraft.wiki/w/基岩版数据值/方块ID?oldid=1542575",
+    "https://zh.minecraft.wiki/w/基岩版数据值/物品ID/1.16.100后?oldid=1559532",
+    "https://zh.minecraft.wiki/w/基岩版数据值/实体ID?oldid=1553674",
+    "https://zh.minecraft.wiki/w/生物群系/ID/基岩版?oldid=1553352",
+    "https://zh.minecraft.wiki/w/成就?oldid=1553228"
+  ],
+  "content_examples": [
+    "冰封洞穴",
+    "冻尸",
+    "冰球",
+    "冰晶",
+    "冰锥",
+    "脆冰",
+    "浮冰砖",
+    "雕纹浮冰",
+    "雪砖",
+    "磨制方解石砖"
+  ],
+  "edition_examples": [
+    "行为包",
+    "附加包",
+    "成就系统",
+    "浮冰砖双层台阶",
+    "磨制方解石双层台阶",
+    "雪砖双层台阶"
+  ]
+}

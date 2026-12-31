@@ -5,9 +5,11 @@ use reqwest::{Url, blocking::Client, redirect::Policy};
 use sallos_ime_server::catalog::{self, CATALOG_LIMIT, Catalog, Listing, PACK_LIMIT, Pack};
 use std::{io::Read, time::Duration};
 
-pub const SAMPLES: [&[u8]; 2] = [
+pub const SAMPLES: [&[u8]; 4] = [
     include_bytes!("../dictionaries/packs/robotics-1.0.0.json"),
-    include_bytes!("../dictionaries/packs/software-1.0.0.json"),
+    include_bytes!("../dictionaries/packs/software-1.1.0.json"),
+    include_bytes!("../dictionaries/packs/minecraft-1.0.1.json"),
+    include_bytes!("../dictionaries/packs/wuthering-waves-1.0.0.json"),
 ];
 
 fn url(repo: &str, file: &str) -> Result<Url> {
@@ -92,8 +94,15 @@ mod tests {
             url("o/repo", "index.json")?.as_str(),
             "https://raw.githubusercontent.com/o/repo/HEAD/dictionaries/index.json"
         );
+        let catalog = Catalog::parse(include_bytes!("../dictionaries/index.json"))?;
         for bytes in SAMPLES {
-            Pack::parse(bytes)?;
+            let id = Pack::parse(bytes)?.meta.id;
+            catalog
+                .dictionaries
+                .iter()
+                .find(|item| item.meta.id == id)
+                .context("精选词库未列入目录")?
+                .verify(bytes)?;
         }
         Ok(())
     }

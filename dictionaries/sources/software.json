@@ -1,15 +1,23 @@
 {
   "id": "software",
   "title": "软件工程与编程",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "SallosIME",
   "license": "CC0-1.0",
   "source": "original",
-  "description": "覆盖开发、编译、版本管理、测试与发布。",
+  "description": "面向 Rust 和 Java 开发，涵盖所有权与借用、泛型、异步并发、虚拟机、Spring、数据库、跨语言调用和构建调试。",
   "tags": [
     "程序设计",
     "开发",
     "Rust",
+    "Cargo",
+    "Java",
+    "JVM",
+    "JNI",
+    "Spring",
+    "Maven",
+    "并发",
+    "数据库",
     "软件"
   ]
 }

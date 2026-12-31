@@ -1,5 +1,6 @@
 """Build and verify the public SallosIME catalog. Python 3.10+, no network."""
 import argparse
+from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -73,6 +74,57 @@ def replace(path, data):
         Path(t.name).unlink(missing_ok=True)
 
 
+def check_game(root, item):
+    meta = item["meta"]
+    folder = root / "versions" / meta["id"]
+    path = folder / (meta["version"] + ".json")
+    if "游戏" not in meta["tags"]:
+        if path.is_file():
+            info = json.loads(path.read_bytes())
+            require("game_version" not in info and "editions" not in info, f"Missing 游戏 tag: {path}")
+        return
+
+    def read_record(file):
+        require(file.is_file(), f"Missing game version record: {file}")
+        data = json.loads(file.read_bytes())
+        require(isinstance(data, dict), f"Invalid game version record: {file}")
+        return data
+
+    def check_release(data, file):
+        series, version = data.get("game_series"), data.get("game_version")
+        require(visible(series, 24) and visible(version, 24) and series != version
+                and re.search(r"\d", version) and not re.search(r"[xX*]$", version),
+                f"Expected game series and concrete version: {file}")
+        if series.lower().endswith("x"):
+            require(version.startswith(series[:-1]), f"Game version outside series: {file}")
+        require(series in meta["tags"] and version in meta["tags"] and version in meta["description"],
+                f"Check game version tags and description: {file}")
+        require(str(data.get("official_url")).startswith("https://"), f"Missing official URL: {file}")
+        try:
+            date.fromisoformat(data["verified_on"])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"Invalid verification date: {file}") from None
+
+    record = read_record(path)
+    expected = dict(id=meta["id"], dictionary_version=meta["version"],
+                    entry_count=item["count"], sha256=item["sha256"])
+    for key, value in expected.items():
+        require(record.get(key) == value, f"Check {key} in {path}")
+    if "editions" not in record:
+        check_release(record, path)
+        return
+    editions = record["editions"]
+    require(isinstance(editions, dict) and editions, f"Missing editions: {path}")
+    for edition, version in editions.items():
+        require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", edition) and visible(version, 24)
+                and re.fullmatch(r"[\w.+-]+", version), f"Invalid edition or version: {path}")
+        file = folder / edition / (version + ".json")
+        data = read_record(file)
+        require(data.get("edition") == edition and data.get("game_version") == version,
+                f"Edition or version mismatch: {file}")
+        check_release(data, file)
+
+
 def run(root, syllables, check):
     index = root / "index.json"
     old = json.loads(index.read_bytes())["dictionaries"] if index.exists() else []
@@ -87,6 +139,8 @@ def run(root, syllables, check):
         require(len(raw) <= 4194304, "Pack exceeds 4 MiB")
         target = root / "packs" / (path.stem + "-" + meta["version"] + ".json")
         item = dict(meta=meta, count=len(pack["entries"]), sha256=sha256(raw).hexdigest())
+        if check:
+            check_game(root, item)
         if path.stem in previous:
             before = previous[path.stem]
             require(before == item or number(before["meta"]["version"]) < number(meta["version"]), "Bump version before changing " + path.stem)
