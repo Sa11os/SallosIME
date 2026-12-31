@@ -4,6 +4,7 @@ use super::{
     manage::Job,
     panels::{field, section},
     row,
+    word_filter::{WordFilter, word_query},
 };
 use crate::ai::{self, Config, Item, Suggestion};
 use anyhow::{Context as _, Result, ensure};
@@ -35,6 +36,7 @@ pub(super) struct Review {
     message: String,
     source: Source,
     page: usize,
+    filter: WordFilter,
     only_new: bool,
     selected: HashSet<String>,
     preview: Vec<Item>,
@@ -140,8 +142,7 @@ impl Review {
             {
                 weights.filter(&query.read(cx).text);
             }
-            app.review.page = 0;
-            app.review.selected.clear();
+            app.review.restart_selection();
             cx.notify();
         })
         .detach();
@@ -162,6 +163,7 @@ impl Review {
             message: String::new(),
             source: Source::Memory,
             page: 0,
+            filter: WordFilter::default(),
             only_new: false,
             selected: HashSet::new(),
             preview: Vec::new(),
@@ -172,7 +174,7 @@ impl Review {
         }
     }
     fn reset(&mut self) {
-        self.selected.clear();
+        self.restart_selection();
         self.preview.clear();
         self.results.clear();
         self.message.clear();
@@ -210,10 +212,15 @@ impl Review {
             self.config.as_ref(),
         )
     }
-    fn pick(&mut self, source: Source, cx: &mut Context<Desktop>) {
+    fn restart_selection(&mut self) {
+        self.page = 0;
+        self.selected.clear();
+    }
+    fn pick(&mut self, source: Source, filter: WordFilter, cx: &mut Context<Desktop>) {
         self.reset();
         self.source = source;
-        self.page = 0;
+        self.filter = filter;
+        self.only_new = false;
         self.query.update(cx, |f, cx| f.set(String::new(), cx));
     }
 }
@@ -235,12 +242,12 @@ impl Desktop {
     }
     pub(super) fn review_from_page(&mut self, cx: &mut Context<Self>) {
         if !self.review.busy && self.review.results.is_empty() && self.review.preview.is_empty() {
-            let source = match self.page {
-                Page::Statistics => Source::Frequent,
-                Page::Dictionaries => Source::Packs,
-                _ => Source::Memory,
+            let (source, filter) = match self.page {
+                Page::Statistics => (Source::Frequent, self.manage.frequent_filter),
+                Page::Dictionaries => (Source::Packs, WordFilter::default()),
+                _ => (Source::Memory, self.manage.memory_filter),
             };
-            self.review.pick(source, cx);
+            self.review.pick(source, filter, cx);
         }
         self.navigate(Page::Review, cx);
     }
@@ -307,8 +314,7 @@ impl Desktop {
                     Ok(Done::Weights(mut weights)) => {
                         weights.filter(&r.query.read(cx).text);
                         r.weights = Some(weights);
-                        r.page = 0;
-                        r.selected.clear();
+                        r.restart_selection();
                     }
                     Ok(Done::Results(results)) => {
                         r.results = results;
@@ -468,7 +474,8 @@ impl Desktop {
         let r = &self.review;
         let m = &self.manage;
         let profile = &m.data.profile;
-        let query = r.query.read(cx).text.trim().to_lowercase().replace(' ', "");
+        let query = word_query(&r.query.read(cx).text);
+        let matches = |info| r.filter.matches(info) && (!r.only_new || info.label.is_none());
         let mut rows = Vec::new();
         let mut count = 0;
         let mut push = |create: &dyn Fn() -> (Item, &'static str)| {
@@ -479,25 +486,18 @@ impl Desktop {
         };
         match r.source {
             Source::Memory => {
-                for (i, search) in &m.lists.words {
-                    if !search.contains(&query) {
+                for entry in &m.lists.words {
+                    if !matches(entry.info) || !entry.search.contains(&query) {
                         continue;
                     }
-                    let Some(h) = profile.words.get(*i) else {
+                    let Some(h) = profile.words.get(entry.index) else {
                         continue;
                     };
-                    let before = profile
-                        .labels
-                        .get(&sallos_ime_server::review::memory_key(&h.phrase))
-                        .copied();
-                    if r.only_new && before.is_some() {
-                        continue;
-                    }
                     push(&|| {
                         (
                             Item::Label(Revision {
                                 record: Record::Memory(h.phrase.clone()),
-                                before,
+                                before: entry.info.label,
                                 after: Kind::Other,
                             }),
                             if h.pinned {
@@ -512,16 +512,15 @@ impl Desktop {
                 }
             }
             Source::Frequent => {
-                for (text, _) in &m.lists.frequent {
-                    let before = profile.labels.get(text).copied();
-                    if (r.only_new && before.is_some()) || !text.contains(&query) {
+                for entry in &m.lists.frequent {
+                    if !matches(entry.info) || !entry.text.contains(&query) {
                         continue;
                     }
                     push(&|| {
                         (
                             Item::Label(Revision {
-                                record: Record::Frequent(text.clone()),
-                                before,
+                                record: Record::Frequent(entry.text.clone()),
+                                before: entry.info.label,
                                 after: Kind::Other,
                             }),
                             "高频词",
@@ -567,7 +566,7 @@ impl Desktop {
                         })
                         .on_click(cx.listener(move |app, _, w, cx| {
                             w.focus(&app.focus);
-                            app.review.pick(source, cx);
+                            app.review.pick(source, WordFilter::default(), cx);
                             if source == Source::Packs {
                                 app.ai_work(Work::Weights, cx);
                             }
@@ -605,9 +604,14 @@ impl Desktop {
                 return body;
             }
         } else {
-            body = body.child(p.detail(
-                "按姓名、词组、其他和疑似误记分类。只添加分类标记，不删除原词或更改统计。",
-            ));
+            body = body
+                .child(
+                    p.detail("先在本机筛选。AI 可标记姓名、词组、其他和疑似误记，保留原词和统计。"),
+                )
+                .child(self.word_filters(p, r.filter, cx, |app, filter| {
+                    app.review.filter = filter;
+                    app.review.restart_selection();
+                }));
         }
         let (count, rows) = self.review_rows(cx);
         let all = rows.iter().all(|(e, _)| r.selected.contains(&e.key()));
@@ -626,15 +630,14 @@ impl Desktop {
                         p.button(
                             "unclassified",
                             if r.only_new {
-                                "显示全部"
+                                "包含已分类"
                             } else {
                                 "只看未分类"
                             },
                         )
                         .on_click(cx.listener(|app, _, _, cx| {
                             app.review.only_new = !app.review.only_new;
-                            app.review.page = 0;
-                            app.review.selected.clear();
+                            app.review.restart_selection();
                             cx.notify();
                         })),
                     )
@@ -826,7 +829,6 @@ impl Desktop {
                                     let reload =
                                         app.review.applied && app.review.source == Source::Packs;
                                     app.review.reset();
-                                    app.review.page = 0;
                                     if reload {
                                         app.ai_work(Work::Weights, cx);
                                     }
@@ -922,6 +924,14 @@ impl Review {
         self.reset();
         self.editing = stage == 4;
         self.config = Config::new("https://example.invalid/v1", "mock", "", None).ok();
+        if matches!(stage, 5 | 6) {
+            (self.source, self.filter) = if stage == 5 {
+                (Source::Memory, WordFilter::Names)
+            } else {
+                (Source::Frequent, WordFilter::Particles)
+            };
+            return;
+        }
         self.source = Source::Packs;
         let items: Vec<_> = ["星归链", "星轨链"]
             .into_iter()

@@ -6,19 +6,39 @@ use personal::{Index, Phrase};
 pub mod session;
 
 use lexicon::Choice;
+pub use sallos_ime_wire::{
+    CANDIDATE_FONT_SIZES, DEFAULT_CANDIDATE_FONT_SIZE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE,
+    MIN_PAGE_SIZE,
+};
 use std::sync::Arc;
 
 const MAX_LENGTH: usize = 96;
-pub const PAGE_SIZE: usize = 5;
+/// Default for callers using the original fixed-size API.
+pub const PAGE_SIZE: usize = DEFAULT_PAGE_SIZE;
 
-#[derive(Default, Clone)]
+#[derive(Clone)]
 pub struct Composition {
     spelling: String,
     choices: Arc<[Choice]>,
     visible: Vec<String>,
     page: usize,
+    page_size: usize,
     singles: bool,
     context: Option<Arc<std::collections::HashMap<Phrase, u32>>>,
+}
+
+impl Default for Composition {
+    fn default() -> Self {
+        Self {
+            spelling: String::new(),
+            choices: Arc::default(),
+            visible: Vec::new(),
+            page: 0,
+            page_size: DEFAULT_PAGE_SIZE,
+            singles: false,
+            context: None,
+        }
+    }
 }
 
 impl Composition {
@@ -82,9 +102,13 @@ impl Composition {
         self.page
     }
 
+    pub fn page_size(&self) -> usize {
+        self.page_size
+    }
+
     /// An empty candidate list has zero pages.
     pub fn page_count(&self) -> usize {
-        self.choices.len().div_ceil(PAGE_SIZE)
+        self.choices.len().div_ceil(self.page_size)
     }
 
     pub fn next_page(&mut self) -> bool {
@@ -111,9 +135,9 @@ impl Composition {
 
     fn select_with(&mut self, index: usize, extra: &Index) -> Option<(String, Option<Phrase>)> {
         let text = self.visible.get(index)?.clone();
-        let phrase = self.choices[self.page * PAGE_SIZE + index].phrase(&self.spelling);
-        let consumed = self.choices[self.page * PAGE_SIZE + index].consumed;
-        self.spelling.drain(..consumed);
+        let choice = &self.choices[self.page * self.page_size + index];
+        let phrase = choice.phrase(&self.spelling);
+        self.spelling.drain(..choice.consumed);
         self.refresh(extra, self.singles && !self.spelling.is_empty());
         Some((text, phrase))
     }
@@ -136,9 +160,9 @@ impl Composition {
         self.page = page;
         self.visible.clear();
         self.visible.extend(
-            self.choices[page * PAGE_SIZE..]
+            self.choices[page * self.page_size..]
                 .iter()
-                .take(PAGE_SIZE)
+                .take(self.page_size)
                 .map(|choice| choice.text.to_string()),
         );
     }

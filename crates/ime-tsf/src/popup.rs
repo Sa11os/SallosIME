@@ -1,7 +1,9 @@
 //! A transient native candidate window. The host retains keyboard focus and its
 //! existing DPI-awareness mode. No renderer or extra message loop is started.
 use crate::theme::{Palette, Tone};
+use sallos_ime_ipc::View;
 use std::{
+    borrow::Cow,
     cell::{Cell, RefCell},
     collections::BTreeMap,
     panic::{AssertUnwindSafe, catch_unwind},
@@ -101,15 +103,10 @@ impl Popup {
         Ok(hwnd)
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn show(
         &self,
         caret: Option<Caret>,
-        spelling: &str,
-        candidates: &[String],
-        page: usize,
-        pages: usize,
-        selected: usize,
+        state: &View,
         callback: Box<dyn Fn(Action)>,
     ) -> Result<()> {
         let caret = caret.map_or_else(fallback_caret, |r| RECT {
@@ -133,7 +130,11 @@ impl Popup {
             dpi = 96;
         }
         let hwnd = self.window()?;
-        let mut frame = Frame::new(dpi.clamp(96, 768) as i32, callback);
+        let mut frame = Frame::new(
+            dpi.clamp(96, 768) as i32,
+            state.candidate_font_size,
+            callback,
+        );
         frame.palette = self
             .0
             .frame
@@ -141,7 +142,7 @@ impl Popup {
             .as_ref()
             .map(|f| f.palette)
             .unwrap_or_else(Palette::current);
-        frame.layout(info.rcWork, spelling, candidates, page, pages, selected);
+        frame.layout(info.rcWork, state);
         let size = frame.size;
         let (x, y) = place(caret, info.rcWork, size, frame.px(5));
         let first = self.0.frame.borrow().is_none();
@@ -266,6 +267,8 @@ struct Frame {
     dpi: i32,
     palette: Palette,
     font: HFONT,
+    font_size: i32,
+    divider_y: i32,
     size: SIZE,
     labels: Vec<Label>,
     callback: Box<dyn Fn(Action)>,
@@ -282,10 +285,11 @@ impl Drop for Frame {
 }
 
 impl Frame {
-    fn new(dpi: i32, callback: Box<dyn Fn(Action)>) -> Self {
+    fn new(dpi: i32, font_size: u8, callback: Box<dyn Fn(Action)>) -> Self {
+        let font_size = i32::from(font_size);
         let font = unsafe {
             CreateFontW(
-                -(17 * dpi / 96),
+                -(font_size * dpi / 96),
                 0,
                 0,
                 0,
@@ -305,6 +309,8 @@ impl Frame {
             dpi,
             palette: crate::theme::LIGHT,
             font,
+            font_size,
+            divider_y: 0,
             size: SIZE::default(),
             labels: Vec::new(),
             callback,
@@ -324,17 +330,20 @@ impl Frame {
         });
     }
 
-    fn layout(
-        &mut self,
-        work: RECT,
-        spelling: &str,
-        candidates: &[String],
-        page: usize,
-        pages: usize,
-        selected: usize,
-    ) {
+    fn layout(&mut self, work: RECT, state: &View) {
+        let (page, pages) = (state.page, state.pages);
+        let spelling = if state.singles {
+            Cow::Owned(format!("{} · 逐字", state.spelling))
+        } else {
+            Cow::Borrowed(state.spelling.as_str())
+        };
         let pad = self.px(7);
-        let line = self.px(33);
+        let height = work.bottom - work.top;
+        let line = self
+            .px(self.font_size + 16)
+            .min((height - 3 * pad) / 2)
+            .max(1);
+        self.divider_y = pad + line + self.px(3);
         let limit = (work.right - work.left - 2 * pad).max(1);
         let dc = unsafe { CreateCompatibleDC(null_mut()) };
         let old = unsafe { SelectObject(dc, self.font) };
@@ -344,20 +353,25 @@ impl Frame {
             if unsafe { GetTextExtentPoint32W(dc, text.as_ptr(), text.len() as i32, &mut size) }
                 == 0
             {
-                size.cx = self.px(17) * text.len() as i32;
+                size.cx = self.px(self.font_size) * text.len() as i32;
             }
             size.cx
         };
         let page_text = format!("{}/{}", page.saturating_add(1), pages.max(1));
-        let page_width = width(&page_text) + self.px(10);
-        let nav = 2 * line + page_width;
-        let header = (width(spelling) + nav + self.px(28)).max(self.px(220));
-        let words: Vec<_> = candidates
+        let button = line.min(limit / 4);
+        let page_width = (width(&page_text) + self.px(10)).min(limit / 3);
+        let nav = 2 * button + page_width;
+        let header = (width(&spelling) + nav + self.px(28)).max(self.px(220));
+        let mut words: Vec<_> = state
+            .words
             .iter()
-            .take(5)
             .enumerate()
             .map(|(i, word)| {
-                let text = format!("{}  {word}", i + 1);
+                let text = if state.show_candidate_numbers {
+                    Cow::Owned(format!("{}  {word}", i + 1))
+                } else {
+                    Cow::Borrowed(word.as_str())
+                };
                 let w = (width(&text) + self.px(20)).min(limit);
                 (text, w)
             })
@@ -367,23 +381,46 @@ impl Frame {
             DeleteDC(dc);
         }
 
+        let gap = self.px(3);
+        let step = line + self.px(2);
         let mut x = pad;
-        let mut y = pad + line + self.px(7);
+        let mut y = 2 * pad + line;
+        // An unusually short work area may fit fewer rows than a page of
+        // long candidates. Limit widths only then, keeping all buttons visible.
+        let rows = ((height - pad - y + self.px(2)) / step).max(1) as usize;
+        if words.len() > rows {
+            let mut row_width = 0;
+            let mut needed = 1;
+            for (_, w) in &words {
+                if row_width + w > limit {
+                    needed += 1;
+                    row_width = 0;
+                }
+                row_width += w + gap;
+            }
+            if needed > rows {
+                let columns = words.len().div_ceil(rows) as i32;
+                let max_width = ((limit + gap) / columns - gap).max(1);
+                for (_, w) in &mut words {
+                    *w = (*w).min(max_width);
+                }
+            }
+        }
         let mut content = header.min(limit);
         // Wrap whole candidates instead of splitting a word at the monitor edge.
         for (i, (text, w)) in words.iter().enumerate() {
             if x > pad && x + w > limit + pad {
                 x = pad;
-                y += line + self.px(2);
+                y += step;
             }
-            let color = if selected == i {
+            let color = if state.selected == i {
                 Tone::Selected
             } else {
                 Tone::Text
             };
             self.label(rect(x, y, *w, line), text, color, Some(Action::Select(i)));
             content = content.max(x + w - pad);
-            x += w + self.px(3);
+            x += w + gap;
         }
         if words.is_empty() {
             self.label(
@@ -396,20 +433,20 @@ impl Frame {
         let left = pad + content - nav;
         self.label(
             rect(pad * 2, pad, (left - pad * 2).max(0), line),
-            spelling,
+            &spelling,
             Tone::Spelling,
             None,
         );
         for (x, icon, action) in [
             (left, "‹", (page > 0).then_some(Action::Prev)),
             (
-                left + line + page_width,
+                left + button + page_width,
                 "›",
                 (page.saturating_add(1) < pages).then_some(Action::Next),
             ),
         ] {
             self.label(
-                rect(x, pad, line, line),
+                rect(x, pad, button, line),
                 icon,
                 if action.is_some() {
                     Tone::Accent
@@ -420,7 +457,7 @@ impl Frame {
             );
         }
         self.label(
-            rect(left + line, pad, page_width, line),
+            rect(left + button, pad, page_width, line),
             &page_text,
             Tone::Secondary,
             None,
@@ -489,7 +526,7 @@ impl Frame {
             SetDCBrushColor(dc, color(self.palette.separator));
             let divider = rect(
                 self.px(12),
-                self.px(43),
+                self.divider_y,
                 self.size.cx - self.px(24),
                 self.px(1),
             );
@@ -584,6 +621,7 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sallos_ime_ipc::{CANDIDATE_FONT_SIZES, DEFAULT_CANDIDATE_FONT_SIZE, MAX_PAGE_SIZE};
 
     #[test]
     fn popup_stays_on_the_caret_monitor_and_flips_above_the_taskbar() {
@@ -597,15 +635,16 @@ mod tests {
     #[test]
     fn both_palettes_paint_the_selected_button_and_surface() {
         for dark in [false, true] {
-            let mut frame = Frame::new(96, Box::new(|_| {}));
+            let mut frame = Frame::new(96, DEFAULT_CANDIDATE_FONT_SIZE, Box::new(|_| {}));
             frame.palette = Palette::resolve("system", || dark);
             frame.layout(
                 rect(0, 0, 800, 600),
-                "ni",
-                &["你".into(), "拟".into()],
-                0,
-                2,
-                0,
+                &View {
+                    spelling: "ni".into(),
+                    words: vec!["你".into(), "拟".into()],
+                    pages: 2,
+                    ..Default::default()
+                },
             );
             unsafe {
                 let screen = GetDC(null_mut());
@@ -629,9 +668,17 @@ mod tests {
     #[test]
     fn buttons_follow_the_painted_layout_at_two_dpi_scales() {
         for dpi in [96, 192] {
-            let mut frame = Frame::new(dpi, Box::new(|_| {}));
-            let words = ["你", "呢", "拟", "泥", "逆"].map(String::from);
-            frame.layout(rect(0, 0, 480, 680), "ni", &words, 0, 2, 1);
+            let mut frame = Frame::new(dpi, DEFAULT_CANDIDATE_FONT_SIZE, Box::new(|_| {}));
+            frame.layout(
+                rect(0, 0, 480, 680),
+                &View {
+                    spelling: "ni".into(),
+                    words: ["你", "呢", "拟", "泥", "逆"].map(String::from).into(),
+                    pages: 2,
+                    selected: 1,
+                    ..Default::default()
+                },
+            );
             let actions: Vec<_> = frame
                 .labels
                 .iter()
@@ -653,6 +700,51 @@ mod tests {
                 ]
             );
             assert_eq!(frame.hit(0, 0), None);
+        }
+    }
+
+    #[test]
+    fn all_candidate_sizes_and_numbers_keep_every_click_target_in_bounds() {
+        let work = rect(0, 0, 480, 420);
+        for dpi in [96, 144, 192] {
+            for size in CANDIDATE_FONT_SIZES {
+                for numbered in [true, false] {
+                    let mut frame = Frame::new(dpi, size, Box::new(|_| {}));
+                    let view = View {
+                        spelling: "xing".repeat(24),
+                        words: vec!["星轨链".repeat(4); MAX_PAGE_SIZE],
+                        page: 1,
+                        pages: 3,
+                        selected: MAX_PAGE_SIZE - 1,
+                        candidate_font_size: size,
+                        show_candidate_numbers: numbered,
+                        ..Default::default()
+                    };
+                    frame.layout(work, &view);
+                    assert!(frame.size.cx <= work.right && frame.size.cy <= work.bottom);
+                    assert_eq!(frame.labels.len(), MAX_PAGE_SIZE + 4);
+                    for (i, label) in frame.labels.iter().enumerate() {
+                        let r = label.bounds;
+                        assert!(r.left >= 0 && r.right <= frame.size.cx);
+                        assert!(r.top >= 0 && r.bottom <= frame.size.cy);
+                        assert_eq!(
+                            frame.hit((r.left + r.right) / 2, (r.top + r.bottom) / 2),
+                            label.action
+                        );
+                        if i < MAX_PAGE_SIZE {
+                            assert_eq!(label.action, Some(Action::Select(i)));
+                            assert_eq!(label.tone == Tone::Selected, i == view.selected);
+                            assert_eq!(r.bottom - r.top, frame.px(i32::from(size) + 16));
+                            let text = String::from_utf16(&label.text).unwrap();
+                            if numbered {
+                                assert!(text.starts_with(&format!("{}  ", i + 1)));
+                            } else {
+                                assert!(text == view.words[i]);
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

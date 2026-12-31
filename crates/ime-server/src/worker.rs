@@ -2,7 +2,7 @@
 //! profile files. The UI cannot submit a path for the Server to read or write.
 use crate::{
     Reply, Request, Snapshot,
-    profile::{Change, Commit, Data, Profile, today},
+    profile::{Change, Commit, Data, Preferences, Profile, today},
     storage::{self, Store, directory},
     sync::{Controller, Document},
 };
@@ -24,14 +24,27 @@ use std::{
     time::{Duration, Instant},
 };
 
-#[derive(Default)]
 struct Live {
     index: Index,
     epoch: u64,
     apps: Option<HashMap<String, Arc<HashMap<Phrase, u32>>>>,
+    candidate_count: usize,
+    candidate_font_size: u8,
+    show_candidate_numbers: bool,
 }
 
 impl Live {
+    fn initial(prefs: &Preferences) -> Self {
+        Self {
+            index: Index::default(),
+            epoch: 0,
+            apps: None,
+            candidate_count: prefs.candidate_count,
+            candidate_font_size: prefs.candidate_font_size,
+            show_candidate_numbers: prefs.show_candidate_numbers,
+        }
+    }
+
     fn new(index: Index, epoch: u64, profile: &Profile) -> Self {
         let apps = profile.app_learning().then(|| {
             profile
@@ -40,7 +53,12 @@ impl Live {
                 .map(|(k, v)| (k.clone(), Profile::app_weights(v)))
                 .collect()
         });
-        Self { index, epoch, apps }
+        Self {
+            index,
+            epoch,
+            apps,
+            ..Self::initial(&profile.preferences)
+        }
     }
 }
 type Shared = Arc<RwLock<Live>>;
@@ -291,7 +309,7 @@ const SHORT: Duration = Duration::from_secs(3);
 fn valid(action: Action) -> bool {
     match action {
         Action::Type(c) => c.is_ascii_lowercase() || c == '\'',
-        Action::Choose(n) => n < 5,
+        Action::Choose(n) => n < ipc::MAX_PAGE_SIZE,
         Action::Punctuation(c) => "！（）：？《》，。；、【】".contains(c),
         _ => true,
     }
@@ -316,9 +334,17 @@ fn client(channel: Channel, ep: &Endpoint, live: &Shared, tx: SyncSender<Work>) 
     let mut previous = None;
     let mut active_ms = 0u64;
     let mut letters = 0;
-    let (epoch, contextual) = {
+    // Pin pagination and display to this composition. A background sync can
+    // publish new preferences while the host is choosing from a visible page.
+    let (epoch, contextual, candidate_font_size, show_candidate_numbers) = {
         let state = live.read().unwrap();
-        (state.epoch, state.apps.is_some())
+        session.set_page_size(state.candidate_count);
+        (
+            state.epoch,
+            state.apps.is_some(),
+            state.candidate_font_size,
+            state.show_candidate_numbers,
+        )
     };
     let app = if contextual {
         channel
@@ -373,6 +399,8 @@ fn client(channel: Channel, ep: &Endpoint, live: &Shared, tx: SyncSender<Work>) 
             pages: input.page_count(),
             selected: session.selected,
             singles: input.singles(),
+            candidate_font_size,
+            show_candidate_numbers,
             commit,
         };
         let bytes = serde_json::to_vec(&view).map_err(|_| ipc::invalid())?;
@@ -414,15 +442,22 @@ pub fn serve(stop: Arc<AtomicBool>, ready: impl FnOnce()) -> Result<()> {
         "请使用普通用户启动"
     );
     let mut store = Store::open(directory()?)?;
+    // Clients snapshot display settings at the first key. Publish these before
+    // opening the pipe, without putting pack loading on the cold connection path.
+    let manifest = store.read_manifest();
+    let initial = match &manifest {
+        Ok(Some(m)) => Live::initial(m.preferences()),
+        _ => Live::initial(&Preferences::default()),
+    };
+    let live = Arc::new(RwLock::new(initial));
     let mut pipe = ep.listen(true)?;
     ready();
-    let live = Shared::default();
     let (tx, rx) = mpsc::sync_channel(512);
     let shared = live.clone();
     let local = Local(tx.clone());
     let exit = stop.clone();
     let owner = thread::spawn(move || {
-        let loaded = store.load();
+        let loaded = manifest.and_then(|m| store.finish_load(m));
         let unreadable = loaded.is_err();
         let data = loaded.unwrap_or_default();
         let state = Owner {

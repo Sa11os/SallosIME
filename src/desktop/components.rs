@@ -65,12 +65,16 @@ impl Palette {
             .child(text.into())
     }
 
-    pub fn button(self, id: impl Into<ElementId>, label: &'static str) -> Stateful<Div> {
-        self.button_base(id, label)
+    pub fn button(
+        self,
+        id: impl Into<ElementId>,
+        label: impl Into<gpui::SharedString>,
+    ) -> Stateful<Div> {
+        self.button_base(id, label.into())
             .hover(|el| el.bg(rgb(self.hover)))
     }
 
-    fn button_base(self, id: impl Into<ElementId>, label: &'static str) -> Stateful<Div> {
+    fn button_base(self, id: impl Into<ElementId>, label: gpui::SharedString) -> Stateful<Div> {
         row()
             .id(id)
             .justify_center()
@@ -87,7 +91,7 @@ impl Palette {
     }
 
     pub fn primary(self, id: &'static str, label: &'static str) -> Stateful<Div> {
-        self.button_base(id, label)
+        self.button_base(id, label.into())
             .bg(rgb(self.selected))
             .text_color(rgb(0xffffff))
             .hover(|el| el.bg(rgb(0x005ec5)))

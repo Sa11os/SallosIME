@@ -191,6 +191,17 @@ pub(super) fn merge(base: &Backup, local: &Backup, remote: &Backup) -> Result<Ba
             trial_learning: pick(b.trial_learning, l.trial_learning, r.trial_learning)?,
             private: pick(b.private, l.private, r.private)?,
             strength: pick(b.strength, l.strength, r.strength)?,
+            candidate_count: pick(b.candidate_count, l.candidate_count, r.candidate_count)?,
+            candidate_font_size: pick(
+                b.candidate_font_size,
+                l.candidate_font_size,
+                r.candidate_font_size,
+            )?,
+            show_candidate_numbers: pick(
+                b.show_candidate_numbers,
+                l.show_candidate_numbers,
+                r.show_candidate_numbers,
+            )?,
             repository: pick(&b.repository, &l.repository, &r.repository)?.clone(),
         }
     };
@@ -250,6 +261,51 @@ mod tests {
             appearance: "system".into(),
             automatic: true,
         }
+    }
+
+    #[test]
+    fn candidate_display_merges_independent_preferences_and_detects_conflicts() -> Result<()> {
+        let base = empty();
+        let mut local = base.clone();
+        let mut remote = base.clone();
+        local.data.profile.preferences.candidate_count = 9;
+        remote.data.profile.preferences.candidate_font_size = 20;
+        remote.data.profile.preferences.show_candidate_numbers = false;
+        let combined = merge(&base, &local, &remote)?.data.profile.preferences;
+        assert_eq!(combined.candidate_count, 9);
+        assert_eq!(combined.candidate_font_size, 20);
+        assert!(!combined.show_candidate_numbers);
+        remote.data.profile.preferences.candidate_count = 3;
+        assert!(merge(&base, &local, &remote).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn candidate_display_legacy_backups_and_validation() -> Result<()> {
+        let old = serde_json::to_value(empty())?;
+        let fields = &old["data"]["profile"]["preferences"];
+        for field in [
+            "candidate_count",
+            "candidate_font_size",
+            "show_candidate_numbers",
+        ] {
+            assert!(fields.get(field).is_none());
+        }
+        let mut backup = Backup::parse(&serde_json::to_vec(&old)?)?;
+        let prefs = &mut backup.data.profile.preferences;
+        assert_eq!(prefs.candidate_count, 5);
+        assert_eq!(prefs.candidate_font_size, 17);
+        assert!(prefs.show_candidate_numbers);
+        prefs.candidate_count = 1;
+        prefs.candidate_font_size = 14;
+        prefs.show_candidate_numbers = false;
+        assert!(Backup::parse(&serde_json::to_vec(&backup)?)?.data == backup.data);
+        for (count, size) in [(0, 17), (10, 17), (5, 18)] {
+            backup.data.profile.preferences.candidate_count = count;
+            backup.data.profile.preferences.candidate_font_size = size;
+            assert!(Backup::parse(&serde_json::to_vec(&backup)?).is_err());
+        }
+        Ok(())
     }
 
     fn sample(id: usize) -> Phrase {

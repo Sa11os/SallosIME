@@ -2,7 +2,7 @@
 //! normal commits. Its digest selects one immutable, encrypted pack collection.
 use crate::{
     catalog::{LIBRARY_LIMIT, Library, digest},
-    profile::{BACKUP_LIMIT, Data, Profile},
+    profile::{BACKUP_LIMIT, Data, Preferences, Profile},
 };
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
@@ -152,10 +152,16 @@ pub fn load_private(path: &Path) -> Result<Vec<u8>> {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Manifest {
+pub(crate) struct Manifest {
     schema: u32,
     profile: Profile,
     library: String,
+}
+
+impl Manifest {
+    pub(crate) fn preferences(&self) -> &Preferences {
+        &self.profile.preferences
+    }
 }
 
 pub struct Store {
@@ -189,8 +195,14 @@ impl Store {
     }
 
     pub fn load(&mut self) -> Result<Data> {
+        self.finish_load(self.read_manifest()?)
+    }
+
+    /// Read the personal file once. Only the validated display preferences
+    /// may be used before the background library and profile checks complete.
+    pub(crate) fn read_manifest(&self) -> Result<Option<Manifest>> {
         if !self.main_file().try_exists()? {
-            return Ok(Data::default());
+            return Ok(None);
         }
         let m: Manifest = serde_json::from_slice(&load_private(&self.main_file())?)?;
         ensure!(
@@ -199,6 +211,14 @@ impl Store {
                 && m.library.bytes().all(|c| c.is_ascii_hexdigit()),
             "配置格式无效"
         );
+        m.profile.preferences.validate()?;
+        Ok(Some(m))
+    }
+
+    pub(crate) fn finish_load(&mut self, manifest: Option<Manifest>) -> Result<Data> {
+        let Some(m) = manifest else {
+            return Ok(Data::default());
+        };
         let bytes = load_private(&self.packs(&m.library))?;
         ensure!(
             bytes.len() <= LIBRARY_LIMIT && digest(&bytes) == m.library,

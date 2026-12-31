@@ -1083,7 +1083,7 @@ fn exercise(
             "Isolated Server: segmented spelling, confirmation, initials and full recall passed"
         );
     }
-    if isolated.is_some() {
+    if let Some(ep) = isolated {
         // Three individual inserts followed by two full recalls.
         statistics(after_click + 9, 11, "segmented and repeated selections")?;
         input(b"NIHA\x08\x2e\x0d", "backspace, Delete and raw Enter")?;
@@ -1099,6 +1099,58 @@ fn exercise(
             }
         }
         println!("Isolated Server: confirmed TSF statistics passed");
+
+        // Only the disposable service receives preference changes. Compare
+        // actual EDIT insertions against the unpersonalised dictionary.
+        use sallos_ime_core::session::{Action, Session};
+        use sallos_ime_server::profile::Change;
+        let mut expected = request(ep, Request::Read)?
+            .ok_or("Missing isolated preferences")?
+            .data
+            .profile
+            .preferences;
+        let mut reference = Session::default();
+        reference.set_page_size(9);
+        for c in "ji".chars() {
+            reference.apply(Action::Type(c));
+        }
+        for (count, font, numbers, events, position) in [
+            (9, 23, false, &b"JI9"[..], 8),
+            (1, 14, true, &b"JI\x221"[..], 1),
+        ] {
+            let next = sallos_ime_server::profile::Preferences {
+                candidate_count: count,
+                candidate_font_size: font,
+                show_candidate_numbers: numbers,
+                private: true,
+                ..expected.clone()
+            };
+            expected = request(
+                ep,
+                Request::Change(Box::new(Change::Preferences { expected, next })),
+            )?
+            .ok_or("Missing candidate preferences")?
+            .data
+            .profile
+            .preferences;
+            unsafe {
+                SendMessageW(edit, EM_SETSEL, Some(WPARAM(0)), Some(LPARAM(-1)));
+            }
+            input(events, "configured page size")?;
+            verify(
+                edit,
+                &reference.input.candidates()[position],
+                "configured page size",
+            )?;
+            if popup_visible(edit) {
+                return Err("Configured candidate remained open after selection".into());
+            }
+        }
+        input(b"JI", "single candidate")?;
+        if keys.test(context, WPARAM(b'2'.into()))? {
+            return Err("Unavailable candidate number consumed".into());
+        }
+        println!("Isolated Server: candidate sizes 1/9, hidden numbers and PageDown passed");
     }
     if let Input::Synthetic(sink) = keys {
         unsafe {
