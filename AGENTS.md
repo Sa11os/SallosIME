@@ -36,13 +36,18 @@
 1. 检查 `git status`、`master`、`origin`、最近的 `v*` 标签和其后的提交及工作区变更。明确目标提交，保留无关修改。确认远端对应本项目。
 2. 根据第 2 节确定版本，更新版本文件与日志。已预分配且符合规则的版本沿用一次。通过第 3 节校验及 `.\packaging\Build.ps1 -ValidateOnly -Tag vX.Y.Z`，提交本次发版文件。
 3. 为目标提交创建附注标签 `git tag -a vX.Y.Z -m "SallosIME vX.Y.Z"`。用户指定本地范围时止于本地。完整发版使用 `git push --atomic origin master vX.Y.Z` 推送主分支与本次标签。缺少远端时报告本地进度和所需仓库地址。
-4. 核对 [GitHub Actions](.github/workflows/release.yml) 的测试、打包与 Release 状态，检查发布页三项附件。汇报版本、提交哈希、发布链接和验证结果。
+4. 核对 [GitHub Actions](.github/workflows/release.yml) 的测试、打包与 Release 状态，检查发布页仅有安装包和校验清单两项分发附件。汇报版本、提交哈希、发布链接和验证结果。
 
 ## 5. 打包与更新
 
-- `target/` 仅放 Cargo 产物。安装包、便携 ZIP 和校验清单由 `packaging/Build.ps1` 统一管理，写入 `dist/releases/v<版本>/`。`dist/latest/` 仅保留最新安装包和对应清单。测试临时文件使用系统临时目录，退出时清理。构建产物、下载缓存和本地数据均排除于提交。
-- Inno Setup 6 使用本项目固定 AppId，管理员授权后安装到 `%ProgramFiles%\SallosIME`。注册 x64 TSF 组件与当前用户启用键盘分开处理，桌面端以普通用户身份运行。开发版脚本安装到 `%ProgramFiles%\SallosIME-dev`，更新前取得文件独占访问，写入失败时用内存副本恢复原文件，完成后仅保留一版，按注册路径区分安装来源。便携 ZIP 包含桌面程序、输入组件、`Manage-Ime.ps1`、`NOTICE.txt` 和 `Usage.md`，逐项核对哈希。正式分发前核实 Authenticode 签名和证书来源。
+**SallosIME 仅提供 Windows x64 安装版，禁止制作、发布或推荐便携版。** 开发调试入口仅供源码开发和验证使用。禁止将独立 EXE、裸 DLL、便携 ZIP、免安装目录或开发脚本作为终端用户的分发物。
+
+- 每次发版仅生成并上传 `SallosIME-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。清单恰好一行，包含该安装包的 SHA-256、两个空格和完整文件名。GitHub 自动提供的源码归档属于源码下载。
+- `Build.ps1`、GitHub Actions、发布说明、README、安装说明及更新客户端必须遵守同一分发约定。交付前分别复核 `dist/releases/v<版本>/`、`dist/latest/` 及 GitHub Release 的两个文件，发现额外分发文件先停止发布。
+
+- `target/` 仅放 Cargo 产物。安装包和校验清单由 `packaging/Build.ps1` 统一管理，写入 `dist/releases/v<版本>/`。`dist/latest/` 仅保留最新安装包和对应清单。测试临时文件使用系统临时目录，退出时清理。构建产物、下载缓存和本地数据均排除于提交。
+- Inno Setup 6 使用本项目固定 AppId，管理员授权后安装到 `%ProgramFiles%\SallosIME`。注册 x64 TSF 组件与当前用户启用键盘分开处理，桌面端以普通用户身份运行。开发版脚本安装到 `%ProgramFiles%\SallosIME-dev`，更新前取得文件独占访问，写入失败时用内存副本恢复原文件，完成后仅保留一版，按注册路径区分安装来源。安装包内含桌面程序、独立输入服务、TSF 组件、`Manage-Ime.ps1`、`NOTICE.txt` 和 `Usage.md`。正式分发前核实 Authenticode 签名和证书来源。
 - GitHub Actions 从 `github.repository` 注入更新源。本地打包优先使用 `SALLOS_IME_REPOSITORY`，再从 GitHub `origin` 推导。缺少合法来源时采用离线模式或拒绝无效参数。禁止借用其他项目的更新地址、安装标识和数据目录。
 - 默认在启动时及每 24 小时检查正式版，失败后 1 小时重试。保留检查开关、手动查询、版本说明与取消下载。下载与执行安装须分别由用户触发。
 - 更新请求限 HTTPS 和已配置的 GitHub 发布仓库，逐次检查下载跳转目标。核对 `SallosIME-Setup-<版本>-x64.exe` 与同版本 `SHA256SUMS.txt`，通过校验后保存，执行前再次校验。缺失清单、校验失败、预发布版或降级均应停止升级。
-- 调整安装、升级或卸载行为时同步 [README.md](README.md) 与 [Usage.md](packaging/Usage.md)。保留 AppId、CLSID 和语言配置标识。安装包直接接管规范开发目录并支持同版本修复、原地升级和单版本覆盖升级。应用持有旧组件时应在写入前提示释放并重试，禁止安装更新排队到 Windows 重启或自动关闭其他应用。安装成功后仅清理受管的旧开发版和本产品遗留的延期替换源。禁止执行旧注册路径中的程序或在升级前注销用户键盘。正式交付前在隔离的 Windows 环境验证首次安装、开发版迁移、覆盖升级、卸载与便携启动。
+- 调整安装、升级或卸载行为时同步 [README.md](README.md) 与 [Usage.md](packaging/Usage.md)。保留 AppId、CLSID 和语言配置标识。安装包直接接管规范开发目录并支持同版本修复、原地升级和单版本覆盖升级。应用持有旧组件时应在写入前提示释放并重试，禁止安装更新排队到 Windows 重启或自动关闭其他应用。安装成功后仅清理受管的旧开发版和本产品遗留的延期替换源。禁止执行旧注册路径中的程序或在升级前注销用户键盘。正式交付前在隔离的 Windows 环境验证首次安装、开发版迁移、覆盖升级、占用拦截、卸载与桌面启动。

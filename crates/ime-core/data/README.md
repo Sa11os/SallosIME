@@ -11,7 +11,7 @@
 | [pinyin-data](https://github.com/mozillazg/pinyin-data) 与 [phrase-pinyin-data](https://github.com/mozillazg/phrase-pinyin-data) | pypinyin 的字音与词音数据来源 |
 | [local.tsv](local.tsv) | 项目专用词、日常短语、常用多音字与人工排序权重 |
 
-第三方 MIT 声明见 [NOTICE.txt](NOTICE.txt)，发布安装包与便携 ZIP 时随包保留。修改词库来源时同步核实上游许可和署名。
+第三方 MIT 声明见 [NOTICE.txt](NOTICE.txt)，发布时随安装包保留。修改词库来源时同步核实上游许可和署名。
 
 ## 数据范围与排序
 

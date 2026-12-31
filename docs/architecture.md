@@ -26,7 +26,7 @@ x64 应用                             当前 Windows 用户
 5. 服务不存在时只尝试启动同目录的程序。首键冷连接轮询预算 240 毫秒，输入读写各有超时，单次操作预算 80 毫秒，连接失败后退避两秒。错误路径取消本次组合并将未处理的按键交还宿主。启动期间大词库在后台构建，初始查询可能只使用内置词表。
 6. 管理操作先验证候选配置并写入，成功后切换索引与代次。上一个代次的组合不会继续给新配置加词。已确认的日常使用事件通过 512 项有界队列交给配置线程，避免慢磁盘拖住应用。过载时宁可丢失本次学习和统计样本，也不重复上屏。
 
-管道权限与 I/O 处理参考 [Microsoft 命名管道访问控制](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights)和[重叠 I/O](https://learn.microsoft.com/en-us/windows/win32/ipc/synchronous-and-overlapped-input-and-output)。用户可写的便携目录需由用户自行信任。相同账户下的恶意程序不在本机个人词隔离保证内。
+管道权限与 I/O 处理参考 [Microsoft 命名管道访问控制](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights)和[重叠 I/O](https://learn.microsoft.com/en-us/windows/win32/ipc/synchronous-and-overlapped-input-and-output)。源码调试时请使用可信的构建目录。相同账户下的恶意程序不在本机个人词隔离保证内。
 
 ## 候选与记忆
 
@@ -46,7 +46,7 @@ x64 应用                             当前 Windows 用户
 
 ## 本机文件与故障处理
 
-系统版默认使用 `%LOCALAPPDATA%\SallosIME`。检测到标准安装目录已有配套 Server 和 DLL 时，从别处启动的便携版在 `Portable` 子目录单独存放个人数据，避免抢占系统版的文件锁。两个目录之间可用完整备份迁移。外观和软件更新开关仍共用。测试模式使用随机临时目录，仅调试构建接受测试标识。
+系统版默认使用 `%LOCALAPPDATA%\SallosIME`。检测到标准安装目录已有配套 Server 和 DLL 时，从源码构建目录启动的调试程序沿用 `Portable` 子目录单独存放个人数据，避免抢占系统版的文件锁。两个目录之间可用完整备份迁移。外观和软件更新开关仍共用。测试模式使用随机临时目录，仅调试构建接受测试标识。
 
 | 文件 | 用途 |
 | --- | --- |

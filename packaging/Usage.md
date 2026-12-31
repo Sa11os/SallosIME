@@ -4,14 +4,15 @@
 
 ## 已有版本直接更新
 
-1. 下载目标版本的完整安装包。切换到其他键盘，保存工作并退出使用 Sallos 的应用（包括托盘进程）。在桌面程序按 `Ctrl + 3` 选择“查看占用”，可以查询 Windows 报告的占用者。旧版本缺少该入口时，可以用新版本的便携包查询。升级前右键通知区域的「拼」，选择「退出输入服务」，再退出管理窗口。
-2. 运行安装包，确认 Windows 管理员授权，选择“立即更新”。出现占用提示时，退出对应应用并点“重试”。静默安装遇到占用会以失败状态退出，请释放文件后重新运行。
-3. 安装程序在 `%ProgramFiles%\SallosIME` 覆盖更新，并核验 DLL、Server、桌面程序和注册路径。迁移成功后会清理旧开发版组件和旧安装器为此 DLL 暂存的替换文件。键盘启用状态、外观和更新设置沿用原值。完成后无需重启 Windows。
-4. 同版本可再次运行以修复安装。卸载使用 Windows 设置中的“已安装的应用”。
+1. 升级到 0.4.0 时，下载 `SallosIME-Setup-0.4.0-x64.exe` 和同版本的 `SHA256SUMS.txt`，按下方首次安装步骤核对校验值。
+2. 保存工作并切换到其他键盘。在桌面程序按 `Ctrl + 3` 打开“软件更新”，点“查看占用”查询 Windows 报告的占用者。退出使用 Sallos 的应用（包括托盘进程）。若通知区域有「拼」图标，右键选择“退出输入服务”，再退出管理窗口。
+3. 运行安装包，确认 Windows 管理员授权，选择“立即更新”。出现占用提示时，退出对应应用并点“重试”。静默安装遇到占用会以失败状态退出，请释放文件后重新运行。
+4. 安装程序在 `%ProgramFiles%\SallosIME` 覆盖更新，并核验 DLL、Server、桌面程序和注册路径。迁移成功后会清理旧开发版组件和旧安装器为此 DLL 暂存的替换文件。键盘启用状态、外观和更新设置沿用原值。完成后无需重启 Windows。
+5. 同版本可再次运行以修复安装。卸载使用 Windows 设置中的“已安装的应用”。
 
 ## 首次安装并启用
 
-1. 从同一版本的发布页取得 `SallosIME-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 核对文件。正式交付还应核对 Authenticode 发布者签名。Windows 可能阻止未签名的开发版输入组件。
+1. 从同一版本的发布页取得 `SallosIME-Setup-<版本>-x64.exe` 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，以 0.4.0 为例，运行 `Get-FileHash -Algorithm SHA256 .\SallosIME-Setup-0.4.0-x64.exe`。核对输出中的哈希值与文件名，确认与清单中唯一一行相符。正式交付还应核对 Authenticode 发布者签名。Windows 可能阻止未签名的开发版输入组件。
 2. 切换到其他键盘，关闭正在使用旧版的应用。运行安装向导并确认管理员授权。安装目录为 `%ProgramFiles%\SallosIME`。安装程序注册文本服务，保留现有默认键盘。首次安装、覆盖更新和静默安装都会在公共桌面创建“Sallos的输入法”快捷方式。若当前个人桌面已有同名、指向安装目录内 `sallos-ime.exe` 的无参数快捷方式，向导会沿用该入口。卸载时移除向导创建的快捷方式，个人快捷方式由用户管理。
 3. 在 Windows 设置中进入“时间和语言 → 语言和区域 → 中文（简体，中国）→ 语言选项 → 添加键盘”，选择“Sallos的输入法”。也可在安装目录打开当前用户的 x64 PowerShell，运行 `.\Manage-Ime.ps1 -Action Enable`。两种方式任选其一。
 4. 按 `Win + 空格` 选择“Sallos的输入法”，在 x64 文本编辑器中输入 `nihao` 并按空格。若切换列表未刷新，可重新打开应用或注销 Windows 账户后再登录。
@@ -53,11 +54,11 @@
 
 本地数据保存在 `%LOCALAPPDATA%\SallosIME`。个人配置和扩展词库文件使用当前 Windows 账户加密，不适合直接复制给其他账户。卸载程序保留用户资料。如果配置损坏，服务会保留原文件并暂停记录，此时可用完整备份还原。
 
-## ZIP 与开发版
+## 源码开发与组件管理
 
-核对 `SallosIME-<版本>-win-x64.zip` 后完整解压。请保留 `sallos-ime.exe`、`sallos-ime-server.exe`、`sallos_ime_tsf.dll`、`Manage-Ime.ps1`、`NOTICE.txt`、`Usage.md` 六个文件。直接启动 `sallos-ime.exe` 即可试打和管理词库，无需管理员权限。如果标准安装目录已有新版 Server 和 DLL，便携版使用 `%LOCALAPPDATA%\SallosIME\Portable` 下的独立词库、个人词和统计。外观和自动更新开关仍然共用。不同便携目录之间切换前请退出旧的托盘服务。输入设置顶部会提示键盘来源。内置更新获取安装向导，继续使用便携版时请手动解压新版 ZIP。
+安装目录含桌面程序 `sallos-ime.exe`、输入服务 `sallos-ime-server.exe`、系统输入组件 `sallos_ime_tsf.dll`、管理脚本 `Manage-Ime.ps1`、第三方声明 `NOTICE.txt` 和本说明 `Usage.md`。按 `Ctrl + 7` 打开“输入设置”，顶部会提示系统键盘来源。已有安装版时，请继续用安装向导更新。
 
-通过 ZIP 或源码安装系统输入服务时，在解压目录或源码的 `packaging` 目录中执行以下命令。重复执行 `Install` 会自动更新开发版。已有安装版时，请继续用安装向导更新。源码版先在项目根目录运行 `cargo build --locked -p sallos-ime -p sallos-ime-server -p sallos-ime-tsf`。
+从源码开发时，先在项目根目录运行 `cargo build --locked -p sallos-ime -p sallos-ime-server -p sallos-ime-tsf`，再在源码的 `packaging` 目录中执行以下命令。重复执行 `Install` 会自动更新开发版。
 
 | 操作 | x64 PowerShell 命令 | 身份 |
 | --- | --- | --- |
@@ -66,8 +67,8 @@
 | 检查占用后原地更新 | `.\Manage-Ime.ps1 -Action Update` | 管理员 |
 | 启用当前用户键盘 | `.\Manage-Ime.ps1 -Action Enable` | 普通用户 |
 | 移除当前用户键盘 | `.\Manage-Ime.ps1 -Action Disable` | 普通用户 |
-| 注销并清理 ZIP 或开发版安装 | `.\Manage-Ime.ps1 -Action Uninstall` | 管理员 |
+| 注销并清理开发版安装 | `.\Manage-Ime.ps1 -Action Uninstall` | 管理员 |
 
-脚本安装到 `%ProgramFiles%\SallosIME-dev`。`Status` 中的 `Installer` 指安装版，`Development` 指开发版或 ZIP 注册版。更新前独占检查安装文件，写入或注册失败时尝试恢复原文件。若有应用占用，请退出相关应用后重试。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
+脚本安装到 `%ProgramFiles%\SallosIME-dev`。`Status` 中的 `Installer` 指安装版，`Development` 指开发版。更新前独占检查安装文件，写入或注册失败时尝试恢复原文件。若有应用占用，请退出相关应用后重试。安装向导版由其卸载程序管理。词库来源与授权见同目录 `NOTICE.txt`。
 
 源码版也可在项目根目录运行 `Install-Ime.bat update` 自动编译并请求一次 UAC 授权。已编译的开发版直接运行 `.\setup-ime.ps1 -Action Update`。升级后使用 `.\setup-ime.ps1 -Action Status` 检查 DLL、Server、桌面程序哈希、注册状态和当前用户的启用选择。

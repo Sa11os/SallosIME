@@ -99,12 +99,23 @@ impl Release {
         Self::from_tag(repo, tag)
     }
 
-    fn from_metadata(repo: &'static str, json: &Value) -> Result<Self> {
+    fn newer_than(self, current: &Version) -> Result<Option<Self>> {
+        let newer = Version::parse(&self.version)?
+            .cmp_precedence(current)
+            .is_gt();
+        Ok(newer.then_some(self))
+    }
+
+    fn from_metadata(repo: &'static str, json: &Value, current: &Version) -> Result<Option<Self>> {
         ensure!(
             json["draft"] == false && json["prerelease"] == false,
             "仅支持已发布的正式版"
         );
-        let mut release = Self::from_tag(repo, json["tag_name"].as_str().context("缺少发布标签")?)?;
+        let tag = json["tag_name"].as_str().context("缺少发布标签")?;
+        // Older releases used a different set of assets.
+        let Some(mut release) = Self::from_tag(repo, tag)?.newer_than(current)? else {
+            return Ok(None);
+        };
         release.notes = json["body"]
             .as_str()
             .unwrap_or_default()
@@ -113,6 +124,7 @@ impl Release {
             .take(4000)
             .collect();
         let assets = json["assets"].as_array().context("缺少发布文件")?;
+        ensure!(assets.len() == 2, "发布附件应仅含安装包和校验清单");
         for name in [release.filename().as_str(), CHECKSUMS] {
             let expected = release.asset_url(name);
             ensure!(
@@ -122,7 +134,7 @@ impl Release {
                 "缺少当前版本的 {name}"
             );
         }
-        Ok(release)
+        Ok(Some(release))
     }
 
     pub fn page_url(&self) -> String {
@@ -177,13 +189,15 @@ pub fn check() -> Result<Option<Release>> {
     let repo = repository().context("此构建尚未配置更新仓库")?;
     let client = client()?;
     let api = format!("https://api.github.com/repos/{repo}/releases/latest");
-    let release = match client.get(api).send() {
+    let current = Version::parse(env!("CARGO_PKG_VERSION"))?;
+    match client.get(api).send() {
         Ok(response) if response.status().is_success() => {
             let metadata = read_limited(response, 2 * 1024 * 1024)?;
             Release::from_metadata(
                 repo,
                 &serde_json::from_slice(&metadata).context("发布信息格式错误")?,
-            )?
+                &current,
+            )
         }
         _ => {
             // Public API quotas can be exhausted by other clients behind the same proxy.
@@ -192,14 +206,9 @@ pub fn check() -> Result<Option<Release>> {
                 .send()
                 .context("连接 GitHub 发布页失败")?;
             ensure!(page.status().is_redirection(), "暂未获取到正式版发布信息");
-            Release::from_redirect(repo, location(&page)?)?
+            Release::from_redirect(repo, location(&page)?)?.newer_than(&current)
         }
-    };
-    let current = Version::parse(env!("CARGO_PKG_VERSION"))?;
-    let newer = Version::parse(&release.version)?
-        .cmp_precedence(&current)
-        .is_gt();
-    Ok(newer.then_some(release))
+    }
 }
 
 fn location(response: &Response) -> Result<&str> {
@@ -266,23 +275,19 @@ fn read_limited(input: impl Read, limit: u64) -> Result<Vec<u8>> {
 }
 
 fn checksum(text: &str, name: &str) -> Result<String> {
-    let mut found = None;
-    for line in text.lines() {
-        let mut fields = line.split_whitespace();
-        if let (Some(hash), Some(file)) = (fields.next(), fields.next())
-            && file.strip_prefix('*').unwrap_or(file) == name
-        {
-            ensure!(
-                found.is_none()
-                    && fields.next().is_none()
-                    && hash.len() == 64
-                    && hash.bytes().all(|c| c.is_ascii_hexdigit()),
-                "安装包校验记录异常"
-            );
-            found = Some(hash.to_ascii_lowercase());
-        }
-    }
-    found.context("校验清单缺少当前安装包")
+    let mut lines = text.lines();
+    let (hash, file) = lines
+        .next()
+        .and_then(|line| line.split_once("  "))
+        .context("校验清单格式异常")?;
+    ensure!(
+        lines.next().is_none()
+            && file == name
+            && hash.len() == 64
+            && hash.bytes().all(|c| c.is_ascii_hexdigit()),
+        "安装包校验记录异常"
+    );
+    Ok(hash.to_ascii_lowercase())
 }
 
 #[derive(Debug, Clone)]
@@ -437,7 +442,9 @@ mod tests {
                  "browser_download_url": "https://github.com/owner/SallosIME/releases/download/v1.2.3/SHA256SUMS.txt"}
             ]
         });
-        let release = Release::from_metadata(REPO, &metadata).unwrap();
+        let current = Version::new(1, 2, 2);
+        let parse = |data: &Value| Release::from_metadata(REPO, data, &current);
+        let release = parse(&metadata).unwrap().unwrap();
         assert_eq!(release.notes, "更新内容");
         assert_eq!(
             release.page_url(),
@@ -445,14 +452,27 @@ mod tests {
         );
         for flag in ["draft", "prerelease"] {
             metadata[flag] = json!(true);
-            assert!(Release::from_metadata(REPO, &metadata).is_err());
+            assert!(parse(&metadata).is_err());
             metadata[flag] = json!(false);
         }
+        metadata["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": "extra.txt"}));
+        assert!(parse(&metadata).is_err());
+        for installed in [Version::new(1, 2, 3), Version::new(1, 3, 0)] {
+            assert!(
+                Release::from_metadata(REPO, &metadata, &installed)
+                    .unwrap()
+                    .is_none()
+            );
+        }
+        metadata["assets"].as_array_mut().unwrap().pop();
         metadata["assets"][1]["browser_download_url"] =
             json!("https://github.com/other/SallosIME/releases/download/v1.2.3/SHA256SUMS.txt");
-        assert!(Release::from_metadata(REPO, &metadata).is_err());
+        assert!(parse(&metadata).is_err());
         metadata["assets"].as_array_mut().unwrap().pop();
-        assert!(Release::from_metadata(REPO, &metadata).is_err());
+        assert!(parse(&metadata).is_err());
     }
 
     #[test]
@@ -490,7 +510,21 @@ mod tests {
     fn incomplete_or_ambiguous_checksums_are_rejected() {
         let hash = "A".repeat(64);
         let line = format!("{hash}  app.exe");
-        assert_eq!(checksum(&line, "app.exe").unwrap(), hash.to_lowercase());
+        for ending in ["", "\n", "\r\n"] {
+            assert_eq!(
+                checksum(&format!("{line}{ending}"), "app.exe").unwrap(),
+                hash.to_lowercase()
+            );
+        }
+        for invalid in [
+            format!("{hash} app.exe"),
+            format!("{hash}   app.exe"),
+            format!("{hash} *app.exe"),
+            format!("{line}\n{hash}  other.exe"),
+            format!("{line}\r\n\r\n"),
+        ] {
+            assert!(checksum(&invalid, "app.exe").is_err());
+        }
         assert!(checksum(&line, "another.exe").is_err());
         assert!(checksum("abcd  app.exe", "app.exe").is_err());
         assert!(checksum(&format!("{line}\n{line}"), "app.exe").is_err());
