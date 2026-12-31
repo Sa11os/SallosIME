@@ -2,6 +2,7 @@ pub mod catalog;
 pub mod profile;
 pub mod review;
 pub mod storage;
+pub mod sync;
 mod worker;
 
 use anyhow::{Context, Result, bail};
@@ -13,6 +14,7 @@ pub use worker::serve;
 
 #[derive(Serialize, Deserialize)]
 pub enum Request {
+    Sync(sync::Command),
     Read,
     Change(Box<Change>),
     // Older desktop clients only send a completed learning selection.
@@ -28,9 +30,12 @@ pub enum Request {
 pub struct Snapshot {
     pub data: Data,
     pub warning: String,
+    #[serde(default)]
+    pub sync_generation: u64,
 }
 #[derive(Serialize, Deserialize)]
 enum Reply {
+    Sync(sync::Status),
     State(Box<Snapshot>),
     Done,
     Error(String),
@@ -40,6 +45,7 @@ pub fn request(endpoint: &Endpoint, req: Request) -> Result<Option<Snapshot>> {
     let result = ipc::control(endpoint, &serde_json::to_vec(&req)?)
         .context("无法连接输入服务，请检查同目录的 Server 或退出另一版本的托盘服务")?;
     match serde_json::from_slice(&result).context("输入服务响应无效")? {
+        Reply::Sync(_) => bail!("请使用同步控制接口"),
         Reply::State(s) => Ok(Some(*s)),
         Reply::Done => Ok(None),
         Reply::Error(message) => bail!("{message}"),

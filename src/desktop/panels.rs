@@ -978,6 +978,10 @@ impl Desktop {
                     .child(
                         p.button("recover", "还原前副本")
                             .on_click(cx.listener(|app, _, _, cx| app.job(Job::Previous, cx))),
+                    )
+                    .child(
+                        p.button("recover-sync", "同步前副本")
+                            .on_click(cx.listener(|app, _, _, cx| app.job(Job::BeforeSync, cx))),
                     ),
             )
             .child(

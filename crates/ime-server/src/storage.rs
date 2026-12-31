@@ -51,19 +51,36 @@ pub fn separate_portable_profile() -> bool {
     })
 }
 
-pub fn directory() -> Result<PathBuf> {
+pub fn preferences_directory() -> Result<PathBuf> {
     if let Some(path) = sallos_ime_ipc::isolated_dir() {
         return Ok(path);
     }
-    let mut dir = std::env::var_os("LOCALAPPDATA")
+    Ok(std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .context("请检查本机用户目录")?
-        .join("SallosIME");
+        .join("SallosIME"))
+}
+
+pub fn directory() -> Result<PathBuf> {
+    let mut dir = preferences_directory()?;
     if separate_portable_profile() {
         dir.push("Portable");
     }
     Ok(dir)
+}
+
+/// Desktop preferences live outside the profile manifest. Coordinate their
+/// writers across the desktop and tray without blocking the GPUI event loop.
+pub fn lock_preferences(root: &Path) -> Result<File> {
+    let file = File::options()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(root.join("preferences.lock"))?;
+    file.try_lock().context("正在更新本机偏好，请稍后重试")?;
+    Ok(file)
 }
 
 pub fn limited(path: &Path, limit: usize) -> Result<Vec<u8>> {

@@ -29,6 +29,7 @@ pub(super) struct Review {
     pub query: Entity<Field>,
     pub editing: bool,
     loaded: bool,
+    reload_pending: bool,
     config: Option<Config>,
     busy: bool,
     message: String,
@@ -155,6 +156,7 @@ impl Review {
             query,
             editing: true,
             loaded: false,
+            reload_pending: false,
             config: None,
             busy: false,
             message: String::new(),
@@ -217,6 +219,15 @@ impl Review {
 }
 
 impl Desktop {
+    pub(super) fn reload_synced_ai(&mut self, cx: &mut Context<Self>) {
+        self.review.loaded = false;
+        self.review.config = None;
+        self.review.reload_pending = self.review.busy;
+        if self.page == Page::Review {
+            self.open_review(cx);
+        }
+    }
+
     pub(super) fn open_review(&mut self, cx: &mut Context<Self>) {
         if !self.review.loaded && !self.review.busy && self.layout_probe.is_none() {
             self.ai_work(Work::Load, cx);
@@ -265,6 +276,11 @@ impl Desktop {
             let _ = view.update(cx, |app, cx| {
                 let r = &mut app.review;
                 r.busy = false;
+                if std::mem::take(&mut r.reload_pending) {
+                    app.reload_synced_ai(cx);
+                    cx.notify();
+                    return;
+                }
                 r.loaded = true;
                 r.message.clear();
                 if sensitive

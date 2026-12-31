@@ -52,6 +52,7 @@ pub(super) enum Job {
     Save(FileKind, PathBuf),
     Restore(Backup),
     Previous,
+    BeforeSync,
 }
 
 // Build the sorted lists and normalized keys once per snapshot on the worker.
@@ -67,6 +68,7 @@ struct Prepared {
     index: Index,
     lists: Lists,
     settings: Option<(Appearance, bool)>,
+    synced_settings: Option<(Appearance, bool)>,
     keyboard_status: KeyboardStatus,
 }
 
@@ -196,6 +198,14 @@ impl Outcome {
             .map(|(s, n)| (s.to_owned(), n))
             .collect();
         Self::Synced(Box::new(Prepared {
+            synced_settings: (snapshot.sync_generation != 0).then(|| {
+                (
+                    local_dir()
+                        .map(|dir| Appearance::load(&dir))
+                        .unwrap_or_default(),
+                    software::load_preference(),
+                )
+            }),
             snapshot,
             index,
             lists: Lists { words, frequent },
@@ -276,6 +286,10 @@ fn run(job: Job) -> Result<Outcome> {
             &storage::load_private(&storage::directory()?.join("before-restore.dat"))
                 .context("尚无可用的还原前副本")?,
         )?),
+        Job::BeforeSync => preview(Backup::parse(
+            &storage::load_private(&storage::directory()?.join("before-sync.dat"))
+                .context("尚无可用的同步前副本")?,
+        )?),
         Job::Restore(b) => return restore(b),
     })
 }
@@ -304,6 +318,7 @@ pub(super) struct Manage {
     pub refreshing: bool,
     refresh_pending: bool,
     job_id: u64,
+    sync_generation: u64,
     trial_failed: Arc<AtomicBool>,
     pub connected: bool,
     pub keyboard_status: KeyboardStatus,
@@ -359,6 +374,7 @@ impl Manage {
             refreshing: false,
             refresh_pending: false,
             job_id: 0,
+            sync_generation: 0,
             trial_failed: Arc::default(),
             connected: smoke,
             keyboard_status: KeyboardStatus::Local(if smoke {
@@ -446,9 +462,12 @@ impl Desktop {
                             index,
                             lists,
                             settings,
+                            synced_settings,
                             keyboard_status,
                         } = *prepared;
                         let m = &mut app.manage;
+                        let pulled = m.sync_generation != snapshot.sync_generation;
+                        m.sync_generation = snapshot.sync_generation;
                         if fresh && !m.connected {
                             m.notice.clear();
                         }
@@ -468,7 +487,7 @@ impl Desktop {
                         let _ = m.tasks.try_send(Box::new(move || drop(previous)));
                         m.warning = snapshot.warning;
                         m.connected = true;
-                        app.review.synced(&m.data, reviewed, !fresh);
+                        app.review.synced(&m.data, reviewed, !fresh || pulled);
                         if added || settings.is_some() {
                             m.editing = None;
                             for e in [&m.word, &m.spelling] {
@@ -495,6 +514,10 @@ impl Desktop {
                             app.appearance = mode;
                             app.imported_updates(automatic, cx);
                             app.manage.notice = "已还原全部配置".into();
+                        } else if pulled && let Some((mode, automatic)) = synced_settings {
+                            app.appearance = mode;
+                            app.imported_updates(automatic, cx);
+                            app.reload_synced_ai(cx);
                         }
                         if matches!(app.page, Page::Statistics | Page::Memory)
                             && app.manage.trial_failed.swap(false, Ordering::Relaxed)

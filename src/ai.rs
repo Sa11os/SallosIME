@@ -1,7 +1,8 @@
 //! On-demand desktop requests only. The model supplies labels or bounded
 //! weights by positional ID, never commands, text to insert or file paths.
 use anyhow::{Context, Result, bail, ensure};
-use reqwest::{Url, blocking::Client, redirect::Policy};
+use reqwest::{blocking::Client, redirect::Policy};
+use sallos_ime_server::sync::ai_endpoint as endpoint;
 use sallos_ime_server::{
     Request, desktop,
     profile::{Change, Data},
@@ -20,36 +21,6 @@ pub struct Config {
     pub url: String,
     pub model: String,
     key: String,
-}
-
-fn endpoint(raw: &str) -> Result<Url> {
-    let invalid = "请填写 HTTPS 接口地址，本机可用 HTTP，地址中不能带账号、参数或片段";
-    ensure!(
-        raw.len() <= 256 && !raw.contains(char::is_whitespace) && !raw.contains('\\'),
-        "{invalid}"
-    );
-    let mut url = Url::parse(raw).ok().context(invalid)?;
-    ensure!(
-        url.host().is_some()
-            && url.username().is_empty()
-            && url.password().is_none()
-            && url.query().is_none()
-            && url.fragment().is_none()
-            && (url.scheme() == "https"
-                || (url.scheme() == "http"
-                    && matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]")))),
-        "{invalid}"
-    );
-    let path = url.path().trim_end_matches('/');
-    let path = if path.is_empty() {
-        "/v1/chat/completions".into()
-    } else if path.ends_with("/chat/completions") {
-        path.to_owned()
-    } else {
-        format!("{path}/chat/completions")
-    };
-    url.set_path(&path);
-    Ok(url)
 }
 
 impl Config {
@@ -108,6 +79,7 @@ impl Config {
     pub fn save(&self) -> Result<()> {
         let dir = storage::directory()?;
         std::fs::create_dir_all(&dir)?;
+        let _preferences = storage::lock_preferences(&storage::preferences_directory()?)?;
         self.write(&dir.join("ai-service.dat"))
     }
     fn write(&self, path: &Path) -> Result<()> {

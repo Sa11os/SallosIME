@@ -3,9 +3,10 @@
 use crate::{
     Reply, Request, Snapshot,
     profile::{Change, Commit, Data, Profile, today},
-    storage::{Store, directory},
+    storage::{self, Store, directory},
+    sync::{Controller, Document},
 };
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use sallos_ime_core::{
     personal::{Index, Phrase, han},
     session::{Selection, Session},
@@ -44,12 +45,38 @@ impl Live {
 }
 type Shared = Arc<RwLock<Live>>;
 enum Work {
+    Capture(SyncSender<Result<Data>>),
+    Check(SyncSender<Result<()>>),
+    Apply(Box<(Document, Document, Index)>, SyncSender<Result<()>>),
     Record(u64, Commit, Option<String>),
     Manage(Request, SyncSender<Reply>),
     Finish,
 }
 
+/// Internal channel only. No public IPC client can invoke an unchecked apply.
+pub(crate) struct Local(SyncSender<Work>);
+impl Local {
+    fn run<T>(&self, job: impl FnOnce(SyncSender<Result<T>>) -> Work) -> Result<T> {
+        let (send, recv) = mpsc::sync_channel(1);
+        self.0
+            .try_send(job(send))
+            .map_err(|_| anyhow::anyhow!("本机服务繁忙，请稍后重试"))?;
+        recv.recv().context("输入服务已退出")?
+    }
+    pub(crate) fn check(&self) -> Result<()> {
+        self.run(Work::Check)
+    }
+    pub(crate) fn capture(&self) -> Result<Document> {
+        Document::read(self.run(Work::Capture)?).context("请检查本机外观、更新或 AI 配置")
+    }
+    pub(crate) fn apply(&self, old: Document, next: Document) -> Result<()> {
+        let index = next.backup.data.index();
+        self.run(move |reply| Work::Apply(Box::new((old, next, index)), reply))
+    }
+}
+
 struct Owner {
+    sync: Controller,
     live: Shared,
     store: Store,
     data: Data,
@@ -60,8 +87,44 @@ struct Owner {
 }
 
 impl Owner {
-    fn publish(&mut self, index: Index) {
-        self.epoch = self.epoch.wrapping_add(1);
+    fn can_sync(&self) -> Result<()> {
+        ensure!(
+            !self.unreadable && !self.failed,
+            "本机数据读写异常，已暂停同步"
+        );
+        ensure!(!self.data.profile.preferences.private, "隐私模式下暂停同步");
+        Ok(())
+    }
+
+    fn apply_sync(&mut self, old: Document, next: Document, index: Index) -> Result<()> {
+        self.can_sync()?;
+        let _preferences = storage::lock_preferences(&storage::preferences_directory()?)?;
+        ensure!(
+            Document::read(self.data.clone())? == old,
+            "本机资料刚刚更新，稍后重新同步"
+        );
+        let data = &next.backup.data;
+        let changed = data != &self.data;
+        old.install(&next, || {
+            if changed {
+                self.store.save(data, data.library != self.data.library)?;
+            }
+            Ok(())
+        })
+        .context("应用同步资料失败，请检查本机数据目录")?;
+        if changed {
+            self.data = next.backup.data;
+            self.dirty = false;
+            // A background refresh must leave an in-flight composition's
+            // candidate page and insertion acknowledgement valid. Only an
+            // explicit local settings change advances the composition epoch.
+            self.publish_index(index);
+        }
+        self.sync.applied();
+        Ok(())
+    }
+
+    fn publish_index(&mut self, index: Index) {
         let next = Live::new(index, self.epoch, &self.data.profile);
         let old = std::mem::replace(&mut *self.live.write().unwrap(), next);
         drop(old);
@@ -109,6 +172,7 @@ impl Owner {
 
     fn manage(&mut self, req: Request, stop: &AtomicBool) -> Result<Reply> {
         match req {
+            Request::Sync(command) => return Ok(Reply::Sync(self.sync.submit(command)?)),
             Request::Read => self.flush(),
             Request::Exit => {
                 self.flush();
@@ -163,7 +227,8 @@ impl Owner {
                 self.dirty = false;
                 self.failed = false;
                 if let Some(index) = index {
-                    self.publish(index);
+                    self.epoch = self.epoch.wrapping_add(1);
+                    self.publish_index(index);
                 }
             }
         }
@@ -177,6 +242,7 @@ impl Owner {
         Ok(Reply::State(Box::new(Snapshot {
             data: self.data.clone(),
             warning: warning.into(),
+            sync_generation: self.sync.generation(),
         })))
     }
 
@@ -185,6 +251,17 @@ impl Owner {
         loop {
             let job = rx.recv_timeout(Duration::from_millis(800));
             match job {
+                Ok(Work::Capture(reply)) => {
+                    self.flush();
+                    let _ = reply.send(self.can_sync().map(|_| self.data.clone()));
+                }
+                Ok(Work::Check(reply)) => {
+                    let _ = reply.send(self.can_sync());
+                }
+                Ok(Work::Apply(values, reply)) => {
+                    let (old, next, index) = *values;
+                    let _ = reply.send(self.apply_sync(old, next, index));
+                }
                 Ok(Work::Record(epoch, event, app)) => {
                     if epoch == self.epoch {
                         self.record(event, false, app)
@@ -342,12 +419,14 @@ pub fn serve(stop: Arc<AtomicBool>, ready: impl FnOnce()) -> Result<()> {
     let live = Shared::default();
     let (tx, rx) = mpsc::sync_channel(512);
     let shared = live.clone();
+    let local = Local(tx.clone());
     let exit = stop.clone();
     let owner = thread::spawn(move || {
         let loaded = store.load();
         let unreadable = loaded.is_err();
         let data = loaded.unwrap_or_default();
         let state = Owner {
+            sync: Controller::start(local),
             live: shared,
             data,
             store,

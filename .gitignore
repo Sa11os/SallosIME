@@ -14,4 +14,8 @@ before-restore.dat
 unreadable-*.dat
 library-*.dat
 server.lock
+preferences.lock
+sync-state.dat
+before-sync*.dat
+ai-service.dat
 __pycache__/

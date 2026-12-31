@@ -79,8 +79,8 @@ impl Totals {
 pub struct TrialTotals {
     pub characters: u64,
     pub selections: u64,
-    day: u32,
-    daily: u64,
+    pub(crate) day: u32,
+    pub(crate) daily: u64,
 }
 
 impl TrialTotals {
@@ -350,7 +350,7 @@ pub struct Data {
     pub library: Arc<Library>,
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Backup {
     pub format: String,

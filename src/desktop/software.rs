@@ -21,6 +21,7 @@ pub(super) fn load_preference() -> bool {
 pub(super) fn save_preference(enabled: bool) -> Result<()> {
     let root = local_dir()?;
     fs::create_dir_all(&root)?;
+    let _preferences = sallos_ime_server::storage::lock_preferences(&root)?;
     sallos_ime_server::storage::atomic(
         &root.join("auto-update"),
         if enabled { b"on" } else { b"off" },

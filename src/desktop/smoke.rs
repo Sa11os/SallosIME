@@ -154,7 +154,57 @@ impl Desktop {
                         Ok(())
                     })
                 })??;
+                cx.update(|w, cx| keys(w, cx, "ctrl-9 tab ctrl-a"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    let server = &app.sync.server;
+                    anyhow::ensure!(
+                        server.read(cx).text == "https://ime.sa11os.cn",
+                        "默认同步地址错误"
+                    );
+                    server.update(cx, |f, cx| {
+                        f.replace_text_in_range(None, "https://custom.example", w, cx)
+                    });
+                    app.sync.restore_session(&Default::default(), cx);
+                    anyhow::ensure!(
+                        server.read(cx).text == "https://custom.example",
+                        "自定义同步地址被覆盖"
+                    );
+                    app.sync.restore_session(
+                        &sallos_ime_server::sync::Status {
+                            signed_in: true,
+                            server: "https://saved.example".into(),
+                            ..Default::default()
+                        },
+                        cx,
+                    );
+                    anyhow::ensure!(
+                        server.read(cx).text == "https://saved.example",
+                        "登录地址恢复失败"
+                    );
+                    app.sync.reset_server(cx);
+                    anyhow::ensure!(
+                        app.sync.server.read(cx).text == "https://ime.sa11os.cn",
+                        "恢复默认地址失败"
+                    );
+                    Ok(())
+                })??;
+                cx.update(|w, cx| keys(w, cx, "tab tab"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    app.sync.password.update(cx, |f, cx| {
+                        anyhow::ensure!(f.focus.is_focused(w), "同步密码框未获得焦点");
+                        f.replace_text_in_range(None, "甲𠀀 ", w, cx);
+                        anyhow::ensure!(
+                            f.text_for_range(0..4, &mut None, w, cx).as_deref() == Some("****"),
+                            "同步密码遮罩范围异常"
+                        );
+                        Ok(())
+                    })
+                })??;
                 cx.update(|w, cx| keys(w, cx, "ctrl-1"))??;
+                anyhow::ensure!(
+                    view.update(cx, |app, cx| app.sync.password.read(cx).text.is_empty())?,
+                    "离开账户页时未清空密码"
+                );
 
                 for (width, height) in [(986., 674.), (886., 586.), (692., 470.)] {
                     cx.update(|window, cx| {
@@ -187,6 +237,7 @@ impl Desktop {
                             ("ctrl-6", Page::Statistics),
                             ("ctrl-7", Page::Settings),
                             ("ctrl-8", Page::Review),
+                            ("ctrl-9", Page::Sync),
                             ("escape", Page::Typing),
                         ] {
                             cx.update(|window, cx| -> anyhow::Result<()> {
@@ -204,10 +255,14 @@ impl Desktop {
                                     .unwrap()
                                     .verify(page, width, height)
                             })??;
-                            if page == Page::Review {
+                            if page == Page::Review || page == Page::Sync {
                                 for stage in 1..=4 {
                                     view.update(cx, |app, cx| {
-                                        app.review.smoke_stage(stage);
+                                        if page == Page::Sync {
+                                            app.sync.smoke_stage(stage % 4);
+                                        } else {
+                                            app.review.smoke_stage(stage);
+                                        }
                                         cx.notify();
                                     })?;
                                     cx.update(|w, cx| w.draw(cx).clear())?;
