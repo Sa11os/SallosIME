@@ -16,14 +16,14 @@ use sallos_ime_server::{
 
 const PER_PAGE: usize = 20;
 
-fn section(name: &'static str) -> Div {
+pub(super) fn section(name: &'static str) -> Div {
     div()
         .text_size(px(15.))
         .font_weight(FontWeight::SEMIBOLD)
         .child(name)
 }
 
-fn field(entity: &Entity<Field>, p: Palette) -> Div {
+pub(super) fn field(entity: &Entity<Field>, p: Palette) -> Div {
     let editor = entity.clone();
     div()
         .flex_1()
@@ -93,7 +93,13 @@ fn metric(p: Palette, label: &'static str, value: String, unit: &'static str) ->
 }
 
 impl Desktop {
-    fn panel(&self, p: Palette, name: &'static str, body: Div, cx: &Context<Self>) -> Div {
+    pub(super) fn panel(
+        &self,
+        p: Palette,
+        name: &'static str,
+        body: Div,
+        cx: &Context<Self>,
+    ) -> Div {
         let m = &self.manage;
         let mut wrap = column().h_full().gap_3().child(
             row()
@@ -102,6 +108,30 @@ impl Desktop {
                 .child(title(name))
                 .child(
                     row()
+                        .when(
+                            matches!(
+                                self.page,
+                                Page::Memory | Page::Statistics | Page::Dictionaries
+                            ),
+                            |r| {
+                                r.child(
+                                    p.button(
+                                        "open-review",
+                                        if self.page == Page::Dictionaries {
+                                            "AI 调权"
+                                        } else {
+                                            "AI 整理"
+                                        },
+                                    )
+                                    .on_click(cx.listener(
+                                        |app, _, w, cx| {
+                                            app.review_from_page(cx);
+                                            w.focus(&app.focus);
+                                        },
+                                    )),
+                                )
+                            },
+                        )
                         .child(p.detail(if m.busy {
                             "处理中"
                         } else if m.refreshing {
@@ -248,7 +278,14 @@ impl Desktop {
             .iter()
             .filter_map(|(i, key)| {
                 let h = m.data.profile.words.get(*i)?;
-                ((!m.only_names || h.pinned || h.assembled)
+                ((!m.only_names
+                    || h.pinned
+                    || h.assembled
+                    || m.data
+                        .profile
+                        .labels
+                        .get(&sallos_ime_server::review::memory_key(&h.phrase))
+                        == Some(&sallos_ime_server::review::Kind::Name))
                     && (query.is_empty() || key.contains(&query)))
                 .then_some(h)
             })
@@ -290,7 +327,13 @@ impl Desktop {
                                                     .font_weight(FontWeight::SEMIBOLD)
                                                     .child(word.text.clone()),
                                             )
-                                            .child(p.detail(source).text_color(rgb(p.accent))),
+                                            .child(p.detail(source).text_color(rgb(p.accent)))
+                                            .when_some(
+                                                m.data.profile.labels.get(
+                                                    &sallos_ime_server::review::memory_key(&word),
+                                                ),
+                                                |r, k| r.child(p.detail(k.label())),
+                                            ),
                                     )
                                     .child(p.detail(format!(
                                         "{}  ·  {}",
@@ -384,7 +427,7 @@ impl Desktop {
                         if m.only_names {
                             "显示全部"
                         } else {
-                            "只看组词与置顶"
+                            "姓名、组词与置顶"
                         },
                     )
                     .on_click(cx.listener(|app, _, _, cx| {
@@ -776,10 +819,13 @@ impl Desktop {
                 .when(words.is_empty(), |g| {
                     g.child(p.detail("确认候选后，这里会显示常用词和选用次数。"))
                 })
-                .children(words.iter().enumerate().map(|(i, (s, n))| {
+                .children(words.iter().take(30).enumerate().map(|(i, (s, n))| {
                     row()
                         .child(p.detail(format!("{:02}", i + 1)).w(px(22.)))
                         .child(div().w(px(142.)).truncate().child(s.to_owned()))
+                        .when_some(self.manage.data.profile.labels.get(s), |r, k| {
+                            r.child(p.detail(k.label()))
+                        })
                         .child(
                             div()
                                 .flex_1()
@@ -830,6 +876,12 @@ impl Desktop {
                         prefs.learning,
                     ),
                     (
+                        "per-app",
+                        "按软件学习",
+                        "需开启自动学习。按程序名在本机分别调权，隐私模式暂停。",
+                        prefs.per_app,
+                    ),
+                    (
                         "stats",
                         "输入统计",
                         "记录字数、活跃时长和确认词频。",
@@ -850,6 +902,7 @@ impl Desktop {
                                     |s| match id {
                                         "private" => s.private = !on,
                                         "learning" => s.learning = !on,
+                                        "per-app" => s.per_app = !on,
                                         _ => s.statistics = !on,
                                     },
                                     cx,
@@ -858,6 +911,29 @@ impl Desktop {
                         )
                 }),
             )
+            .when(!self.manage.data.profile.apps.is_empty(), |g| {
+                g.child(
+                    row()
+                        .px_4()
+                        .py_2()
+                        .child(
+                            p.detail(format!(
+                                "已学习 {} 个软件的选词偏好",
+                                self.manage.data.profile.apps.len()
+                            ))
+                            .flex_1(),
+                        )
+                        .child(p.button("clear-apps", "清空软件偏好").on_click(cx.listener(
+                            |app, _, _, cx| {
+                                app.confirm(
+                                    "清空所有软件的单独权重？保留通用记忆。",
+                                    Job::Change(Change::ClearApps),
+                                    cx,
+                                )
+                            },
+                        ))),
+                )
+            })
             .child(
                 row()
                     .px_4()
@@ -965,6 +1041,10 @@ impl Desktop {
         let m = &self.manage;
         let fields: &[&Entity<Field>] = match self.page {
             Page::Memory => &[&m.word, &m.spelling, &m.query],
+            Page::Review if self.review.editing => {
+                &[&self.review.url, &self.review.model, &self.review.key]
+            }
+            Page::Review => &[&self.review.query],
             Page::Dictionaries if m.tab == 2 => &[&m.search, &m.repo],
             Page::Dictionaries => &[&m.search],
             _ => return,

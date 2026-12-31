@@ -140,6 +140,21 @@ impl Desktop {
                 })??;
                 cx.update(|w, cx| keys(w, cx, "ctrl-a delete ctrl-1"))??;
                 println!("GPUI trial counting, editing, IME cancellation and Enter passed");
+                cx.update(|w, cx| keys(w, cx, "ctrl-8 tab tab tab"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    app.review.key.update(cx, |f, cx| {
+                        anyhow::ensure!(f.focus.is_focused(w), "密钥框未获得焦点");
+                        f.replace_text_in_range(None, "synthetic", w, cx);
+                        anyhow::ensure!(
+                            f.text_for_range(0..9, &mut None, w, cx).as_deref()
+                                == Some("*********"),
+                            "密钥未遮罩"
+                        );
+                        f.set(String::new(), cx);
+                        Ok(())
+                    })
+                })??;
+                cx.update(|w, cx| keys(w, cx, "ctrl-1"))??;
 
                 for (width, height) in [(986., 674.), (886., 586.), (692., 470.)] {
                     cx.update(|window, cx| {
@@ -171,6 +186,7 @@ impl Desktop {
                             ("ctrl-5", Page::Dictionaries),
                             ("ctrl-6", Page::Statistics),
                             ("ctrl-7", Page::Settings),
+                            ("ctrl-8", Page::Review),
                             ("escape", Page::Typing),
                         ] {
                             cx.update(|window, cx| -> anyhow::Result<()> {
@@ -188,6 +204,21 @@ impl Desktop {
                                     .unwrap()
                                     .verify(page, width, height)
                             })??;
+                            if page == Page::Review {
+                                for stage in 1..=4 {
+                                    view.update(cx, |app, cx| {
+                                        app.review.smoke_stage(stage);
+                                        cx.notify();
+                                    })?;
+                                    cx.update(|w, cx| w.draw(cx).clear())?;
+                                    view.update(cx, |app, _| {
+                                        app.layout_probe
+                                            .as_ref()
+                                            .unwrap()
+                                            .verify(page, width, height)
+                                    })??;
+                                }
+                            }
                         }
                         anyhow::ensure!(
                             view.update(cx, |app, _| app.appearance)? == expected,

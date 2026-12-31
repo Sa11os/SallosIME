@@ -54,12 +54,24 @@ fn isolated_service_end_to_end() -> Result<()> {
     let before = read(&ep)?;
     assert!(before.warning.is_empty());
     assert_eq!(before.data.profile.serial, 0);
+    let defaults = before.data.profile.preferences;
+    assert!(!defaults.per_app);
+    let mut per_app = defaults.clone();
+    per_app.per_app = true;
+    change(
+        &ep,
+        Change::Preferences {
+            expected: defaults,
+            next: per_app,
+        },
+    )?;
     let (a, _) = compose(&ep, "nihao")?;
     let (b, _) = compose(&ep, "shijie")?;
     assert_eq!(a.step(Accept)?.commit.as_deref(), Some("你好"));
     assert_eq!(b.step(Accept)?.commit.as_deref(), Some("世界"));
     drop((a, b)); // insert failed or transferred focus
     assert_eq!(read(&ep)?.data.profile.serial, 0);
+    assert!(read(&ep)?.data.profile.apps.is_empty());
     // A stopped engine invalidates the old composition. A new channel starts
     // from an empty buffer, so retry cannot append a stale prefix.
     let (interrupted, _) = compose(&ep, "ni")?;
@@ -86,6 +98,20 @@ fn isolated_service_end_to_end() -> Result<()> {
     assert_eq!(after.data.profile.stats.all.characters, 3);
     assert_eq!(after.data.profile.stats.all.letters, 10);
     assert_eq!(after.data.profile.stats.top(1), [("赫竟萱", 1)]);
+    let process = std::env::current_exe()?;
+    let id = sallos_ime_server::catalog::digest(
+        process
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .to_lowercase()
+            .as_bytes(),
+    );
+    assert_eq!(after.data.profile.apps.len(), 1);
+    assert_eq!(
+        after.data.profile.apps[&id][0].0,
+        after.data.profile.words[0].phrase
+    );
     // Include the warm pipe open, client verification and worker dispatch in
     // the first key of each composition. Print aggregate times only.
     let mut timings = Vec::new();
@@ -125,6 +151,7 @@ fn isolated_service_end_to_end() -> Result<()> {
         c.confirm()?;
     }
     let initial = read(&ep)?.data.profile.preferences;
+    let scores = read(&ep)?.data.profile.apps;
     let mut prefs = initial.clone();
     prefs.private = true;
     change(
@@ -152,6 +179,7 @@ fn isolated_service_end_to_end() -> Result<()> {
     let snapshot = read(&ep)?;
     assert_eq!(snapshot.data.profile.words[0].uses, 4);
     assert_eq!(snapshot.data.profile.stats.all.characters, 12);
+    assert_eq!(snapshot.data.profile.apps, scores);
     change(
         &ep,
         Change::Preferences {

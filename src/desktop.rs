@@ -5,6 +5,7 @@ mod manage;
 pub(crate) use manage::check_backup;
 mod components;
 mod panels;
+mod review;
 mod smoke;
 mod software;
 mod theme;
@@ -25,6 +26,7 @@ enum Page {
     Memory,
     Dictionaries,
     Statistics,
+    Review,
     Settings,
     Appearance,
     Updates,
@@ -34,6 +36,7 @@ pub(crate) struct Desktop {
     focus: FocusHandle,
     session: Session,
     manage: manage::Manage,
+    review: review::Review,
     text: String,
     scroll: ScrollHandle,
     page: Page,
@@ -52,7 +55,10 @@ impl Desktop {
                 app.session = Session::default();
                 cx.notify();
             } else if window.is_window_active()
-                && matches!(app.page, Page::Statistics | Page::Memory | Page::Typing)
+                && matches!(
+                    app.page,
+                    Page::Statistics | Page::Memory | Page::Typing | Page::Review
+                )
             {
                 app.refresh(cx);
             }
@@ -75,6 +81,7 @@ impl Desktop {
             focus,
             session: Session::default(),
             manage: manage::Manage::new(window, cx, smoke_mode),
+            review: review::Review::new(window, cx),
             text: String::new(),
             scroll: ScrollHandle::new(),
             page: Page::Typing,
@@ -94,9 +101,17 @@ impl Desktop {
         self.manage.pending = None;
         self.manage.notice.clear();
         self.page = page;
+        if page == Page::Review {
+            self.open_review(cx);
+        }
         if matches!(
             page,
-            Page::Memory | Page::Dictionaries | Page::Statistics | Page::Settings | Page::Typing
+            Page::Memory
+                | Page::Dictionaries
+                | Page::Statistics
+                | Page::Settings
+                | Page::Typing
+                | Page::Review
         ) {
             self.refresh(cx);
         }
@@ -118,6 +133,7 @@ impl Desktop {
                 "5" => self.navigate(Page::Dictionaries, cx),
                 "6" => self.navigate(Page::Statistics, cx),
                 "7" => self.navigate(Page::Settings, cx),
+                "8" => self.navigate(Page::Review, cx),
                 _ => return,
             }
             w.focus(&self.focus);
@@ -133,7 +149,11 @@ impl Desktop {
                     if self.focus.is_focused(w)
                         && matches!(
                             self.page,
-                            Page::Memory | Page::Dictionaries | Page::Statistics | Page::Settings
+                            Page::Memory
+                                | Page::Dictionaries
+                                | Page::Statistics
+                                | Page::Settings
+                                | Page::Review
                         ) =>
                 {
                     let scroll = &self.manage.scroll;
@@ -152,7 +172,7 @@ impl Desktop {
                         }
                     }
                 }
-                "tab" if matches!(self.page, Page::Memory | Page::Dictionaries) => {
+                "tab" if matches!(self.page, Page::Memory | Page::Dictionaries | Page::Review) => {
                     self.tab_field(w, cx)
                 }
                 "enter"
@@ -197,6 +217,7 @@ impl Desktop {
             (Page::Memory, "姓名与记忆", "\u{e77b}", 0x5969dc),
             (Page::Dictionaries, "词库管理", "\u{e8f1}", 0x168a79),
             (Page::Statistics, "输入统计", "\u{e9d9}", 0xc77721),
+            (Page::Review, "AI 整理", "\u{e945}", 0x7062cd),
             (Page::Settings, "输入设置", "\u{e713}", 0x62758e),
             (Page::Appearance, "外观", "\u{e790}", 0x8458e4),
             (Page::Updates, "软件更新", "\u{e895}", 0x697788),
@@ -312,12 +333,13 @@ impl Render for Desktop {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = self.appearance.palette(window.appearance());
         let size = window.viewport_size();
-        let compact = size.width < px(800.) || size.height < px(535.);
+        let compact = size.width < px(800.) || size.height < px(570.);
         let body = match self.page {
             Page::Typing => self.typing_panel(p, compact, cx),
             Page::Memory => self.memory_panel(p, cx),
             Page::Settings => self.settings_panel(p, cx),
             Page::Statistics => self.statistics_panel(p, cx),
+            Page::Review => self.review_panel(p, cx),
             Page::Dictionaries => self.dictionaries_panel(p, cx),
             Page::Appearance => self.appearance_panel(p, compact, window.appearance(), cx),
             Page::Updates => self.update_panel(p, cx),

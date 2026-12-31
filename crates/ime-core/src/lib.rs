@@ -18,9 +18,15 @@ pub struct Composition {
     visible: Vec<String>,
     page: usize,
     singles: bool,
+    context: Option<Arc<std::collections::HashMap<Phrase, u32>>>,
 }
 
 impl Composition {
+    /// Snapshot for this composition, supplied by the host.
+    pub fn set_context(&mut self, weights: Option<Arc<std::collections::HashMap<Phrase, u32>>>) {
+        self.context = weights;
+    }
+
     pub fn spelling(&self) -> &str {
         &self.spelling
     }
@@ -118,10 +124,10 @@ impl Composition {
 
     fn refresh(&mut self, extra: &Index, singles: bool) {
         self.singles = singles;
-        self.choices = lexicon::lookup(&self.spelling, extra, singles);
+        self.choices = lexicon::lookup(&self.spelling, extra, singles, self.context.as_deref());
         if singles && self.choices.is_empty() {
             self.singles = false;
-            self.choices = lexicon::lookup(&self.spelling, extra, false);
+            self.choices = lexicon::lookup(&self.spelling, extra, false, self.context.as_deref());
         }
         self.show(0);
     }

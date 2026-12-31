@@ -191,7 +191,7 @@ impl Outcome {
         });
         let frequent = profile
             .stats
-            .top(30)
+            .top(sallos_ime_server::profile::MAX_WORDS)
             .into_iter()
             .map(|(s, n)| (s.to_owned(), n))
             .collect();
@@ -385,6 +385,7 @@ impl Desktop {
             return;
         }
         let added = matches!(&job, Job::Change(Change::Pin(_, true) | Change::Edit(..)));
+        let reviewed = matches!(&job, Job::Change(Change::Classify(_) | Change::Tune(_)));
         let fresh = matches!(job, Job::Refresh);
         let installed = matches!(job, Job::Change(Change::Install(_)) | Job::Download(..));
         let (tx, rx) = oneshot::channel();
@@ -467,6 +468,7 @@ impl Desktop {
                         let _ = m.tasks.try_send(Box::new(move || drop(previous)));
                         m.warning = snapshot.warning;
                         m.connected = true;
+                        app.review.synced(&m.data, reviewed, !fresh);
                         if added || settings.is_some() {
                             m.editing = None;
                             for e in [&m.word, &m.spelling] {

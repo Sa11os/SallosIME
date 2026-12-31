@@ -282,7 +282,12 @@ fn best_tails(q: &Query, index: &Index) -> [Option<Step>; MAX_LENGTH + 1] {
     tails
 }
 
-pub(super) fn lookup(raw: &str, index: &Index, singles: bool) -> Arc<[Choice]> {
+pub(super) fn lookup(
+    raw: &str,
+    index: &Index,
+    singles: bool,
+    context: Option<&std::collections::HashMap<Phrase, u32>>,
+) -> Arc<[Choice]> {
     if raw.is_empty() {
         return Arc::default();
     }
@@ -349,6 +354,15 @@ pub(super) fn lookup(raw: &str, index: &Index, singles: bool) -> Arc<[Choice]> {
     // best matches by cost rather than taking whichever trie branch came first.
     let mut extra = Vec::new();
     index.matches(&q, 0, |end, cost, phrase| {
+        // Keep pinned terms first. A bounded proportional discount preserves
+        // differences between frequently used homophones even at low costs.
+        let cost = if cost > 1
+            && let Some(bonus) = context.and_then(|m| m.get(phrase))
+        {
+            (cost * (100 - (*bonus).min(75)) / 100).max(2)
+        } else {
+            cost
+        };
         extra.push((end, cost, phrase));
     });
     let key = |(end, cost, _): &(usize, u32, &Phrase)| (*end != n, *cost, std::cmp::Reverse(*end));

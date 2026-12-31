@@ -275,6 +275,30 @@ impl Endpoint {
 pub struct Channel(OwnedHandle);
 
 impl Channel {
+    /// Server-side only. Resolve the pipe peer once per composition, never
+    /// consult foreground windows, document titles or the application's UI.
+    pub fn client_name(&self) -> Option<String> {
+        unsafe {
+            let mut pid = 0;
+            if GetNamedPipeClientProcessId(self.0.as_raw_handle(), &mut pid) == 0 {
+                return None;
+            }
+            let process = handle(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid)).ok()?;
+            let mut path = [0u16; 1024];
+            let mut n = path.len() as u32;
+            if QueryFullProcessImageNameW(process.as_raw_handle(), 0, path.as_mut_ptr(), &mut n)
+                == 0
+            {
+                return None;
+            }
+            let name = path[..n as usize].rsplit(|c| *c == b'\\' as u16).next()?;
+            String::from_utf16(name)
+                .ok()
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_lowercase())
+        }
+    }
+
     // Every operation owns its event. Before returning on timeout we must reap
     // cancellation so the kernel never retains a pointer into a dead stack.
     fn pending(

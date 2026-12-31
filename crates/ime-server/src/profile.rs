@@ -1,4 +1,5 @@
 use crate::catalog::{Library, Pack, repository};
+use crate::review::{Kind, Revision, memory_key};
 use anyhow::{Result, bail, ensure};
 use sallos_ime_core::{
     personal::{Habit, Index, MAX_PHRASE, Phrase, han},
@@ -16,6 +17,8 @@ pub const BACKUP_LIMIT: usize = 28 * 1024 * 1024;
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Preferences {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub per_app: bool,
     pub learning: bool,
     pub statistics: bool,
     #[serde(default)]
@@ -28,6 +31,7 @@ pub struct Preferences {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            per_app: false,
             learning: true,
             statistics: true,
             trial_learning: false,
@@ -106,7 +110,7 @@ pub struct Statistics {
     pub trial: TrialTotals,
 }
 impl Statistics {
-    fn add(&mut self, commit: &Commit) {
+    fn add(&mut self, commit: &Commit, labels: &mut BTreeMap<String, Kind>) {
         self.all.add(commit);
         self.days.entry(commit.day).or_default().add(commit);
         while self.days.len() > 90 {
@@ -122,6 +126,7 @@ impl Statistics {
                     .map(|(k, _)| k.clone())
                 {
                     self.frequent.remove(&key);
+                    labels.remove(&key);
                 }
             }
             let n = self.frequent.entry(text.clone()).or_default();
@@ -156,7 +161,7 @@ pub struct Commit {
 
 pub struct Learned {
     habit: Habit,
-    evicted: Option<Phrase>,
+    pub(crate) evicted: Option<Phrase>,
 }
 
 impl Learned {
@@ -175,9 +180,57 @@ pub struct Profile {
     pub serial: u64,
     pub words: Vec<Habit>,
     pub stats: Statistics,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub labels: BTreeMap<String, Kind>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub weights: BTreeMap<String, u16>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub apps: BTreeMap<String, Vec<(Phrase, u32)>>,
 }
 
 impl Profile {
+    pub fn app_learning(&self) -> bool {
+        self.preferences.per_app && self.preferences.learning && !self.preferences.private
+    }
+
+    pub fn app_weights(recent: &[(Phrase, u32)]) -> Arc<HashMap<Phrase, u32>> {
+        Arc::new(recent.iter().cloned().collect())
+    }
+
+    pub fn remember_app(&mut self, app: &str, phrase: &Phrase) {
+        if !self.app_learning() || !valid_app(app) || !phrase.valid() {
+            return;
+        }
+        if self.apps.len() >= 64 && !self.apps.contains_key(app) {
+            let key = self
+                .apps
+                .iter()
+                .min_by_key(|(_, v)| v.len())
+                .unwrap()
+                .0
+                .clone();
+            self.apps.remove(&key);
+        }
+        let recent = self.apps.entry(app.to_owned()).or_default();
+        // Decay aggregate scores on confirmed selections, without saving a history.
+        recent.retain_mut(|(_, score)| {
+            *score = *score * 98 / 100;
+            *score > 0
+        });
+        if let Some((_, score)) = recent.iter_mut().find(|(p, _)| p == phrase) {
+            *score = (*score + 32).min(75);
+        } else {
+            recent.push((phrase.clone(), 32));
+        }
+    }
+
+    fn forget_app_word(&mut self, phrase: &Phrase) {
+        self.apps.retain(|_, recent| {
+            recent.retain(|(p, _)| p != phrase);
+            !recent.is_empty()
+        });
+    }
+
     pub fn validate(&self) -> Result<()> {
         ensure!(
             repository(&self.preferences.repository)
@@ -197,6 +250,16 @@ impl Profile {
                 && w.last <= self.serial
                 && (w.uses > 0 || w.pinned)),
             "记忆条目无效或重复"
+        );
+        self.check_labels()?;
+        ensure!(
+            self.apps.len() <= 64
+                && self.apps.iter().all(|(id, recent)| valid_app(id)
+                    && (1..=64).contains(&recent.len())
+                    && recent
+                        .iter()
+                        .all(|(p, n)| seen.contains(p) && (1..=75).contains(n))),
+            "分软件学习记录无效"
         );
         let trial = &self.stats.trial;
         ensure!(
@@ -231,7 +294,7 @@ impl Profile {
             if trial {
                 self.stats.trial.add(commit);
             } else {
-                self.stats.add(commit);
+                self.stats.add(commit, &mut self.labels);
             }
         }
         let s = commit.selection.as_ref()?;
@@ -250,7 +313,10 @@ impl Profile {
                     .filter(|(_, h)| !h.pinned)
                     .min_by_key(|(_, h)| h.last.saturating_add(u64::from(h.uses.min(64)) * 32))?
                     .0;
-                evicted = Some(self.words.swap_remove(i).phrase);
+                let removed = self.words.swap_remove(i).phrase;
+                self.labels.remove(&memory_key(&removed));
+                self.forget_app_word(&removed);
+                evicted = Some(removed);
             }
             self.words.push(Habit {
                 phrase: s.phrase.clone(),
@@ -271,6 +337,10 @@ impl Profile {
             evicted,
         })
     }
+}
+
+fn valid_app(id: &str) -> bool {
+    id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 #[derive(Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -314,6 +384,10 @@ pub enum Change {
     Pin(Phrase, bool),
     Edit(Phrase, Phrase),
     Forget(Phrase),
+    Classify(Vec<Revision>),
+    Tune(Vec<crate::review::Tuning>),
+    ResetWeights,
+    ClearApps,
     ClearLearned,
     ClearStatistics,
     Install(Pack),
@@ -327,6 +401,7 @@ impl Data {
     pub fn validate(&self) -> Result<()> {
         self.profile.validate()?;
         self.library.validate()?;
+        self.validate_weights()?;
         ensure!(
             serde_json::to_vec(self)?.len() + 1024 <= BACKUP_LIMIT,
             "配置过大"
@@ -339,7 +414,16 @@ impl Data {
         let mut index = Index::new(p.serial, p.preferences.strength);
         for installed in self.library.packs.iter().filter(|p| p.enabled) {
             for e in &installed.pack.entries {
-                index.add_pack(e.phrase(), e.weight)
+                let phrase = e.phrase();
+                let weight = if p.preferences.private || p.weights.is_empty() {
+                    e.weight
+                } else {
+                    p.weights
+                        .get(&memory_key(&phrase))
+                        .copied()
+                        .unwrap_or(e.weight)
+                };
+                index.add_pack(phrase, weight)
             }
         }
         if !p.preferences.private {
@@ -370,6 +454,8 @@ impl Data {
                 if let Some(h) = p.words.iter_mut().find(|h| h.phrase == phrase) {
                     h.pinned = pinned;
                     if !pinned && h.uses == 0 {
+                        p.labels.remove(&memory_key(&phrase));
+                        p.forget_app_word(&phrase);
                         p.words.retain(|h| h.phrase != phrase)
                     }
                 } else if pinned {
@@ -395,14 +481,46 @@ impl Data {
                     .iter_mut()
                     .find(|w| w.phrase == before)
                     .ok_or_else(|| anyhow::anyhow!("原词条已移除"))?;
+                if before != after {
+                    p.labels.remove(&memory_key(&before));
+                }
                 word.phrase = after;
                 word.pinned = true;
+                if word.phrase != before {
+                    p.forget_app_word(&before);
+                }
             }
             Change::Forget(phrase) => {
+                p.forget_app_word(&phrase);
+                p.labels.remove(&memory_key(&phrase));
+                p.labels.remove(&phrase.text);
                 p.words.retain(|h| h.phrase != phrase);
                 p.stats.frequent.remove(&phrase.text);
             }
+            Change::Tune(edits) => {
+                self.check_tuning(&edits)?;
+                for edit in edits {
+                    let key = memory_key(&edit.phrase);
+                    if edit.after == edit.base {
+                        p.weights.remove(&key);
+                    } else {
+                        p.weights.insert(key, edit.after);
+                    }
+                }
+            }
+            Change::ResetWeights => p.weights.clear(),
+            Change::Classify(edits) => {
+                p.check_review(&edits)?;
+                for edit in edits {
+                    p.labels.insert(edit.record.key(), edit.after);
+                }
+            }
+            Change::ClearApps => p.apps.clear(),
             Change::ClearLearned => {
+                p.apps.clear();
+                for h in p.words.iter().filter(|h| !h.pinned) {
+                    p.labels.remove(&memory_key(&h.phrase));
+                }
                 p.words.retain(|h| h.pinned);
                 for w in &mut p.words {
                     w.uses = 0;
@@ -411,7 +529,10 @@ impl Data {
                 }
                 p.serial = 0;
             }
-            Change::ClearStatistics => p.stats = Statistics::default(),
+            Change::ClearStatistics => {
+                p.labels.retain(|key, _| key.contains(':'));
+                p.stats = Statistics::default();
+            }
             Change::Install(pack) => Arc::make_mut(&mut d.library).install(pack)?,
             Change::Enable(id, value) => {
                 let item = Arc::make_mut(&mut d.library)
@@ -425,7 +546,14 @@ impl Data {
                 .packs
                 .retain(|p| p.pack.meta.id != id),
             Change::ReplaceLibrary(library) => d.library = Arc::new(library),
-            Change::Restore(data) => d = data,
+            Change::Restore(data) => {
+                data.validate()?;
+                return Ok(data);
+            }
+        }
+        if !Arc::ptr_eq(&self.library, &d.library) && !p.weights.is_empty() {
+            let keys = crate::review::installed_keys(&d.library);
+            p.weights.retain(|key, _| keys.contains(key));
         }
         d.validate()?;
         Ok(d)

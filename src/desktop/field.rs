@@ -16,6 +16,7 @@ pub(super) struct Field {
     mark: Option<Preedit>,
     layout: Option<(Pixels, ShapedLine)>,
     drag: bool,
+    secret: bool,
 }
 
 // Only the unconfirmed composition is temporary. If it replaced a selection,
@@ -57,6 +58,13 @@ impl Field {
             mark: None,
             layout: None,
             drag: false,
+            secret: false,
+        }
+    }
+    pub fn password(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            secret: true,
+            ..Self::new("API Key，留空沿用已保存的密钥", window, cx)
         }
     }
     pub fn set(&mut self, value: String, cx: &mut Context<Self>) {
@@ -103,11 +111,11 @@ impl Field {
         self.insert(r, text);
     }
     fn insert(&mut self, r: Range<usize>, text: &str) -> Range<usize> {
-        let available = 256usize
+        let available = (if self.secret { 2048usize } else { 256usize })
             .saturating_sub(self.text.chars().count() - self.text[r.clone()].chars().count());
         let insert: String = text
             .chars()
-            .filter(|c| !c.is_control())
+            .filter(|c| !c.is_control() && (!self.secret || c.is_ascii_graphic()))
             .take(available)
             .collect();
         self.text.replace_range(r.clone(), &insert);
@@ -159,7 +167,7 @@ impl Field {
                         self.replace(None, &raw);
                     }
                 }
-                "x" | "c" if !r.is_empty() => {
+                "x" | "c" if !self.secret && !r.is_empty() => {
                     cx.write_to_clipboard(ClipboardItem::new_string(self.text[r].into()));
                     if key == "x" {
                         self.replace(None, "");
@@ -216,7 +224,11 @@ impl EntityInputHandler for Field {
     ) -> Option<String> {
         let r = self.range(r);
         *actual = Some(self.utf16(r.clone()));
-        Some(self.text[r].into())
+        Some(if self.secret {
+            "*".repeat(r.len())
+        } else {
+            self.text[r].into()
+        })
     }
     fn selected_text_range(
         &mut self,
@@ -325,7 +337,11 @@ impl Render for Field {
         let handle = cx.entity();
         let active = self.focus.is_focused(window);
         let focus = self.focus.clone();
-        let text = self.text.clone();
+        let text = if self.secret {
+            "*".repeat(self.text.len())
+        } else {
+            self.text.clone()
+        };
         let display = if text.is_empty() {
             self.hint.into()
         } else {

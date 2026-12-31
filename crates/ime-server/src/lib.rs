@@ -1,5 +1,6 @@
 pub mod catalog;
 pub mod profile;
+pub mod review;
 pub mod storage;
 mod worker;
 

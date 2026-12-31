@@ -2,16 +2,17 @@
 //! profile files. The UI cannot submit a path for the Server to read or write.
 use crate::{
     Reply, Request, Snapshot,
-    profile::{Change, Commit, Data, today},
+    profile::{Change, Commit, Data, Profile, today},
     storage::{Store, directory},
 };
 use anyhow::{Result, ensure};
 use sallos_ime_core::{
-    personal::{Index, han},
+    personal::{Index, Phrase, han},
     session::{Selection, Session},
 };
 use sallos_ime_ipc::{self as ipc, Action, Channel, Endpoint, View};
 use std::{
+    collections::HashMap,
     io::{self, ErrorKind},
     sync::{
         Arc, RwLock,
@@ -26,10 +27,24 @@ use std::{
 struct Live {
     index: Index,
     epoch: u64,
+    apps: Option<HashMap<String, Arc<HashMap<Phrase, u32>>>>,
+}
+
+impl Live {
+    fn new(index: Index, epoch: u64, profile: &Profile) -> Self {
+        let apps = profile.app_learning().then(|| {
+            profile
+                .apps
+                .iter()
+                .map(|(k, v)| (k.clone(), Profile::app_weights(v)))
+                .collect()
+        });
+        Self { index, epoch, apps }
+    }
 }
 type Shared = Arc<RwLock<Live>>;
 enum Work {
-    Record(u64, Commit),
+    Record(u64, Commit, Option<String>),
     Manage(Request, SyncSender<Reply>),
     Finish,
 }
@@ -47,17 +62,12 @@ struct Owner {
 impl Owner {
     fn publish(&mut self, index: Index) {
         self.epoch = self.epoch.wrapping_add(1);
-        let old = std::mem::replace(
-            &mut *self.live.write().unwrap(),
-            Live {
-                index,
-                epoch: self.epoch,
-            },
-        );
+        let next = Live::new(index, self.epoch, &self.data.profile);
+        let old = std::mem::replace(&mut *self.live.write().unwrap(), next);
         drop(old);
     }
 
-    fn record(&mut self, event: Commit, trial: bool) {
+    fn record(&mut self, event: Commit, trial: bool, app: Option<String>) {
         let preferences = &self.data.profile.preferences;
         if self.unreadable || preferences.private {
             return;
@@ -66,7 +76,26 @@ impl Owner {
             self.dirty = true
         }
         if let Some(change) = self.data.profile.record(&event, trial) {
-            change.apply(&mut self.live.write().unwrap().index);
+            let profile = &mut self.data.profile;
+            let update = app.and_then(|id| {
+                profile.remember_app(&id, &event.selection.as_ref()?.phrase);
+                Some((id.clone(), Profile::app_weights(profile.apps.get(&id)?)))
+            });
+            let mut live = self.live.write().unwrap();
+            if let Some(apps) = &mut live.apps {
+                if let Some(old) = &change.evicted {
+                    for weights in apps.values_mut() {
+                        if weights.contains_key(old) {
+                            Arc::make_mut(weights).remove(old);
+                        }
+                    }
+                }
+                if let Some((id, scores)) = update {
+                    apps.retain(|k, _| profile.apps.contains_key(k));
+                    apps.insert(id, scores);
+                }
+            }
+            change.apply(&mut live.index);
             self.dirty = true;
         }
     }
@@ -112,6 +141,7 @@ impl Owner {
                         selection: learn.map(|(phrase, assembled)| Selection { phrase, assembled }),
                     },
                     true,
+                    None,
                 );
                 return Ok(Reply::Done);
             }
@@ -120,8 +150,9 @@ impl Owner {
                     !self.unreadable || matches!(*change, Change::Restore(_)),
                     "请从完整个人备份恢复，原始文件已保留"
                 );
+                let rebuild = !matches!(*change, Change::Classify(_));
                 let next = self.data.changed(*change)?;
-                let index = next.index();
+                let index = rebuild.then(|| next.index());
                 if self.unreadable {
                     self.store.preserve_unreadable()?;
                 }
@@ -131,7 +162,9 @@ impl Owner {
                 self.unreadable = false;
                 self.dirty = false;
                 self.failed = false;
-                self.publish(index);
+                if let Some(index) = index {
+                    self.publish(index);
+                }
             }
         }
         let warning = if self.unreadable {
@@ -152,9 +185,9 @@ impl Owner {
         loop {
             let job = rx.recv_timeout(Duration::from_millis(800));
             match job {
-                Ok(Work::Record(epoch, event)) => {
+                Ok(Work::Record(epoch, event, app)) => {
                     if epoch == self.epoch {
-                        self.record(event, false)
+                        self.record(event, false, app)
                     }
                 }
                 Ok(Work::Manage(req, reply)) => {
@@ -206,7 +239,27 @@ fn client(channel: Channel, ep: &Endpoint, live: &Shared, tx: SyncSender<Work>) 
     let mut previous = None;
     let mut active_ms = 0u64;
     let mut letters = 0;
-    let epoch = live.read().unwrap().epoch;
+    let (epoch, contextual) = {
+        let state = live.read().unwrap();
+        (state.epoch, state.apps.is_some())
+    };
+    let app = if contextual {
+        channel
+            .client_name()
+            .map(|name| crate::catalog::digest(name.as_bytes()))
+    } else {
+        None
+    };
+    if let Some(id) = &app {
+        session.input.set_context(
+            live.read()
+                .unwrap()
+                .apps
+                .as_ref()
+                .and_then(|m| m.get(id))
+                .cloned(),
+        );
+    }
     loop {
         if header.0 != ipc::INPUT {
             return Err(ipc::invalid());
@@ -264,7 +317,7 @@ fn client(channel: Channel, ep: &Endpoint, live: &Shared, tx: SyncSender<Work>) 
                     selection: session.take_selection(),
                 };
                 // Never block the host on a slow disk or an administrative import.
-                let _ = tx.try_send(Work::Record(epoch, record));
+                let _ = tx.try_send(Work::Record(epoch, record, app.clone()));
             }
             active_ms = 0;
             letters = 0;
@@ -304,7 +357,7 @@ pub fn serve(stop: Arc<AtomicBool>, ready: impl FnOnce()) -> Result<()> {
             epoch: 0,
         };
         let index = state.data.index();
-        state.live.write().unwrap().index = index;
+        *state.live.write().unwrap() = Live::new(index, 0, &state.data.profile);
         state.run(rx, exit)
     });
     let count = Arc::new(AtomicUsize::new(0));
