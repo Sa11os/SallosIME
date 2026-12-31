@@ -1015,28 +1015,54 @@ fn exercise(
     if first.contains(word) {
         return Err("Fixture pages overlap".into());
     }
-    input(&[b'S', b'H', b'I', 0x22, b'2'], "PageDown and number")?;
+    // Dispatch only to the probe's own popup, without moving the system cursor.
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetClientRect, WM_CANCELMODE, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    };
+    let mouse = |msg, on_word| -> ProbeResult<()> {
+        let popup = candidate_window(edit).ok_or("Missing candidate popup")?;
+        let mut area = RECT::default();
+        unsafe { GetClientRect(popup, &mut area)? };
+        let (x, y) = if on_word {
+            (area.bottom / 3, area.bottom * 7 / 10)
+        } else {
+            (0, 0)
+        };
+        unsafe {
+            SendMessageW(
+                popup,
+                msg,
+                Some(WPARAM(usize::from(msg == WM_LBUTTONDOWN))),
+                Some(LPARAM(((y << 16) | x) as isize)),
+            );
+        }
+        Ok(())
+    };
+    input(b"SHI", "before PageDown")?;
+    if isolated.is_some() {
+        mouse(WM_LBUTTONDOWN, true)?;
+    }
+    input(&[0x22], "PageDown")?;
+    if isolated.is_some() {
+        mouse(WM_LBUTTONUP, true)?;
+        mouse(WM_LBUTTONDOWN, false)?;
+        mouse(WM_LBUTTONUP, true)?;
+        mouse(WM_LBUTTONDOWN, true)?;
+        mouse(WM_CANCELMODE, false)?;
+        mouse(WM_LBUTTONUP, true)?;
+        settle(mgr)?;
+        verify(edit, "你好世界我喜欢学习中文", "stale or cancelled click")?;
+        statistics(13, 4, "stale or cancelled click")?;
+    }
+    input(b"2", "second candidate after PageDown")?;
     verify(
         edit,
         &format!("你好世界{word}我喜欢学习中文"),
         "PageDown and number",
     )?;
-    // Only dispatch to our own candidate HWND. Test the actual mouse callback
-    // and potentially deferred edit without moving the user's cursor.
     input(b"NIHAO", "before candidate click")?;
-    let popup = candidate_window(edit).ok_or("Missing candidate popup")?;
-    unsafe {
-        use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, WM_LBUTTONUP};
-        let mut area = RECT::default();
-        GetClientRect(popup, &mut area)?;
-        let (x, y) = (area.bottom / 3, area.bottom * 7 / 10);
-        SendMessageW(
-            popup,
-            WM_LBUTTONUP,
-            Some(WPARAM(0)),
-            Some(LPARAM(((y << 16) | x) as isize)),
-        );
-    }
+    mouse(WM_LBUTTONDOWN, true)?;
+    mouse(WM_LBUTTONUP, true)?;
     settle(mgr)?;
     verify(
         edit,
@@ -1116,6 +1142,7 @@ fn exercise(
         }
         for (count, font, numbers, events, position) in [
             (9, 23, false, &b"JI9"[..], 8),
+            (9, 23, false, &b"JI\x69"[..], 8), // VK_NUMPAD9
             (1, 14, true, &b"JI\x221"[..], 1),
         ] {
             let next = sallos_ime_server::profile::Preferences {

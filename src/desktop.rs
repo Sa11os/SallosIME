@@ -19,7 +19,7 @@ use gpui::{
     Context, Div, FocusHandle, FontWeight, KeyDownEvent, ScrollHandle, Window, div, prelude::*, px,
     rgb,
 };
-use sallos_ime_core::session::Session;
+use sallos_ime_core::session::{Action, Session};
 use software::Updates;
 use theme::{Appearance, Palette, local_dir};
 
@@ -44,6 +44,7 @@ fn fullscreen_shortcut(key: &gpui::Keystroke, fullscreen: bool, editing: bool) -
 pub(crate) struct Desktop {
     focus: FocusHandle,
     session: Session,
+    candidate_press: Option<Action>,
     manage: manage::Manage,
     review: review::Review,
     sync: sync::Account,
@@ -62,6 +63,7 @@ impl Desktop {
         window.focus(&focus);
         cx.observe_window_activation(window, |app, window, cx| {
             if !window.is_window_active() && app.session.pending() {
+                app.candidate_press = None;
                 app.session = Session::default();
                 cx.notify();
             } else if window.is_window_active() {
@@ -85,6 +87,7 @@ impl Desktop {
         Self {
             focus,
             session: Session::default(),
+            candidate_press: None,
             manage: manage::Manage::new(window, cx, smoke_mode),
             review: review::Review::new(window, cx),
             sync: sync::Account::new(window, cx),
@@ -100,6 +103,7 @@ impl Desktop {
 
     fn navigate(&mut self, page: Page, cx: &mut Context<Self>) {
         if self.page == Page::Typing && page != Page::Typing {
+            self.candidate_press = None;
             self.session = Session::default();
         }
         if self.page == Page::Sync && page != Page::Sync {

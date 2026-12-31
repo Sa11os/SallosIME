@@ -3,7 +3,7 @@ use super::{Appearance, Desktop, Page, word_filter::Lists};
 use gpui::{
     App, Bounds, Context, Div, EntityInputHandler, Keystroke, Pixels, Timer, Window, px, size,
 };
-use sallos_ime_core::personal::Phrase;
+use sallos_ime_core::{personal::Phrase, session::Action};
 use sallos_ime_server::{
     profile::{Change, Data},
     review::Record,
@@ -259,7 +259,35 @@ impl Desktop {
                     view.update(cx, |app, _| app.text == expected && !app.session.pending())?,
                     "隐藏序号时第九项选词异常"
                 );
-                println!("GPUI candidate count, paging and hidden-number selection passed");
+                cx.update(|w, cx| keys(w, cx, "n i h a o shift-1 shift-/ < s h i > ; : [ ]"))??;
+                view.update(cx, |app, _| -> anyhow::Result<()> {
+                    anyhow::ensure!(
+                        app.text == format!("{expected}你好！？《是》；：【】")
+                            && !app.session.pending(),
+                        "试打标点选词或连续标点异常"
+                    );
+                    Ok(())
+                })??;
+                cx.update(|w, cx| keys(w, cx, "s h i"))??;
+                let first = Action::Choose(0);
+                view.update(cx, |app, _| app.candidate_press = Some(first))?;
+                cx.update(|w, cx| keys(w, cx, "pagedown"))??;
+                view.update(cx, |app, _| -> anyhow::Result<()> {
+                    app.release_candidate(first);
+                    anyhow::ensure!(
+                        app.session.pending() && app.session.input.page() == 1,
+                        "按下鼠标后翻页再松开误选了新页候选"
+                    );
+                    let clicked = format!("{}{}", app.text, app.session.input.candidates()[0]);
+                    app.candidate_press = Some(first);
+                    app.release_candidate(first);
+                    anyhow::ensure!(
+                        app.text == clicked && !app.session.pending(),
+                        "同页选词异常"
+                    );
+                    Ok(())
+                })??;
+                println!("GPUI candidate paging, numbers, punctuation and click guards passed");
 
                 cx.update(|w, cx| keys(w, cx, "ctrl-4"))??;
                 let mut data = sample_records()?;

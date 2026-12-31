@@ -19,7 +19,9 @@ use windows_sys::{
         Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM},
         Graphics::Gdi::*,
         UI::{
+            Controls::WM_MOUSELEAVE,
             HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
+            Input::KeyboardAndMouse::{TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent},
             WindowsAndMessaging::*,
         },
     },
@@ -256,6 +258,41 @@ fn place(caret: RECT, work: RECT, size: SIZE, gap: i32) -> (i32, i32) {
     (caret.left.clamp(work.left, max_x), y.clamp(work.top, max_y))
 }
 
+// The wire validates the spelling as ASCII. Keep the most recently typed
+// letters visible, measuring with the same variable-width font used to paint.
+fn fit_spelling(code: &str, singles: bool, room: i32, width: impl Fn(&str) -> i32) -> Cow<'_, str> {
+    let full = if singles {
+        Cow::Owned(format!("{code} · 逐字"))
+    } else {
+        Cow::Borrowed(code)
+    };
+    if width(&full) <= room || code.is_empty() {
+        return full;
+    }
+    let last = &code[code.len() - 1..];
+    let mode = if singles && width(&format!("…{last} · 逐字")) <= room {
+        " · 逐字"
+    } else {
+        ""
+    };
+    if singles && mode.is_empty() && width(code) <= room {
+        return Cow::Borrowed(code);
+    }
+    if width(&format!("…{last}")) > room {
+        return Cow::Borrowed(last);
+    }
+    let (mut low, mut high) = (1, code.len() - 1);
+    while low < high {
+        let mid = (low + high) / 2;
+        if width(&format!("…{}{mode}", &code[mid..])) <= room {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    Cow::Owned(format!("…{}{mode}", &code[low..]))
+}
+
 struct Label {
     bounds: RECT,
     text: Vec<u16>,
@@ -271,6 +308,10 @@ struct Frame {
     divider_y: i32,
     size: SIZE,
     labels: Vec<Label>,
+    // A new layout also starts a new click. Releasing after a keystroke,
+    // page change or focus loss must not select a different candidate.
+    pressed: Cell<Option<Action>>,
+    hovered: Cell<Option<Action>>,
     callback: Box<dyn Fn(Action)>,
 }
 
@@ -313,6 +354,8 @@ impl Frame {
             divider_y: 0,
             size: SIZE::default(),
             labels: Vec::new(),
+            pressed: Cell::new(None),
+            hovered: Cell::new(None),
             callback,
         }
     }
@@ -332,11 +375,6 @@ impl Frame {
 
     fn layout(&mut self, work: RECT, state: &View) {
         let (page, pages) = (state.page, state.pages);
-        let spelling = if state.singles {
-            Cow::Owned(format!("{} · 逐字", state.spelling))
-        } else {
-            Cow::Borrowed(state.spelling.as_str())
-        };
         let pad = self.px(7);
         let height = work.bottom - work.top;
         let line = self
@@ -357,11 +395,20 @@ impl Frame {
             }
             size.cx
         };
-        let page_text = format!("{}/{}", page.saturating_add(1), pages.max(1));
-        let button = line.min(limit / 4);
-        let page_width = (width(&page_text) + self.px(10)).min(limit / 3);
-        let nav = 2 * button + page_width;
-        let header = (width(&spelling) + nav + self.px(28)).max(self.px(220));
+        let page_text = format!("{}/{}", page.saturating_add(1), pages);
+        let button = line.min(limit / 5);
+        let page_width = (width(&page_text) + self.px(10)).min(limit / 4);
+        let nav = if pages > 1 {
+            2 * button + page_width
+        } else {
+            0
+        };
+        let spelling = fit_spelling(&state.spelling, state.singles, limit - nav - pad, width);
+        let mut header = (width(&spelling) + nav + self.px(28)).max(self.px(220));
+        let empty = "暂无候选，按 Enter 输入原文";
+        if state.words.is_empty() {
+            header = header.max(width(empty) + 2 * pad);
+        }
         let mut words: Vec<_> = state
             .words
             .iter()
@@ -423,12 +470,7 @@ impl Frame {
             x += w + gap;
         }
         if words.is_empty() {
-            self.label(
-                rect(pad, y, content, line),
-                "暂无候选",
-                Tone::Secondary,
-                None,
-            );
+            self.label(rect(pad, y, content, line), empty, Tone::Secondary, None);
         }
         let left = pad + content - nav;
         self.label(
@@ -437,31 +479,33 @@ impl Frame {
             Tone::Spelling,
             None,
         );
-        for (x, icon, action) in [
-            (left, "‹", (page > 0).then_some(Action::Prev)),
-            (
-                left + button + page_width,
-                "›",
-                (page.saturating_add(1) < pages).then_some(Action::Next),
-            ),
-        ] {
+        if pages > 1 {
+            for (x, icon, action) in [
+                (left, "‹", (page > 0).then_some(Action::Prev)),
+                (
+                    left + button + page_width,
+                    "›",
+                    (page.saturating_add(1) < pages).then_some(Action::Next),
+                ),
+            ] {
+                self.label(
+                    rect(x, pad, button, line),
+                    icon,
+                    if action.is_some() {
+                        Tone::Accent
+                    } else {
+                        Tone::Disabled
+                    },
+                    action,
+                );
+            }
             self.label(
-                rect(x, pad, button, line),
-                icon,
-                if action.is_some() {
-                    Tone::Accent
-                } else {
-                    Tone::Disabled
-                },
-                action,
+                rect(left + button, pad, page_width, line),
+                &page_text,
+                Tone::Secondary,
+                None,
             );
         }
-        self.label(
-            rect(left + button, pad, page_width, line),
-            &page_text,
-            Tone::Secondary,
-            None,
-        );
         self.size = SIZE {
             cx: (content + 2 * pad).min(work.right - work.left),
             cy: (y + line + pad).min(work.bottom - work.top),
@@ -475,6 +519,47 @@ impl Frame {
                 .action
                 .filter(|_| (r.left..r.right).contains(&x) && (r.top..r.bottom).contains(&y))
         })
+    }
+
+    fn hover(&self, hwnd: HWND, hit: Option<Action>) {
+        if self.hovered.replace(hit) != hit {
+            unsafe { InvalidateRect(hwnd, null(), 0) };
+        }
+    }
+
+    fn pointer(&self, hwnd: HWND, msg: u32, lp: LPARAM) {
+        if matches!(msg, WM_MOUSELEAVE | WM_CAPTURECHANGED | WM_CANCELMODE) {
+            self.pressed.set(None);
+            self.hover(hwnd, None);
+            return;
+        }
+        let hit = self.hit(lp as i16 as i32, (lp >> 16) as i16 as i32);
+        if hit.is_some() && self.hovered.get().is_none() {
+            let mut tracking = TRACKMOUSEEVENT {
+                cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
+                dwFlags: TME_LEAVE,
+                hwndTrack: hwnd,
+                ..Default::default()
+            };
+            unsafe { TrackMouseEvent(&mut tracking) };
+        }
+        self.hover(hwnd, hit);
+        match msg {
+            WM_MOUSEMOVE => {
+                if hit.is_some() {
+                    unsafe { SetCursor(LoadCursorW(null_mut(), IDC_HAND)) };
+                }
+            }
+            WM_LBUTTONDOWN => self.pressed.set(hit),
+            WM_LBUTTONUP => {
+                if let Some(pressed) = self.pressed.take()
+                    && hit == Some(pressed)
+                {
+                    (self.callback)(pressed);
+                }
+            }
+            _ => {}
+        }
     }
 
     fn paint(&self, screen: HDC) {
@@ -535,8 +620,15 @@ impl Frame {
             SelectObject(dc, self.font);
             for label in &self.labels {
                 let mut bounds = label.bounds;
-                if label.tone == Tone::Selected {
-                    SetDCBrushColor(dc, color(self.palette.selection));
+                let selected = label.tone == Tone::Selected;
+                let hovered = label.action.is_some() && label.action == self.hovered.get();
+                if selected || hovered {
+                    let fill = if selected {
+                        self.palette.selection
+                    } else {
+                        self.palette.hover
+                    };
+                    SetDCBrushColor(dc, color(fill));
                     let diameter = self.px(14);
                     RoundRect(
                         dc,
@@ -584,7 +676,17 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             }
             return None;
         }
-        if !matches!(msg, WM_PAINT | WM_LBUTTONUP | WM_TIMER) {
+        if !matches!(
+            msg,
+            WM_PAINT
+                | WM_TIMER
+                | WM_LBUTTONDOWN
+                | WM_LBUTTONUP
+                | WM_MOUSEMOVE
+                | WM_MOUSELEAVE
+                | WM_CAPTURECHANGED
+                | WM_CANCELMODE
+        ) {
             return None;
         }
         let window = WINDOWS.with_borrow(|map| map.get(&hwnd)?.upgrade())?;
@@ -603,11 +705,7 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
                 EndPaint(hwnd, &ps);
             }
         } else {
-            let x = lp as i16 as i32;
-            let y = (lp >> 16) as i16 as i32;
-            if let Some(action) = frame.hit(x, y) {
-                (frame.callback)(action);
-            }
+            frame.pointer(hwnd, msg, lp);
         }
         Some(0)
     }));
@@ -633,6 +731,45 @@ mod tests {
     }
 
     #[test]
+    fn spelling_keeps_the_latest_letters_and_single_character_mode() {
+        let width = |text: &str| text.chars().map(|c| if c == 'w' { 2 } else { 1 }).sum();
+        assert_eq!(fit_spelling("xi'an", false, 5, width), "xi'an");
+        assert_eq!(fit_spelling("woxi'an", false, 6, width), "…xi'an");
+        assert_eq!(fit_spelling("woxi'an", true, 11, width), "…xi'an · 逐字");
+        assert_eq!(fit_spelling("woxi'an", true, 3, width), "…an");
+        assert_eq!(fit_spelling("an", true, 3, width), "an");
+        assert_eq!(fit_spelling("woxi'an", false, 1, width), "n");
+        assert_eq!(fit_spelling("", false, 0, width), "");
+    }
+
+    #[test]
+    fn a_single_page_or_no_matches_needs_no_paging_controls() {
+        for pages in [0, 1] {
+            let mut frame = Frame::new(144, 23, Box::new(|_| {}));
+            frame.layout(
+                rect(0, 0, 520, 400),
+                &View {
+                    spelling: format!("{}an", "w".repeat(94)),
+                    words: vec!["安".into(); pages],
+                    pages,
+                    ..Default::default()
+                },
+            );
+            assert_eq!(frame.labels.len(), 2);
+            let spelling = &frame.labels[1];
+            let display = String::from_utf16(&spelling.text).unwrap();
+            assert!(display.starts_with('…') && display.ends_with("an"));
+            let first = &frame.labels[0];
+            if pages == 0 {
+                assert_eq!(first.action, None);
+                assert!(String::from_utf16(&first.text).unwrap().contains("Enter"));
+            } else {
+                assert_eq!(first.action, Some(Action::Select(0)));
+            }
+        }
+    }
+
+    #[test]
     fn both_palettes_paint_the_selected_button_and_surface() {
         for dark in [false, true] {
             let mut frame = Frame::new(96, DEFAULT_CANDIDATE_FONT_SIZE, Box::new(|_| {}));
@@ -651,15 +788,19 @@ mod tests {
                 let buffer = CreateCompatibleDC(screen);
                 let bitmap = CreateCompatibleBitmap(screen, frame.size.cx, frame.size.cy);
                 let old = SelectObject(buffer, bitmap);
+                frame.hovered.set(Some(Action::Select(1)));
                 frame.paint(buffer);
                 let button = frame.labels[0].bounds;
                 let fill = GetPixel(buffer, button.left + 4, (button.top + button.bottom) / 2);
+                let second = frame.labels[1].bounds;
+                let hover = GetPixel(buffer, second.left + 4, (second.top + second.bottom) / 2);
                 let surface = GetPixel(buffer, frame.size.cx / 2, 2);
                 SelectObject(buffer, old);
                 DeleteObject(bitmap);
                 DeleteDC(buffer);
                 ReleaseDC(null_mut(), screen);
                 assert_eq!(fill, frame.palette.selection.swap_bytes() >> 8);
+                assert_eq!(hover, frame.palette.hover.swap_bytes() >> 8);
                 assert_eq!(surface, frame.palette.surface.swap_bytes() >> 8);
             }
         }
@@ -723,6 +864,8 @@ mod tests {
                     frame.layout(work, &view);
                     assert!(frame.size.cx <= work.right && frame.size.cy <= work.bottom);
                     assert_eq!(frame.labels.len(), MAX_PAGE_SIZE + 4);
+                    let spelling = String::from_utf16(&frame.labels[MAX_PAGE_SIZE].text).unwrap();
+                    assert!(spelling.starts_with('…') && spelling.ends_with("ng"));
                     for (i, label) in frame.labels.iter().enumerate() {
                         let r = label.bounds;
                         assert!(r.left >= 0 && r.right <= frame.size.cx);

@@ -32,22 +32,14 @@ fn map(key: VIRTUAL_KEY, visible: Option<usize>, mods: Modifiers) -> Option<Acti
     if (VK_A.0..=VK_Z.0).contains(&key.0) && !mods.shift {
         return Some(Type((key.0 as u8 as char).to_ascii_lowercase()));
     }
-    if mods.shift {
-        return Some(Punctuation(match key {
-            VK_1 => '！',
-            VK_9 => '（',
-            VK_0 => '）',
-            VK_OEM_1 => '：',
-            VK_OEM_2 => '？',
-            VK_OEM_COMMA => '《',
-            VK_OEM_PERIOD => '》',
-            _ => return None,
-        }));
-    }
-    if let Some(count) = visible {
-        if (VK_1.0..=VK_9.0).contains(&key.0) {
-            let index = usize::from(key.0 - VK_1.0);
-            return (index < count).then_some(Choose(index));
+    if !mods.shift
+        && let Some(count) = visible
+    {
+        for first in [VK_1, VK_NUMPAD1] {
+            if (first.0..=first.0 + 8).contains(&key.0) {
+                let index = usize::from(key.0 - first.0);
+                return (index < count).then_some(Choose(index));
+            }
         }
         match key {
             VK_OEM_7 => return Some(Type('\'')),
@@ -63,15 +55,20 @@ fn map(key: VIRTUAL_KEY, visible: Option<usize>, mods: Modifiers) -> Option<Acti
             _ => {}
         }
     }
-    Some(Punctuation(match key {
-        VK_OEM_COMMA => '，',
-        VK_OEM_PERIOD => '。',
-        VK_OEM_1 => '；',
-        VK_OEM_5 => '、',
-        VK_OEM_4 => '【',
-        VK_OEM_6 => '】',
+    let base = match key {
+        VK_1 => '1',
+        VK_9 => '9',
+        VK_0 => '0',
+        VK_OEM_COMMA => ',',
+        VK_OEM_PERIOD => '.',
+        VK_OEM_1 => ';',
+        VK_OEM_2 => '/',
+        VK_OEM_5 => '\\',
+        VK_OEM_4 => '[',
+        VK_OEM_6 => ']',
         _ => return None,
-    }))
+    };
+    Action::punctuation_for(base, mods.shift)
 }
 
 #[cfg(test)]
@@ -136,14 +133,40 @@ mod tests {
     #[test]
     fn only_visible_candidates_receive_digit_keys() {
         for count in 0..=sallos_ime_ipc::MAX_PAGE_SIZE {
-            for digit in VK_1.0..=VK_9.0 {
-                let choice = usize::from(digit - VK_1.0);
-                assert_eq!(
-                    map(VIRTUAL_KEY(digit), Some(count), Modifiers::default()),
-                    (choice < count).then_some(Action::Choose(choice))
-                );
+            for first in [VK_1, VK_NUMPAD1] {
+                for digit in first.0..=first.0 + 8 {
+                    let choice = usize::from(digit - first.0);
+                    assert_eq!(
+                        map(VIRTUAL_KEY(digit), Some(count), Modifiers::default()),
+                        (choice < count).then_some(Action::Choose(choice))
+                    );
+                }
             }
         }
+        assert_eq!(map(VK_NUMPAD9, None, Modifiers::default()), None);
+        assert_eq!(map(VK_NUMPAD0, Some(9), Modifiers::default()), None);
+        assert_eq!(
+            map(
+                VK_NUMPAD1,
+                Some(9),
+                Modifiers {
+                    shift: true,
+                    ..Default::default()
+                }
+            ),
+            None
+        );
+        assert_eq!(
+            map(
+                VK_NUMPAD1,
+                Some(9),
+                Modifiers {
+                    shortcut: true,
+                    ..Default::default()
+                }
+            ),
+            None
+        );
         assert_eq!(map(VK_9, None, Modifiers::default()), None);
         assert_eq!(map(VK_0, Some(9), Modifiers::default()), None);
         assert_eq!(

@@ -310,7 +310,7 @@ fn valid(action: Action) -> bool {
     match action {
         Action::Type(c) => c.is_ascii_lowercase() || c == '\'',
         Action::Choose(n) => n < ipc::MAX_PAGE_SIZE,
-        Action::Punctuation(c) => "！（）：？《》，。；、【】".contains(c),
+        Action::Punctuation(c) => Action::supported_punctuation(c),
         _ => true,
     }
 }

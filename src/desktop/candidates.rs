@@ -4,7 +4,7 @@ use super::{
     panels::{section, switch},
     row,
 };
-use gpui::{Context, Div, FontWeight, Stateful, div, prelude::*, px, relative, rgb};
+use gpui::{Context, Div, FontWeight, MouseButton, Stateful, div, prelude::*, px, relative, rgb};
 use sallos_ime_core::{
     CANDIDATE_FONT_SIZES, DEFAULT_CANDIDATE_FONT_SIZE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE,
     MIN_PAGE_SIZE, session::Action,
@@ -145,6 +145,32 @@ impl Desktop {
             .child(self.candidate_strip(p, &EXAMPLE[..count], 0, None))
     }
 
+    // GPUI retains a button's mouse-down across redraws by element ID. The
+    // same slot can hold a different word after a key or a preference change.
+    pub(super) fn candidate_button(
+        button: Stateful<Div>,
+        action: Action,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        button
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |app, _, _, _| {
+                    app.candidate_press = Some(action);
+                }),
+            )
+            .on_click(cx.listener(move |app, _, _, cx| {
+                app.release_candidate(action);
+                cx.notify();
+            }))
+    }
+
+    pub(super) fn release_candidate(&mut self, action: Action) {
+        if self.candidate_press.take() == Some(action) && self.session.pending() {
+            self.apply(action);
+        }
+    }
+
     pub(super) fn candidate_strip(
         &self,
         p: Palette,
@@ -194,13 +220,11 @@ impl Desktop {
                             .child(word.as_ref().to_owned()),
                     )
                     .when_some(interactive, |el, cx| {
-                        el.cursor_pointer()
+                        let button = el
+                            .cursor_pointer()
                             .when(!active, |el| el.hover(|el| el.bg(rgb(p.hover))))
-                            .active(|el| el.opacity(0.7))
-                            .on_click(cx.listener(move |app, _, _, cx| {
-                                app.apply(Action::Choose(index));
-                                cx.notify();
-                            }))
+                            .active(|el| el.opacity(0.7));
+                        Self::candidate_button(button, Action::Choose(index), cx)
                     })
             }))
     }

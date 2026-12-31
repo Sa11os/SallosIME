@@ -455,6 +455,7 @@ impl Desktop {
                             m.notice.clear();
                             // A first trial keystroke can precede the startup
                             // snapshot. Re-page it without losing its selection.
+                            app.candidate_press = None;
                             app.session
                                 .set_page_size(snapshot.data.profile.preferences.candidate_count);
                         }
@@ -497,6 +498,7 @@ impl Desktop {
                             m.classifying = None;
                         }
                         if !fresh {
+                            app.candidate_press = None;
                             app.session = Default::default();
                             m.notice = if installed {
                                 "已导入，新词库请手动启用".into()

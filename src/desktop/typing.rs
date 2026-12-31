@@ -4,6 +4,7 @@ use sallos_ime_core::{personal::han, session::Action};
 
 impl Desktop {
     pub(super) fn apply(&mut self, action: Action) {
+        self.candidate_press = None;
         if !self.session.pending() {
             self.session
                 .set_page_size(self.manage.data.profile.preferences.candidate_count);
@@ -21,6 +22,12 @@ impl Desktop {
 
     pub(super) fn typing_key(&mut self, key: &Keystroke) -> bool {
         let modifiers = key.modifiers;
+        if let [symbol] = key.key.as_bytes()
+            && let Some(action) = Action::punctuation_for(char::from(*symbol), modifiers.shift)
+        {
+            self.apply(action);
+            return true;
+        }
         match key.key.as_str() {
             "tab" if self.session.pending() => self.apply(Action::Singles),
             "escape" => self.apply(Action::Cancel),
@@ -41,8 +48,6 @@ impl Desktop {
             "pagedown" | "=" => self.apply(Action::Next),
             "left" | "up" => self.apply(Action::Back),
             "right" | "down" => self.apply(Action::Forward),
-            "," => self.apply(Action::Punctuation('，')),
-            "." => self.apply(Action::Punctuation('。')),
             "'" => self.apply(Action::Type('\'')),
             letter if letter.len() == 1 && letter.as_bytes()[0].is_ascii_alphabetic() => {
                 self.apply(Action::Type(letter.as_bytes()[0] as char))
@@ -102,30 +107,25 @@ impl Desktop {
         } else {
             code.into()
         };
+        let page_button = |id: &'static str, icon: &'static str, action, enabled| {
+            let button = p.button(id, icon).text_size(px(21.)).w(px(30.));
+            if enabled {
+                Self::candidate_button(button, action, cx)
+            } else {
+                button.opacity(0.35).cursor_default()
+            }
+        };
         let pages = row()
             .gap_1()
             .flex_shrink_0()
-            .child(
-                p.button("prev", "‹")
-                    .text_size(px(21.))
-                    .w(px(30.))
-                    .when(input.page() == 0, |el| el.opacity(0.35))
-                    .on_click(cx.listener(|app, _, _, cx| {
-                        app.apply(Action::Prev);
-                        cx.notify();
-                    })),
-            )
+            .child(page_button("prev", "‹", Action::Prev, input.page() > 0))
             .child(p.detail(format!("{} / {count}", input.page() + 1)).mx_1())
-            .child(
-                p.button("next", "›")
-                    .text_size(px(21.))
-                    .w(px(30.))
-                    .when(input.page() + 1 == count, |el| el.opacity(0.35))
-                    .on_click(cx.listener(|app, _, _, cx| {
-                        app.apply(Action::Next);
-                        cx.notify();
-                    })),
-            );
+            .child(page_button(
+                "next",
+                "›",
+                Action::Next,
+                input.page() + 1 < count,
+            ));
         column()
             .gap_2()
             .px_4()
@@ -137,17 +137,21 @@ impl Desktop {
                     .child(
                         div()
                             .min_w_0()
-                            .truncate()
+                            .flex()
+                            .justify_end()
+                            .overflow_hidden()
                             .px_1()
                             .font_family("Segoe UI")
                             .text_size(px(19.))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(p.accent))
-                            .child(if input.singles() {
-                                format!("{display} · 逐字")
-                            } else {
-                                display
-                            }),
+                            .child(div().flex_shrink_0().whitespace_nowrap().child(
+                                if input.singles() {
+                                    format!("{display} · 逐字")
+                                } else {
+                                    display
+                                },
+                            )),
                     )
                     .when(count > 1, |el| el.child(pages)),
             )
@@ -248,7 +252,9 @@ impl Desktop {
                                 )
                                 .child(
                                     div().text_size(px(19.)).text_color(rgb(p.secondary)).child(
-                                        if pending {
+                                        if pending && self.session.input.candidates().is_empty() {
+                                            "按 Enter 输入原文"
+                                        } else if pending {
                                             "按空格确认选词"
                                         } else {
                                             "直接输入拼音"
