@@ -180,10 +180,7 @@ impl Desktop {
                 cx.update(|w, cx| keys(w, cx, "ctrl-9 tab ctrl-a"))??;
                 view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
                     let server = &app.sync.server;
-                    anyhow::ensure!(
-                        server.read(cx).text == "https://ime.sa11os.cn",
-                        "默认同步地址错误"
-                    );
+                    anyhow::ensure!(server.read(cx).text.is_empty(), "同步地址应默认留空");
                     server.update(cx, |f, cx| {
                         f.replace_text_in_range(None, "https://custom.example", w, cx)
                     });
@@ -204,11 +201,8 @@ impl Desktop {
                         server.read(cx).text == "https://saved.example",
                         "登录地址恢复失败"
                     );
-                    app.sync.reset_server(cx);
-                    anyhow::ensure!(
-                        app.sync.server.read(cx).text == "https://ime.sa11os.cn",
-                        "恢复默认地址失败"
-                    );
+                    app.sync.clear_server(cx);
+                    anyhow::ensure!(app.sync.server.read(cx).text.is_empty(), "清空同步地址失败");
                     Ok(())
                 })??;
                 cx.update(|w, cx| keys(w, cx, "tab tab"))??;
@@ -222,6 +216,15 @@ impl Desktop {
                         );
                         Ok(())
                     })
+                })??;
+                cx.update(|w, cx| keys(w, cx, "enter"))??;
+                view.update_in(cx, |app, w, cx| -> anyhow::Result<()> {
+                    anyhow::ensure!(
+                        app.sync.server.read(cx).focus.is_focused(w)
+                            && !app.sync.password.read(cx).text.is_empty(),
+                        "地址留空时应聚焦服务器输入框并保留待提交密码"
+                    );
+                    Ok(())
                 })??;
                 cx.update(|w, cx| keys(w, cx, "ctrl-1"))??;
                 anyhow::ensure!(

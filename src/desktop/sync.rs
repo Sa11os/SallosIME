@@ -10,8 +10,6 @@ use gpui::{Context, Div, Entity, Task, Timer, Window, div, prelude::*, px, rgb};
 use sallos_ime_server::sync::{Command, Status, control};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-const DEFAULT_SERVER: &str = "https://ime.sa11os.cn";
-
 pub(super) struct Account {
     pub(super) server: Entity<Field>,
     username: Entity<Field>,
@@ -33,11 +31,7 @@ enum Source {
 impl Account {
     pub fn new(w: &mut Window, cx: &mut Context<Desktop>) -> Self {
         Self {
-            server: cx.new(|cx| {
-                let mut field = Field::new("填写同步服务器地址", w, cx);
-                field.set(DEFAULT_SERVER.into(), cx);
-                field
-            }),
+            server: cx.new(|cx| Field::new("填写自建同步服务器地址", w, cx)),
             username: cx.new(|cx| Field::new("3–64 位英文字母、数字或 . _ -", w, cx)),
             password: cx.new(|cx| Field::account_password(w, cx)),
             status: Status::default(),
@@ -53,13 +47,12 @@ impl Account {
         self.submitting || self.status.busy
     }
 
-    pub(super) fn reset_server(&mut self, cx: &mut Context<Desktop>) {
+    pub(super) fn clear_server(&mut self, cx: &mut Context<Desktop>) {
         if self.busy() || self.status.signed_in {
             return;
         }
         self.password.update(cx, |f, cx| f.set(String::new(), cx));
-        self.server
-            .update(cx, |f, cx| f.set(DEFAULT_SERVER.into(), cx));
+        self.server.update(cx, |f, cx| f.set(String::new(), cx));
     }
 
     // Restore a live session's address for the next login. Signed-out status
@@ -221,6 +214,10 @@ impl Desktop {
         if s.busy() || s.status.signed_in {
             return;
         }
+        if s.server.read(cx).text.trim().is_empty() {
+            w.focus(&s.server.read(cx).focus);
+            return;
+        }
         w.focus(&self.focus);
         let password = s.password.update(cx, |f, cx| {
             let value = std::mem::take(&mut f.text);
@@ -246,14 +243,14 @@ impl Desktop {
                     .justify_between()
                     .child(section("连接同步服务器"))
                     .child(
-                        p.button("sync-reset-server", "恢复默认地址")
+                        p.button("sync-clear-server", "清空地址")
                             .on_click(cx.listener(|app, _, w, cx| {
-                                app.sync.reset_server(cx);
+                                app.sync.clear_server(cx);
                                 w.focus(&app.sync.server.read(cx).focus);
                             })),
                     ),
             )
-            .child(p.detail("可改用自建 HTTPS 地址。本机部署可填 http://127.0.0.1:8787。"))
+            .child(p.detail("请填写自建服务器的 HTTPS 地址。本机部署可填 http://127.0.0.1:8787。"))
             .children(
                 [
                     ("服务器", &s.server),
@@ -279,7 +276,7 @@ impl Desktop {
                         p.button("sync-register", "注册并同步")
                             .on_click(cx.listener(|app, _, w, cx| app.login(true, w, cx))),
                     )
-                    .child(p.detail("默认服务器仅限已有账户登录")),
+                    .child(p.detail("注册需由服务器管理员开启")),
             )
     }
 

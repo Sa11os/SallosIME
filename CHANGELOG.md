@@ -2,6 +2,13 @@
 
 版本以根目录 `Cargo.toml` 的 `package.version` 为准。
 
+## [0.6.1] - 2027-01-01
+
+### 修复
+
+- 「账户同步」的服务器地址默认留空。按 `Ctrl + 9` 填写[自建服务器](https://github.com/Sa11os/SallosIME/tree/v0.6.1/sync-server)或管理员提供的地址。项目仅提供自部署软件。
+- 地址为空时，点击登录或注册会返回地址栏。升级保留已有登录会话，切换服务器前请先退出当前账户。
+
 ## [0.6.0] - 2027-01-01
 
 ### 新增
@@ -22,9 +29,9 @@
 
 ### 新增
 
-- 按 `Ctrl + 9` 打开「账户同步」。已填好默认地址 `https://ime.sa11os.cn`，可改成自己的服务器，也可一键恢复默认地址。默认服务器仅限已有账户登录。
+- 按 `Ctrl + 9` 打开「账户同步」，可填写自己的服务器地址。
 - 登录后同步个人词、置顶、词库与启用状态、分类、权重、学习次数、分软件偏好、统计、外观、更新设置和 AI 地址与模型。API 密钥留在各自电脑。
-- 支持用 Docker 自部署 Rust 同步服务，详见[部署指南](https://github.com/Sa11os/SallosIME/tree/v0.5.0/sync-server)。
+- 支持用 Docker 自部署 Rust 同步服务，详见[部署指南](sync-server/README.md)。
 
 ### 优化
 
@@ -33,8 +40,8 @@
 
 ### 下载与升级
 
-- 下载 `SallosIME-Setup-0.5.0-x64.exe`，用 `SHA256SUMS.txt` 校验后运行。升级保留键盘选择和现有资料。遇到占用提示时，请切换键盘、退出占用应用及托盘输入服务，再点「重试」。
-- [安装与升级说明](https://github.com/Sa11os/SallosIME/blob/v0.5.0/packaging/Usage.md) · [反馈问题](https://github.com/Sa11os/SallosIME/issues)
+- 请使用[最新安装版](https://github.com/Sa11os/SallosIME/releases/latest)，用 `SHA256SUMS.txt` 校验后运行。升级保留键盘选择和现有资料。遇到占用提示时，请切换键盘、退出占用应用及托盘输入服务，再点「重试」。
+- [安装与升级说明](packaging/Usage.md) · [反馈问题](https://github.com/Sa11os/SallosIME/issues)
 
 ## [0.4.0] - 2026-12-31
 
