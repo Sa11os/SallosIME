@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.5.0"
+  #define AppVersion "0.6.0"
 #endif
 #ifndef AppSource
   #define AppSource "..\target\release\sallos-ime.exe"
@@ -79,6 +79,8 @@ zhcn.AdoptBody=检测到开发版输入法。继续将自动切换到安装版�
 en.AdoptBody=Setup will migrate the development input service and keep your keyboard and preferences. Switch keyboards and exit apps using SallosIME. Old development files are removed after migration.
 zhcn.UpdateButton=立即更新(&U)
 en.UpdateButton=&Update
+zhcn.RestartOption=文件被占用时，重启后完成安装（默认稍后重启）
+en.RestartOption=If files are in use, finish installation on restart (restart later by default)
 zhcn.UnexpectedOwner=此输入法标识已指向未知位置。为保护现有组件，已停止写入。%n%1
 en.UnexpectedOwner=Registration points outside the managed locations. Setup left it unchanged.%n%1
 zhcn.UnsafeTarget=安装路径包含重解析点。请检查 Program Files 中的 SallosIME 目录。
@@ -135,6 +137,7 @@ const
 
 var
   Updating, Installing, AllowRestart, PendingVerified: Boolean;
+  RestartOption: TNewCheckBox;
   QueuedFiles: Integer;
   DevHandle, BackupHandle, DevEngine, DevApp: THandle;
 
@@ -186,6 +189,30 @@ begin
   Result := ExpandConstant('{autopf64}\SallosIME-dev') + ServerFile;
 end;
 
+function CanOfferRestart: Boolean;
+var
+  Registered: String;
+begin
+  Result := not WizardSilent
+    and RegQueryStringValue(HKLM64, ServerKey, '', Registered)
+    and (CompareText(Registered, InstallDir + ServerFile) = 0);
+end;
+
+procedure AddRestartOption;
+begin
+  if not CanOfferRestart then Exit;
+  RestartOption := TNewCheckBox.Create(WizardForm);
+  RestartOption.Parent := WizardForm.ReadyPage;
+  RestartOption.Caption := CustomMessage('RestartOption');
+  RestartOption.Checked := False;
+  RestartOption.Height := ScaleY(20);
+  WizardForm.ReadyMemo.Height := WizardForm.ReadyMemo.Height - RestartOption.Height - ScaleY(6);
+  RestartOption.Left := WizardForm.ReadyMemo.Left;
+  RestartOption.Width := WizardForm.ReadyMemo.Width;
+  RestartOption.Top := WizardForm.ReadyMemo.Top + WizardForm.ReadyMemo.Height + ScaleY(6);
+  RestartOption.Anchors := [akLeft, akRight, akBottom];
+end;
+
 procedure InitializeWizard;
 var
   Registered: String;
@@ -196,6 +223,7 @@ begin
   Updating := Migrating or (CompareText(Registered, InstallDir + ServerFile) = 0)
     or FileExists(InstallDir + '\sallos-ime.exe');
   if Updating then begin
+    AddRestartOption;
     WizardForm.WelcomeLabel1.Caption := CustomMessage('UpgradeTitle');
     if Migrating then
       WizardForm.WelcomeLabel2.Caption := CustomMessage('AdoptBody')
@@ -435,16 +463,13 @@ end;
 
 function CanDefer(const Busy: String): Boolean;
 var
-  Registered: String;
   Attr: Cardinal;
 begin
   { In-place repair only. A development migration still needs to change COM
     ownership before its old files can be safely removed. }
   Attr := WinFileAttributes(Busy);
-  Result := not WizardSilent and not AllowRestart and (ComponentBit(Busy) <> 0)
-    and (Attr <> $FFFFFFFF) and ((Attr and $411) = 0)
-    and RegQueryStringValue(HKLM64, ServerKey, '', Registered)
-    and (CompareText(Registered, InstallDir + ServerFile) = 0);
+  Result := CanOfferRestart and not AllowRestart and (ComponentBit(Busy) <> 0)
+    and (Attr <> $FFFFFFFF) and ((Attr and $411) = 0);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -463,10 +488,13 @@ begin
     Result := FmtMessage(CustomMessage('Busy'), [Busy]);
     if WizardSilent then Exit;
     if CanDefer(Busy) then begin
-      Choice := TaskDialogMsgBox(CustomMessage('Locked'),
-        FmtMessage(CustomMessage('LockInfo'), [Busy]), mbConfirmation,
-        MB_YESNOCANCEL, [CustomMessage('TryAgain'), CustomMessage('Later'),
-        CustomMessage('AbortUpgrade')], 0);
+      if (RestartOption <> nil) and RestartOption.Checked then
+        Choice := IDNO
+      else
+        Choice := TaskDialogMsgBox(CustomMessage('Locked'),
+          FmtMessage(CustomMessage('LockInfo'), [Busy]), mbConfirmation,
+          MB_YESNOCANCEL, [CustomMessage('TryAgain'), CustomMessage('Later'),
+          CustomMessage('AbortUpgrade')], 0);
       if Choice = IDNO then begin
         AllowRestart := True;
         Log('SallosIME: user allowed replacement of locked files at restart.');

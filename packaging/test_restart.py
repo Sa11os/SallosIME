@@ -26,7 +26,8 @@ def script():
     messages = between(src, "[CustomMessages]", "[Files]")
     messages = "\n".join(row.replace("en.", "", 1) for row in messages.splitlines() if row.startswith("en."))
     declarations = between(src, "[Code]", "function NeedsDesktopShortcut")
-    decisions = between(src, "function InstallNow", "function CheckPending")
+    decisions = between(src, "function CanOfferRestart", "procedure InitializeWizard")
+    decisions += between(src, "function InstallNow", "function CheckPending")
     decisions += between(src, "function VerifiedComponent", "function CheckPaths")
     decisions += between(src, "procedure ReleaseFile", "procedure VerifyServerIsFree")
     decisions = decisions.replace("WizardSilent", "TestSilent")
@@ -45,6 +46,10 @@ HEADER = r"""
 [Setup]
 AppName=SallosIME isolated setup tests
 AppVersion=1
+WizardStyle=modern
+DisableWelcomePage=no
+DisableDirPage=yes
+DisableProgramGroupPage=yes
 OutputBaseFilename=fixture
 CreateAppDir=no
 Uninstallable=no
@@ -92,12 +97,24 @@ begin
   Result := '\??\' + InstallDir + '\' + Name + #0 + '!\??\' + InstallDir + Dest + #0;
 end;
 
-function InitializeSetup: Boolean;
+procedure InitializeWizard;
 var
   Restart: Boolean;
   Queue: String;
 begin
-  Result := False;
+  TestSilent := True;
+  AddRestartOption;
+  Require(RestartOption = nil, 'hidden in silent mode');
+  TestSilent := False;
+  Migrating := True;
+  AddRestartOption;
+  Require(RestartOption = nil, 'hidden during migration');
+  Migrating := False;
+  AddRestartOption;
+  Require((RestartOption.Parent = WizardForm.ReadyPage) and not RestartOption.Checked,
+          'visible opt-in on ready page');
+  RestartOption.Checked := True;
+  Require((TestPrepare(Restart) = '') and not AllowRestart, 'free files update immediately');
   TestLock := WinOpenFile(InstallDir + ServerFile, $80000000, 0, 0, 3, 0, 0);
   Require(TestLock <> THandle(-1), 'lock');
   Require(CompareText(BusyFile, InstallDir + ServerFile) = 0, 'locked DLL');
@@ -108,6 +125,9 @@ begin
   Migrating := True;
   Require(not CanDefer(InstallDir + ServerFile), 'migration');
   Migrating := False;
+  Answer := IDCANCEL;
+  Require((TestPrepare(Restart) = '') and AllowRestart and not Restart, 'ready page approval');
+  RestartOption.Checked := False;
   Answer := IDCANCEL;
   Require((TestPrepare(Restart) <> '') and not AllowRestart, 'cancel');
   Answer := IDNO;
@@ -132,8 +152,18 @@ begin
   Require(CheckQueue(Queue, True) <> '', 'duplicate destination');
   Require(CheckQueue(Pair('app.tmp', DesktopFile) + Pair('engine.tmp', EngineFile), True) = '', 'additional binaries');
   Require(QueuedFiles = 7, 'all staged');
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID <> wpReady then Exit;
+  Require(RestartOption.Visible and RestartOption.Enabled, 'ready page offers restart');
+  Require(RestartOption.Top + RestartOption.Height <= WizardForm.ReadyPage.ClientHeight,
+          'checkbox fits on ready page');
+  Require(not WizardForm.ReadyMemo.Visible or
+          (RestartOption.Top > WizardForm.ReadyMemo.Top + WizardForm.ReadyMemo.Height),
+          'separate from ready summary');
   SaveStringToFile(ExpandConstant('{src}\result.txt'), 'PASS', False);
-  Result := True;
 end;
 """
 
